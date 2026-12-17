@@ -8,19 +8,25 @@ body {
   font-family: "Courier New", Courier, monospace;
   font-size: 14px;
   line-height: 1.6;
-  display: flex;
   min-height: 100vh;
 }
 
-/* ===== Основной контент ===== */
+/* ===== Основной контент (по центру) ===== */
 .wrapper {
-  flex: 1;
-  max-width: 920px;
+  max-width: 860px;
   margin: 0 auto;
   background: #222;
   border: 1px solid #444;
   padding: 20px;
   margin-right: 320px; /* место под чат */
+}
+
+/* Когда экран узкий — убираем отступ */
+@media (max-width: 1200px) {
+  .wrapper {
+    margin-right: 20px;
+    margin-left: 20px;
+  }
 }
 
 .site-header {
@@ -162,6 +168,7 @@ body {
   display: flex;
   flex-direction: column;
   z-index: 100;
+  box-shadow: -4px 0 12px rgba(0,0,0,0.4);
 }
 
 .chat-header {
@@ -184,7 +191,7 @@ body {
 }
 
 .chat-msg {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   line-height: 1.4;
 }
 
@@ -219,30 +226,31 @@ body {
   background: #111;
   border: 1px solid #444;
   color: #ccc;
-  padding: 7px 10px;
+  padding: 8px 10px;
   font-family: inherit;
   font-size: 12px;
+  outline: none;
 }
 
-.chat-input-area input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.chat-input-area input:focus {
+  border-color: #666;
 }
 
 .typing {
   color: #666;
   font-size: 11px;
   font-style: italic;
-  margin-top: 4px;
+  margin-top: 5px;
   height: 16px;
 }
 
-/* Адаптив */
+/* На узких экранах чат прячем */
 @media (max-width: 1100px) {
-  .wrapper {
-    margin-right: 0;
-  }
   .side-chat {
     display: none;
+  }
+  .wrapper {
+    margin-right: 20px !important;
+    margin-left: 20px;
   }
 }
