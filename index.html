@@ -14,7 +14,7 @@
     <div class="status-bar">
       <span>Статус: <b>ДЕАКТИВИРОВАН</b></span>
       <span>Последнее обновление: 14.08.2017</span>
-      <span id="online">Онлайн: 0</span>
+      <span>Онлайн: 0</span>
     </div>
   </header>
 
@@ -72,8 +72,10 @@ const test = new URLSearchParams(location.search).has("test");
 const stamp = () => new Date().toLocaleString("ru-RU");
 
 function setOnline(n) {
-  $online.textContent = "Онлайн: " + n;
-  $online.style.color = n > 0 ? "#8a6d3b" : "";
+  if ($online) {
+    $online.textContent = "Онлайн: " + n;
+    $online.style.color = n > 0 ? "#8a6d3b" : "";
+  }
 }
 
 function addLine(cls) {
@@ -116,5 +118,6 @@ async function loop() {
 loop();
 </script>
 
+<script src="chat.js"></script>
 </body>
 </html>
