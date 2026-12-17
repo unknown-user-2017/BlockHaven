@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px;
+  background: #1a1a1a; color: #c8c8c8;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px; line-height: 1.6;
+}
+.wrapper {
+  max-width: 960px; margin: 0 auto;
+  background: #222; border: 1px solid #444; padding: 20px;
+}
+.site-header { border-bottom: 2px solid #444; padding-bottom: 15px; margin-bottom: 15px; }
+.logo { font-size: 28px; font-weight: bold; letter-spacing: 3px; color: #e0e0e0; }
+.subtitle { color: #888; font-size: 12px; margin-top: 4px; }
+.status-bar { margin-top: 10px; display: flex; gap: 20px; font-size: 12px; color: #777; flex-wrap: wrap; }
+.status-bar b { color: #c0392b; }
+.notice { background: #3a2a00; border: 1px solid #6b4f00; color: #e0c060; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; }
+.main-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px; }
+.main-nav a { color: #7aa7c7; text-decoration: none; padding: 4px 8px; border: 1px solid #333; background: #2a2a2a; font-size: 13px; }
+.main-nav a:hover { background: #333; color: #aad4f0; }
+.section { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px dashed #333; }
+.section h2 { font-size: 18px; color: #e0e0e0; border-left: 3px solid #7aa7c7; padding-left: 10px; margin-bottom: 15px; }
+.hint { color: #666; font-style: italic; font-size: 13px; }
+.site-footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid #444; color: #666; font-size: 11px; text-align: center; }
