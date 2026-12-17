@@ -1,24 +1,248 @@
 * { box-sizing: border-box; }
+
 body {
-  margin: 0; padding: 20px;
-  background: #1a1a1a; color: #c8c8c8;
+  margin: 0;
+  padding: 0;
+  background: #1a1a1a;
+  color: #c8c8c8;
   font-family: "Courier New", Courier, monospace;
-  font-size: 14px; line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.6;
+  display: flex;
+  min-height: 100vh;
 }
+
+/* ===== Основной контент ===== */
 .wrapper {
-  max-width: 960px; margin: 0 auto;
-  background: #222; border: 1px solid #444; padding: 20px;
+  flex: 1;
+  max-width: 920px;
+  margin: 0 auto;
+  background: #222;
+  border: 1px solid #444;
+  padding: 20px;
+  margin-right: 320px; /* место под чат */
 }
-.site-header { border-bottom: 2px solid #444; padding-bottom: 15px; margin-bottom: 15px; }
-.logo { font-size: 28px; font-weight: bold; letter-spacing: 3px; color: #e0e0e0; }
-.subtitle { color: #888; font-size: 12px; margin-top: 4px; }
-.status-bar { margin-top: 10px; display: flex; gap: 20px; font-size: 12px; color: #777; flex-wrap: wrap; }
-.status-bar b { color: #8a6d3b; }
-.notice { background: #3a2a00; border: 1px solid #6b4f00; color: #e0c060; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; }
-.main-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px; }
-.main-nav a { color: #7aa7c7; text-decoration: none; padding: 4px 8px; border: 1px solid #333; background: #2a2a2a; font-size: 13px; }
-.main-nav a:hover { background: #333; color: #aad4f0; }
-.section { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px dashed #333; }
-.section h2 { font-size: 18px; color: #e0e0e0; border-left: 3px solid #7aa7c7; padding-left: 10px; margin-bottom: 15px; }
-.hint { color: #666; font-style: italic; font-size: 13px; }
-.site-footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid #444; color: #666; font-size: 11px; text-align: center; }
+
+.site-header {
+  border-bottom: 2px solid #444;
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #e0e0e0;
+}
+
+.subtitle {
+  color: #888;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.status-bar {
+  margin-top: 10px;
+  display: flex;
+  gap: 18px;
+  font-size: 12px;
+  color: #777;
+  flex-wrap: wrap;
+}
+
+.status-bar b {
+  color: #8a6d3b;
+}
+
+.notice {
+  background: #3a2a00;
+  border: 1px solid #6b4f00;
+  color: #e0c060;
+  padding: 10px 15px;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+.main-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #444;
+  padding-bottom: 10px;
+}
+
+.main-nav a {
+  color: #7aa7c7;
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid #333;
+  background: #2a2a2a;
+  font-size: 13px;
+}
+
+.main-nav a:hover {
+  background: #333;
+  color: #aad4f0;
+}
+
+.section {
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px dashed #333;
+}
+
+.section h2 {
+  font-size: 18px;
+  color: #e0e0e0;
+  border-left: 3px solid #7aa7c7;
+  padding-left: 10px;
+  margin-bottom: 15px;
+}
+
+.hint {
+  color: #666;
+  font-style: italic;
+  font-size: 13px;
+}
+
+.post, .note {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  padding: 12px 15px;
+  margin-bottom: 12px;
+}
+
+.post-header, .note-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 6px;
+}
+
+.username {
+  color: #7aa7c7;
+  font-weight: bold;
+}
+
+.date {
+  color: #666;
+}
+
+.post-body, .note-body {
+  color: #ccc;
+  white-space: pre-wrap;
+}
+
+.post.locked {
+  opacity: 0.7;
+  border-color: #444;
+}
+
+.site-footer {
+  margin-top: 30px;
+  padding-top: 15px;
+  border-top: 1px solid #444;
+  color: #666;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ===== Боковой чат ===== */
+.side-chat {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 100vh;
+  background: #1a1a1a;
+  border-left: 1px solid #333;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+.chat-header {
+  background: #222;
+  padding: 12px 15px;
+  border-bottom: 1px solid #333;
+  font-size: 13px;
+  color: #aaa;
+}
+
+.chat-header b {
+  color: #8a6d3b;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  font-size: 12px;
+}
+
+.chat-msg {
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.chat-msg .name {
+  color: #7aa7c7;
+  font-weight: bold;
+}
+
+.chat-msg .time {
+  color: #555;
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+.chat-msg.system {
+  color: #666;
+  font-style: italic;
+}
+
+.chat-msg.unknown .name {
+  color: #c9a227;
+}
+
+.chat-input-area {
+  border-top: 1px solid #333;
+  padding: 10px;
+  background: #222;
+}
+
+.chat-input-area input {
+  width: 100%;
+  background: #111;
+  border: 1px solid #444;
+  color: #ccc;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.chat-input-area input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.typing {
+  color: #666;
+  font-size: 11px;
+  font-style: italic;
+  margin-top: 4px;
+  height: 16px;
+}
+
+/* Адаптив */
+@media (max-width: 1100px) {
+  .wrapper {
+    margin-right: 0;
+  }
+  .side-chat {
+    display: none;
+  }
+}
