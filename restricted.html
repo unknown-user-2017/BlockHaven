@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Restricted Files — THE UNKNOWN USER</title>
+<title>Restricted Files — BlockHaven</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrapper">
 
   <header class="site-header">
-    <div class="logo">THE UNKNOWN USER</div>
+    <div class="logo">BlockHaven</div>
     <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
     <div class="status-bar">
       <span>Статус: <b>ДЕАКТИВИРОВАН</b></span>
@@ -30,20 +30,32 @@
   <section class="section">
     <h2>Restricted Files</h2>
 
-    <div class="locked-box">🔒 Доступ запрещён. Требуется пароль.</div>
+    <div class="locked-box">
+      <p>🔒 Доступ запрещён. Введите пароль.</p>
+      <input type="password" id="pass" placeholder="Пароль" style="padding:6px;background:#111;color:#ccc;border:1px solid #555;font-family:inherit;">
+      <button onclick="check()" style="padding:6px 12px;background:#2a2a2a;color:#7aa7c7;border:1px solid #444;cursor:pointer;">Войти</button>
+      <p id="result" style="color:#c0392b;margin-top:10px;"></p>
+    </div>
 
     <p class="hint">Подсказка: ответ на вопрос, который задаёт тот, кто наблюдает.</p>
 
-    <div class="note">
-      <div class="note-header">file_01.txt (зашифровано)</div>
-      <pre class="note-body">Пароль: ?????
-
-После ввода пароля вы увидите последнее сообщение Майкла.</pre>
-    </div>
+    <script>
+      function check() {
+        var p = document.getElementById('pass').value.trim().toUpperCase();
+        var r = document.getElementById('result');
+        if (p === 'ПРАВДУ' || p === 'TRUTH') {
+          r.style.color = '#7aa7c7';
+          r.innerHTML = 'Доступ разрешён.<br><br><b>Последнее сообщение Майкла:</b><br>«Я ушёл сам. Не ищи меня. Я не хочу, чтобы он снова нашёл кого-то похожего на меня. Прости, Дэниел.»';
+        } else {
+          r.style.color = '#c0392b';
+          r.innerHTML = 'Неверный пароль.';
+        }
+      }
+    </script>
   </section>
 
   <footer class="site-footer">
-    <div>THE UNKNOWN USER — архив сервера. Не является реальным сервером.</div>
+    <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
     <div>2017 · Все материалы вымышлены.</div>
   </footer>
 
