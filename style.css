@@ -13,7 +13,7 @@ body {
 .logo { font-size: 28px; font-weight: bold; letter-spacing: 3px; color: #e0e0e0; }
 .subtitle { color: #888; font-size: 12px; margin-top: 4px; }
 .status-bar { margin-top: 10px; display: flex; gap: 20px; font-size: 12px; color: #777; flex-wrap: wrap; }
-.status-bar b { color: #c0392b; }
+.status-bar b { color: #8a6d3b; }
 .notice { background: #3a2a00; border: 1px solid #6b4f00; color: #e0c060; padding: 10px 15px; margin-bottom: 15px; font-size: 13px; }
 .main-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px; }
 .main-nav a { color: #7aa7c7; text-decoration: none; padding: 4px 8px; border: 1px solid #333; background: #2a2a2a; font-size: 13px; }
