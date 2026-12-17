@@ -1,25 +1,25 @@
-// Боковой чат + эффект «сайт когда-то жил»
 (function () {
+  // Создаём чат
   const chatHTML = `
     <div class="side-chat">
       <div class="chat-header">
         Приватный чат · <b>BlockHaven</b><br>
-        <span style="font-size:11px;color:#666">Архив 2017 · Только чтение</span>
+        <span style="font-size:11px;color:#666">Архив 2017</span>
       </div>
       <div class="chat-messages" id="chatMessages"></div>
       <div class="chat-input-area">
-        <input type="text" placeholder="Чат закрыт..." disabled>
+        <input type="text" id="chatInput" placeholder="Написать сообщение..." autocomplete="off">
         <div class="typing" id="typingIndicator"></div>
       </div>
     </div>
   `;
-
   document.body.insertAdjacentHTML("beforeend", chatHTML);
 
   const messagesEl = document.getElementById("chatMessages");
   const typingEl = document.getElementById("typingIndicator");
+  const inputEl = document.getElementById("chatInput");
 
-  // Старые сообщения (2017)
+  // Архивные сообщения
   const archive = [
     { name: "Daniel_77", time: "12.03.2017 22:14", text: "Сервер пустой сегодня." },
     { name: "xX_Shadow_Xx", time: "12.03.2017 22:31", text: "Я видел кого-то у портала." },
@@ -45,46 +45,81 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  // Загружаем архив
+  // Загружаем старые сообщения
   archive.forEach(addMessage);
 
-  // Иногда появляется Unknown и «печатает»
+  // ===== Ответы игрока =====
+  const replies = {
+    "кто ты": "Имя не имеет значения.",
+    "кто ты?": "Имя не имеет значения.",
+    "как тебя зовут": "Можешь звать меня как угодно.",
+    "что ты здесь делаешь": "То же, что и ты. Смотрю.",
+    "ты здесь": "Да.",
+    "привет": "Я знал, что ты напишешь.",
+    "пока": "Ты ещё вернёшься.",
+    "правда": "Ты уже близко.",
+    "майкл": "Он ушёл сам.",
+    "дэниел": "Он до сих пор ждёт.",
+    "default": "..."
+  };
+
+  inputEl.addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && inputEl.value.trim() !== "") {
+      const text = inputEl.value.trim();
+      addMessage({
+        name: "Вы",
+        time: new Date().toLocaleString("ru-RU"),
+        text: text
+      });
+      inputEl.value = "";
+
+      // Unknown отвечает
+      setTimeout(() => {
+        typingEl.textContent = "Unknown печатает...";
+        setTimeout(() => {
+          typingEl.textContent = "";
+          const lower = text.toLowerCase();
+          let answer = replies.default;
+          for (let key in replies) {
+            if (lower.includes(key)) {
+              answer = replies[key];
+              break;
+            }
+          }
+          addMessage({
+            name: "Unknown",
+            time: new Date().toLocaleString("ru-RU"),
+            text: answer,
+            unknown: true
+          });
+        }, 1500 + Math.random() * 1500);
+      }, 600);
+    }
+  });
+
+  // ===== Unknown иногда сам пишет =====
   function unknownVisit() {
     const phrases = [
-      "Ты читаешь архив?",
-      "Я вижу, что ты здесь.",
-      "Не стоило возвращаться.",
+      "Ты всё ещё читаешь?",
+      "Я вижу тебя.",
+      "Не стоило сюда возвращаться.",
       "Он ушёл. Я остался.",
       "Ты ищешь правду?"
     ];
-
+    typingEl.textContent = "Unknown печатает...";
     setTimeout(() => {
-      typingEl.textContent = "Unknown печатает...";
-      setTimeout(() => {
-        typingEl.textContent = "";
-        addMessage({
-          name: "Unknown",
-          time: new Date().toLocaleString("ru-RU"),
-          text: phrases[Math.floor(Math.random() * phrases.length)],
-          unknown: true
-        });
-      }, 2200 + Math.random() * 1800);
-    }, 15000 + Math.random() * 25000);
+      typingEl.textContent = "";
+      addMessage({
+        name: "Unknown",
+        time: new Date().toLocaleString("ru-RU"),
+        text: phrases[Math.floor(Math.random() * phrases.length)],
+        unknown: true
+      });
+    }, 1800 + Math.random() * 1200);
   }
 
-  // Запускаем случайные появления
-  setTimeout(unknownVisit, 8000);
-  setInterval(unknownVisit, 45000 + Math.random() * 30000);
+  // Первый раз через 12 секунд, потом периодически
+  setTimeout(unknownVisit, 12000);
+  setInterval(unknownVisit, 50000 + Math.random() * 30000);
 
-  // Лёгкое «дыхание» онлайн-статуса на всех страницах
-  const onlineEls = document.querySelectorAll(".status-bar span");
-  setInterval(() => {
-    onlineEls.forEach(el => {
-      if (el.textContent.includes("Онлайн")) {
-        const n = Math.random() > 0.82 ? 1 : 0;
-        el.innerHTML = `Онлайн: <b>${n}</b>`;
-        el.style.color = n ? "#8a6d3b" : "";
-      }
-    });
-  }, 12000);
 })();
