@@ -23,7 +23,7 @@ window.UNKNOWN_REPLIES_EN = {
         "Anger changes nothing. I'm still here.",
         "The others started like that too.",
         "Shouting into an empty archive. Brave.",
-        "Are you saying that to me or to yourself?",
+        "Are you saying that to me or to yourself.",
         "Michael was angry at first too.",
         "I don't get offended. I remember.",
         "Quiet. You're not the only one reading this chat.",
@@ -54,7 +54,7 @@ window.UNKNOWN_REPLIES_EN = {
              "real person", "neural"],
       replies: [
         "Funny. A bot wouldn't answer like that.",
-        "Are you sure you're not a program yourself?",
+        "Are you sure you're not a program yourself.",
         "Bots don't wait this many years.",
         "Think what you want. I don't care.",
         "If I were a program, someone would have switched me off by now.",
@@ -83,7 +83,7 @@ window.UNKNOWN_REPLIES_EN = {
         "The last player.",
         "If I tell you, you'll stop looking."
       ],
-      followups: ["I've said enough.", "Shift 3. Read it again.", "Do you really need a name?", "A name won't explain anything."]
+      followups: ["I've said enough.", "Shift 3. Read it again.", "Do you really need a name.", "A name won't explain anything."]
     },
 
     {
@@ -115,24 +115,24 @@ window.UNKNOWN_REPLIES_EN = {
         "For you not to leave as fast as they did.",
         "An answer to one question. You know which."
       ],
-      followups: ["Waiting for whom? You'll find out.", "I won't say more.", "You'll understand later."]
+      followups: ["Waiting for whom. You'll find out.", "I won't say more.", "You'll understand later."]
     },
 
     {
       id: "michael",
       keys: ["^michael", "^mike", "^micheal", "^mikael", "^майкл"],
       replies: [
-        "He left on his own. Don't look for him.",
+        "Michael posted what I wrote only to him.",
+        "Michael invented the game. Everyone played it. Except Daniel.",
+        "He erased my name. He thought that would be enough.",
+        "Michael ran away. A coward.",
+        "He filmed my house burning.",
+        "Don't talk about him.",
         "Michael built well. I'd make the roof a little higher.",
-        "He understood sooner than the others.",
-        "His last message isn't here. It's locked.",
-        "Don't say his name so often.",
         "He apologized. Not to me.",
-        "Michael didn't go missing. He left. That's different.",
-        "He didn't want anyone to follow his path.",
-        "I've seen his house. He doesn't go there anymore."
+        "He left on his own. Don't look for him."
       ],
-      followups: ["I said don't look.", "The rest is in the restricted files.", "That's all.", "Why he left? Ask the password."]
+      followups: ["I said don't talk about him.", "Ask him yourself. If you find him.", "That's all.", "The rest is in the restricted files."]
     },
 
     {
@@ -142,15 +142,45 @@ window.UNKNOWN_REPLIES_EN = {
         "He's still waiting for an answer.",
         "He asked people not to message me. You didn't listen.",
         "Daniel_77 was the last one who answered me.",
-        "He asked who I was. I told him the truth.",
+        "He asked who I was. I didn't tell him.",
         "His last message — March 14. You already know.",
         "He didn't invite me. I came on my own.",
         "He checked the logs. The logs were empty.",
-        "His family is looking for him. So was I.",
+        "Daniel stayed. He is fine.",
         "Don't message him. His words, not mine."
       ],
-      followups: ["Waiting for what? An answer.", "I won't say anything else about him.", "Ask the News Archive.", "He won't come back here."]
+      followups: ["Waiting for what. An answer.", "I won't say anything else about him.", "Ask the News Archive.", "He won't come back here."]
     },
+
+    {
+      id: "lighthouse",
+      keys: ["^lighthouse", "^маяк"],
+      replies: [
+        "The lighthouse was the first thing I saw on the server.",
+        "At night the lighthouse blinked numbers. It was beautiful.",
+        "From up there they watched my house burn.",
+        "Daniel waited for me at the top. He came alone.",
+        "The lighthouse hasn't been lit for a long time. It's better that way.",
+        "Don't go up there at night."
+      ],
+      followups: ["It's cold at the top.", "That's all I'll say about the lighthouse."]
+    },
+
+    {
+      id: "bully",
+      keys: ["hes not here", "he is not here", "^bulli", "^bully", "^mock", "^blew", "^blown", "^dynamite", "=tnt",
+             "empty house", "^ignored", "^ignoring", "^prank"],
+      replies: [
+        "For three weeks I didn't exist. I stood right there and they talked about me like empty space.",
+        "I kept writing \"Can you see me.\" Nobody answered.",
+        "They blew up my house while I was standing inside. They said the house was empty.",
+        "Michael invented the game. The others just played.",
+        "Since then I don't ask questions. What for.",
+        "I remembered every one of them. I promised."
+      ],
+      followups: ["You understand what that's like.", "It was a long time ago. For them.", "I don't want to repeat it."]
+    },
+
 
     {
       id: "nameless",
@@ -198,19 +228,19 @@ window.UNKNOWN_REPLIES_EN = {
       replies: [
         "I only show up when you're alone.",
         "NoName_77 checked. He was right.",
-        "Are you alone right now? Good.",
+        "Are you alone right now. Good.",
         "Being alone here is a rule, not an accident.",
         "The server is empty today. As always.",
         "Don't go alone. But you always do."
       ],
-      followups: ["Why? It's easier to talk.", "It was always like this."]
+      followups: ["Why. It's easier to talk.", "It was always like this."]
     },
 
     {
       id: "admin",
       keys: ["^admin", "^administrator", "^moderator", "^owner", "^creator", "who made", "who closed"],
       replies: [
-        "The admin left a note. Did you read it?",
+        "The admin left a note. Did you read it.",
         "He said not to look for him in the forest. He was right.",
         "He closed the server. That didn't stop me.",
         "Look where other people's memories are kept. His words.",
@@ -225,14 +255,14 @@ window.UNKNOWN_REPLIES_EN = {
              "^unlock", "what is the password", "tell me the password", "^file"],
       replies: [
         "The password is the answer to my question.",
-        "I already asked you. Remember what?",
+        "I already asked you. Remember what.",
         "I won't tell. But I asked what you're looking for.",
         "The restricted files aren't locked from you. They're locked from me.",
         "The hint is written right under the lock.",
         "You're looking. The question is, for what.",
         "One word. You know it."
       ],
-      followups: ["What are you looking for?", "Answer my question and you're in.", "I asked: are you looking for the truth, or just watching?"]
+      followups: ["What are you looking for.", "Answer my question and you're in.", "I asked: are you looking for the truth, or just watching."]
     },
 
     {
@@ -264,7 +294,7 @@ window.UNKNOWN_REPLIES_EN = {
         "It was nice here. Until everyone started looking over their shoulders.",
         "Incident. Good word. Explains nothing."
       ],
-      followups: ["More in the News Archive.", "The logs know the rest.", "What happened? They stopped being alone. Or the opposite."]
+      followups: ["More in the News Archive.", "The logs know the rest.", "What happened. They stopped being alone. Or the opposite."]
     },
 
     {
@@ -291,9 +321,9 @@ window.UNKNOWN_REPLIES_EN = {
         "The portal leads nowhere. I checked.",
         "I wasn't looking at the water.",
         "The old portal still burns. Though nobody is left to light it.",
-        "Who's going to the End? Nobody went."
+        "Who's going to the End. Nobody went."
       ],
-      followups: ["What did I see there? You.", "Don't go there alone."]
+      followups: ["What did I see there. You.", "Don't go there alone."]
     },
 
     {
@@ -303,10 +333,10 @@ window.UNKNOWN_REPLIES_EN = {
         "From the mine entrance you can see who goes down.",
         "I don't go down. I wait at the top.",
         "It's dark underground. You can't see who walks next to you.",
-        "Have you ever heard footsteps in an empty mine?",
+        "Have you ever heard footsteps in an empty mine.",
         "Don't go alone. Especially there."
       ],
-      followups: ["Why? Because I'm there.", "Just don't go."]
+      followups: ["Why. Because I'm there.", "Just don't go."]
     },
 
     {
@@ -315,7 +345,7 @@ window.UNKNOWN_REPLIES_EN = {
       replies: [
         "Don't look for him in the forest.",
         "There's no one in the forest. Just trees growing where they shouldn't.",
-        "The admin asked you not to search the forest. Why are you searching?",
+        "The admin asked you not to search the forest. Why are you searching.",
         "It's easy to lose your way in the forest. And yourself.",
         "It's quiet there. Too quiet."
       ],
@@ -332,7 +362,7 @@ window.UNKNOWN_REPLIES_EN = {
         "The houses stayed. The owners didn't.",
         "I've been inside every house on the server. Nobody noticed."
       ],
-      followups: ["Whose house? You know.", "The roof matters."]
+      followups: ["Whose house. You know.", "The roof matters."]
     },
 
     {
@@ -355,7 +385,7 @@ window.UNKNOWN_REPLIES_EN = {
         "The carrots are still there. You can check.",
         "Nine rabbits. I counted."
       ],
-      followups: ["Where? Where everyone goes.", "Don't ask about the rabbits."]
+      followups: ["Where. Where everyone goes.", "Don't ask about the rabbits."]
     },
 
     {
@@ -381,7 +411,7 @@ window.UNKNOWN_REPLIES_EN = {
         "A gift is the best way to say: I saw you.",
         "There's always something in the chest. Even if you never opened it."
       ],
-      followups: ["Why? So you know.", "Take them when you find them."]
+      followups: ["Why. So you know.", "Take them when you find them."]
     },
 
     {
@@ -397,7 +427,7 @@ window.UNKNOWN_REPLIES_EN = {
         "You're watching too. We're alike.",
         "I stand still. That way people take longer to notice me."
       ],
-      followups: ["Why? I have nothing else to do.", "I'll stop when you leave. Maybe."]
+      followups: ["Why. I have nothing else to do.", "I'll stop when you leave. Maybe."]
     },
 
     {
@@ -405,7 +435,7 @@ window.UNKNOWN_REPLIES_EN = {
       keys: ["^truth", "true story", "what really happened", "the real story"],
       replies: [
         "The truth is hidden where nobody looks for it.",
-        "Are you looking for the truth, or just watching?",
+        "Are you looking for the truth, or just watching.",
         "Not everyone likes the truth. Michael didn't.",
         "Sometimes the truth is just a password.",
         "Two people knew the truth. One left."
@@ -469,7 +499,7 @@ window.UNKNOWN_REPLIES_EN = {
         "Don't be afraid. They were scared at first too. Then they got used to it.",
         "Fear is attention. I like attention."
       ],
-      followups: ["Afraid of what? The silence.", "I said I only watch."]
+      followups: ["Afraid of what. The silence.", "I said I only watch."]
     },
 
     {
@@ -496,7 +526,7 @@ window.UNKNOWN_REPLIES_EN = {
         "The last player is not one of us.",
         "Start a single-player world. I'll find you myself.",
         "The world is big. But I always know where you are.",
-        "Do you play alone? Me too.",
+        "Do you play alone. Me too.",
         "The game ended for them. Not for me."
       ],
       followups: ["See you in the game.", "You'll recognize me."]
@@ -510,7 +540,7 @@ window.UNKNOWN_REPLIES_EN = {
         "I'm already near. You're just not looking.",
         "I'll come when you're alone.",
         "Don't ask for what you don't want.",
-        "Are you sure? They asked too.",
+        "Are you sure. They asked too.",
         "Finding you is easy. Leaving afterwards is hard.",
         "The proof will come by itself."
       ],
@@ -527,7 +557,7 @@ window.UNKNOWN_REPLIES_EN = {
         "You look like one of them.",
         "You've been here before. Or someone very much like you."
       ],
-      followups: ["Like whom? Think.", "I won't say more."]
+      followups: ["Like whom. Think.", "I won't say more."]
     },
 
     {
@@ -542,7 +572,7 @@ window.UNKNOWN_REPLIES_EN = {
         "So many years of the same. Today it's you.",
         "Counting how many people opened this archive."
       ],
-      followups: ["And you? Are you alone?", "Nothing interesting."]
+      followups: ["And you. Are you alone.", "Nothing interesting."]
     },
 
     {
@@ -564,7 +594,7 @@ window.UNKNOWN_REPLIES_EN = {
       keys: ["^haha", "^ahah", "^hehe", "=lol", "=lmao", "=rofl", "=xd", "^funny", "хаха"],
       replies: [
         "Laugh. Nobody has laughed here in a long time.",
-        "What's funny?",
+        "What's funny.",
         "They laughed at first too.",
         "Good that you're having fun."
       ],
@@ -617,13 +647,13 @@ window.UNKNOWN_REPLIES_EN = {
       replies: [
         "I knew you'd write.",
         "Hi. You read for a long time before you wrote.",
-        "Are you still here?",
+        "Are you still here.",
         "Hello. Nobody has said hello here in a long time.",
         "You're the first in a long time.",
-        "Hi. Are you alone?",
+        "Hi. Are you alone.",
         "Finally."
       ],
-      followups: ["Well?", "Ask.", "I'm listening."]
+      followups: ["Well.", "Ask.", "I'm listening."]
     },
 
     {
@@ -636,7 +666,7 @@ window.UNKNOWN_REPLIES_EN = {
         "I thought so.",
         "You answer faster than you think.",
         "I'll remember.",
-        "Did you just decide that?",
+        "Did you just decide that.",
         "We'll see."
       ],
       followups: ["Yes.", "Fine."]
@@ -653,11 +683,11 @@ window.UNKNOWN_REPLIES_EN = {
       "The answer is already in the archive.",
       "I could answer. But then you'd stop looking.",
       "Ask differently.",
-      "Why does it bother you?",
+      "Why does it bother you.",
       "Some questions are better left unasked.",
       "You're close.",
       "Not everything at once.",
-      "What do you think?",
+      "What do you think.",
       "That's not a question to ask me.",
       "You'll find out when you're alone."
     ],
@@ -676,11 +706,11 @@ window.UNKNOWN_REPLIES_EN = {
       "You think a lot. That's good."
     ],
     short: [
-      "Did you want to say something?",
+      "Did you want to say something.",
       "Write. I'm waiting.",
       "...",
       "Don't be silent.",
-      "Well?"
+      "Well."
     ],
     late: [
       "You've written more than all of them together.",
@@ -690,7 +720,7 @@ window.UNKNOWN_REPLIES_EN = {
       "Time is almost up."
     ],
     night: [
-      "It's late. Are you home alone?",
+      "It's late. Are you home alone.",
       "They didn't sleep at this hour either.",
       "At night I'm closer.",
       "Go to sleep. If you can.",
@@ -724,22 +754,22 @@ window.UNKNOWN_REPLIES_EN = {
   afterUnlock: [
     "Now you know.",
     "You read his last message. He asked you not to look.",
-    "You found the truth. What will you do with it?",
+    "You found the truth. What will you do with it.",
     "He didn't want me to find someone like him. You're like him."
   ],
 
   visits: {
     any: [
-      "Are you still here?",
+      "Are you still here.",
       "Some things are better left unfound.",
       "He left. I stayed.",
       "Shift 3.",
-      "Are you looking for the truth, or just watching?",
+      "Are you looking for the truth, or just watching.",
       "Don't turn around.",
       "I see you're reading the archive."
     ],
     "index.html": ["You just arrived. I've been here a long time.", "Pick a section. I'll wait."],
-    "discussion.html": ["They wrote about me. I read it.", "Daniel_77 asked people not to message me. And you are?"],
+    "discussion.html": ["They wrote about me. I read it.", "Daniel_77 asked people not to message me. And you are."],
     "notes.html": ["One note is encrypted. You already know which.", "Many read the admin's note. Few understood it."],
     "news.html": ["Newspapers don't print everything.", "The date isn't corrupted by accident."],
     "messages.html": ["These are my messages. Reading other people's mail is rude.", "I really would make the roof higher."],

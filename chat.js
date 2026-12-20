@@ -59,7 +59,7 @@
     { id: "a3", name: "PixelFox", time: "12.03.2017 23:01", ru: "Кто идёт в Энд?", en: "Who's going to the End?" },
     { id: "a4", name: "NoName_77", time: "13.03.2017 00:12", ru: "Не ходите одни.", en: "Don't go alone." },
     { id: "a5", name: "SYSTEM", time: "13.03.2017 01:02", sys: "connected" },
-    { id: "a6", name: "Unknown", time: "13.03.2017 01:04", ru: "Вы всё ещё здесь?", en: "Are you still here?", unknown: true },
+    { id: "a6", name: "Unknown", time: "13.03.2017 01:04", ru: "Вы всё ещё здесь.", en: "Are you still here.", unknown: true },
     { id: "a7", name: "Daniel_77", time: "13.03.2017 01:06", ru: "Кто ты?", en: "Who are you?" },
     { id: "a8", name: "Unknown", time: "13.03.2017 01:08", ru: "Просто человек, который тоже иногда заходит сюда.", en: "Just a person who sometimes comes here too.", unknown: true },
     { id: "a9", name: "SYSTEM", time: "14.08.2017 03:41", sys: "deactivated" },
@@ -202,6 +202,11 @@
     };
   }
 
+  /** Почерк Unknown: никаких «?» и «!», только точки. */
+  function voice(s) {
+    return s.replace(/[?!]+\.?/g, ".");
+  }
+
   function render(msg) {
     const v = view(msg);
     const div = document.createElement("div");
@@ -216,7 +221,7 @@
     time.textContent = v.time;
     const text = document.createElement("span");
     text.className = "text";
-    text.textContent = String(v.text);
+    text.textContent = v.unknown ? voice(String(v.text)) : String(v.text);
     div.append(name, time, text);
 
     messagesEl.appendChild(div);
@@ -453,6 +458,12 @@
     state.lastText = norm;
     state.asked = (state.asked || 0) + 1;
 
+    // Его стёртое имя. Назвать имя — позвать его. Он отвечает и уходит навсегда.
+    if (/(^|[^a-zа-я])(tenant|тенант)/.test(norm)) {
+      state.nameSpoken = true;
+      return lang() === "en" ? "You know my name." : "Ты знаешь моё имя.";
+    }
+
     // то же сообщение второй раз подряд
     if (last && last === norm && norm.length > 1) return pick("repeat", set.repeat);
 
@@ -468,8 +479,15 @@
     const topic = findTopic(norm, tokens);
     if (topic) {
       state.lastTopic = topic.id;
-      const unlocked = localStorage.getItem("blockhaven_unlocked") === "1";
-      if (unlocked && (topic.id === "michael" || topic.id === "truth" || topic.id === "password") && Math.random() < 0.6) {
+      const unlocked = localStorage.getItem("blockhaven_unlocked");
+      const aboutFiles = topic.id === "michael" || topic.id === "truth" || topic.id === "password";
+      if (unlocked === "2" && aboutFiles && Math.random() < 0.7) {
+        // посетитель прочитал настоящий файл Майкла
+        return pick("afterMichael", lang() === "en"
+          ? ["You read what Michael wrote. He confessed himself.", "Now you know my name. Don't write it.", "Michael told everything. Almost everything."]
+          : ["Ты прочитал, что написал Майкл. Он ведь сам признался.", "Теперь ты знаешь моё имя. Не пиши его.", "Майкл всё рассказал. Почти всё."]);
+      }
+      if (unlocked && aboutFiles && Math.random() < 0.6) {
         return pick("afterUnlock", set.afterUnlock);
       }
       return pick("topic:" + topic.id, topic.replies);
@@ -520,6 +538,7 @@
     busy = false;
     if (!isOnline()) return;          // пока «печатал», успел уйти
     addMessage({ name: "Unknown", time: now(), text: reply, unknown: true });
+    if (state.nameSpoken) setTimeout(goOffline, 2500);
   });
 
   function sleep(ms) {
