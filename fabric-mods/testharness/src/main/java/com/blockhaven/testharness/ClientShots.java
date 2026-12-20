@@ -101,6 +101,18 @@ public class ClientShots implements ClientModInitializer {
         });
     }
 
+    private static void press(String label) {
+        var screen = MinecraftClient.getInstance().currentScreen;
+        if (screen == null) return;
+        for (var el : screen.children()) {
+            if (el instanceof net.minecraft.client.gui.widget.ButtonWidget b && b.getMessage().getString().equals(label)) {
+                b.onPress();
+                return;
+            }
+        }
+        System.out.println("BUTTON NOT FOUND: " + label);
+    }
+
     private static void clearChat() {
         MinecraftClient.getInstance().inGameHud.getChatHud().clear(false);
     }
@@ -146,6 +158,10 @@ public class ClientShots implements ClientModInitializer {
         step(20, () -> shot("hb_02_choose_title"));
         step(1, () -> mc.setScreen(new OllamaSettingsScreen(new TitleScreen())));
         step(15, () -> shot("02_ollama_settings"));
+        step(1, () -> press(com.blockhaven.heartbound.Lang.ui("ui.ollama.check")));
+        step(20, () -> shot("02b_ollama_checked"));
+        step(1, () -> press(com.blockhaven.heartbound.Lang.ui("ui.ollama.test")));
+        step(30, () -> shot("02c_ollama_test"));
         step(1, () -> {
             mc.setScreen(new TitleScreen());
             LevelInfo info = new LevelInfo("shots2", GameMode.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), DataConfiguration.SAFE_MODE);

@@ -20,7 +20,7 @@ import java.util.List;
 
 /** Настройки Ollama: открывается с главного экрана, из меню паузы, из меню спутников и из Mod Menu. */
 public class OllamaSettingsScreen extends Screen {
-    private static final int Y_TOGGLES = 22, Y_URL = 58, Y_MODEL = 94, Y_CHECK = 120, Y_SLIDERS = 160;
+    private static final int Y_TOGGLES = 22, Y_URL = 54, Y_MODEL = 86, Y_CHECK = 110, Y_SLIDERS = 158;
 
     private final Screen parent;
     private final HeartboundConfig cfg = HeartboundConfig.get();
@@ -71,10 +71,12 @@ public class OllamaSettingsScreen extends Screen {
         y = Y_CHECK;
 
         addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.ollama.check")), b -> check())
-                .dimensions(left, y, 150, 20).build());
+                .dimensions(left, y, 122, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.ollama.test")), b -> test())
+                .dimensions(left + 126, y, 92, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.ollama.download")),
                         ConfirmLinkScreen.opening(this, "https://ollama.com/download"))
-                .dimensions(cx + 5, y, 150, 20).build());
+                .dimensions(left + 222, y, 88, 20).build());
         y = Y_SLIDERS;
 
         addDrawableChild(new SliderWidget(left, y, 150, 20, Text.empty(), temperature / 1.5) {
@@ -106,19 +108,43 @@ public class OllamaSettingsScreen extends Screen {
         String url = urlField.getText();
         OllamaClient.listModels(url).whenComplete((list, err) -> MinecraftClient.getInstance().execute(() -> {
             if (err != null) {
-                status = Text.literal(Lang.ui("ui.ollama.fail", url)).formatted(Formatting.RED);
+                status = Text.literal("✗ " + OllamaClient.describe(Lang.client(), err)).formatted(Formatting.RED);
                 models = new ArrayList<>();
-            } else if (list.isEmpty()) {
+            } else if (OllamaClient.chatModels(list).isEmpty()) {
                 status = Text.literal(Lang.ui("ui.ollama.nomodels")).formatted(Formatting.GOLD);
                 models = new ArrayList<>();
             } else {
-                models = new ArrayList<>(list);
-                modelIndex = models.indexOf(modelField.getText());
-                boolean has = modelIndex >= 0;
-                status = Text.literal(Lang.ui(has ? "ui.ollama.found" : "ui.ollama.foundpick", list.size())).formatted(has ? Formatting.GREEN : Formatting.GOLD);
+                models = new ArrayList<>(OllamaClient.chatModels(list));
+                modelIndex = models.indexOf(modelField.getText().trim());
+                if (modelIndex < 0) {
+                    // Выбранной модели нет — сразу подставляем первую установленную.
+                    modelIndex = 0;
+                    modelField.setText(models.get(0));
+                    status = Text.literal(Lang.ui("ui.ollama.autopicked", models.size(), models.get(0))).formatted(Formatting.GOLD);
+                } else {
+                    status = Text.literal(Lang.ui("ui.ollama.found", models.size())).formatted(Formatting.GREEN);
+                }
             }
             if (pickModel != null) pickModel.active = !models.isEmpty();
         }));
+    }
+
+    private void test() {
+        String url = urlField.getText();
+        String model = modelField.getText().trim();
+        status = Text.literal(Lang.ui("ui.ollama.testing", model)).formatted(Formatting.YELLOW);
+        long start = System.currentTimeMillis();
+        List<OllamaClient.Message> msgs = List.of(new OllamaClient.Message("user", Lang.ui("prompt.test")));
+        OllamaClient.chatWith(url, model, msgs, Math.max(120, cfg.timeoutSeconds)).whenComplete((reply, err) ->
+                MinecraftClient.getInstance().execute(() -> {
+                    if (err != null) {
+                        status = Text.literal(Lang.ui("ui.ollama.testfail", OllamaClient.describe(Lang.client(), err))).formatted(Formatting.RED);
+                    } else {
+                        String secs = String.format(java.util.Locale.ROOT, "%.1f", (System.currentTimeMillis() - start) / 1000.0);
+                        String r = reply.length() > 60 ? reply.substring(0, 60) + "…" : reply;
+                        status = Text.literal(Lang.ui("ui.ollama.testok", secs, r)).formatted(Formatting.GREEN);
+                    }
+                }));
     }
 
     private void save() {
@@ -144,7 +170,12 @@ public class OllamaSettingsScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, title, cx, 8, 0xFF9AD5);
         ctx.drawTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.url")).formatted(Formatting.GRAY), left, Y_URL - 10, 0xFFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.model")).formatted(Formatting.GRAY), left, Y_MODEL - 10, 0xFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, status, cx, Y_CHECK + 26, 0xFFFFFF);
+        int sy = Y_CHECK + 25;
+        var lines = textRenderer.wrapLines(status, 330);
+        if (lines.size() == 1) sy += 5;
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            ctx.drawCenteredTextWithShadow(textRenderer, lines.get(i), cx, sy + i * 10, 0xFFFFFF);
+        }
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.help1")).formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 26, 0xFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.help2")).formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 37, 0xFFFFFF);
     }

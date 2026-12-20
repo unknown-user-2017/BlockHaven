@@ -72,6 +72,7 @@ public final class CompanionCommands {
                 .then(literal("ollama")
                         .executes(CompanionCommands::ollamaStatus)
                         .then(literal("status").executes(CompanionCommands::ollamaStatus))
+                        .then(literal("test").executes(CompanionCommands::ollamaTest))
                         .then(literal("on").executes(ctx -> ollamaToggle(ctx, true)))
                         .then(literal("off").executes(ctx -> ollamaToggle(ctx, false)))
                         .then(literal("model").then(argument("name", StringArgumentType.greedyString()).executes(CompanionCommands::ollamaModel)))
@@ -258,7 +259,7 @@ public final class CompanionCommands {
         msg(ctx, Text.literal(Lang.get(lang, "ui.ollama.checking")).formatted(Formatting.DARK_GRAY));
         OllamaClient.listModels().whenComplete((models, err) -> src.getServer().execute(() -> {
             if (err != null) {
-                src.sendFeedback(() -> Text.literal(Lang.get(lang, "cmd.ollama.down")).formatted(Formatting.RED), false);
+                src.sendFeedback(() -> Text.literal(Lang.get(lang, "cmd.ollama.down") + " " + OllamaClient.describe(lang, err)).formatted(Formatting.RED), false);
             } else if (models.isEmpty()) {
                 src.sendFeedback(() -> Text.literal(Lang.get(lang, "ui.ollama.nomodels")).formatted(Formatting.YELLOW), false);
             } else {
@@ -268,6 +269,25 @@ public final class CompanionCommands {
                 }
             }
         }));
+        return 1;
+    }
+
+    private static int ollamaTest(CommandContext<ServerCommandSource> ctx) {
+        HeartboundConfig cfg = HeartboundConfig.get();
+        ServerCommandSource src = ctx.getSource();
+        String lang = lang(ctx);
+        msg(ctx, Text.literal(Lang.format(Lang.get(lang, "ui.ollama.testing"), cfg.model)).formatted(Formatting.GRAY));
+        long start = System.currentTimeMillis();
+        OllamaClient.chat(java.util.List.of(new OllamaClient.Message("user", Lang.get(lang, "prompt.test"))))
+                .whenComplete((reply, err) -> src.getServer().execute(() -> {
+                    if (err != null) {
+                        src.sendFeedback(() -> Text.literal(Lang.format(Lang.get(lang, "ui.ollama.testfail"), OllamaClient.describe(lang, err))).formatted(Formatting.RED), false);
+                    } else {
+                        String secs = String.format(java.util.Locale.ROOT, "%.1f", (System.currentTimeMillis() - start) / 1000.0);
+                        src.sendFeedback(() -> Text.literal(Lang.format(Lang.get(lang, "cmd.ollama.testok"), secs, reply)
+                                + " · " + HeartboundConfig.get().model).formatted(Formatting.GREEN), false);
+                    }
+                }));
         return 1;
     }
 

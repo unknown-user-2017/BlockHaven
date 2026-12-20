@@ -150,7 +150,7 @@ public class TestHarness implements ModInitializer {
             String r = p.last("Мок-ответ");
             check("ответ от Ollama пришёл в чат", r != null);
             check("<think> и markdown вырезаны", r != null && !r.contains("<think>") && !r.contains("**"));
-            check("модель переключилась на установленную", com.blockhaven.heartbound.HeartboundConfig.get().model.equals("testmodel:latest"));
+            check("модель переключилась на установленную", com.blockhaven.heartbound.HeartboundConfig.get().model.equals("qwen3:8b"));
             check("ответ виден в облачке", companion(Persona.LIRA).map(l -> l.getSpeech().contains("Мок-ответ")).orElse(false));
         });
         step(1, "heartbound: обращение по имени", () -> CompanionTalk.onChat(p, "Лира, пойдём в шахту?"));
@@ -236,11 +236,22 @@ public class TestHarness implements ModInitializer {
             cmd("companion ollama status");
         });
         step(20, "heartbound: ollama status + Кай", () -> {
-            check("ollama status видит модели", p.saw("Ollama работает. Модели: testmodel:latest"));
+            check("ollama status видит модели", p.saw("Ollama работает. Модели: nomic-embed-text:latest, qwen3:8b"));
             cmd("companion summon kai");
             check("Кай появился", companion(Persona.KAI).isPresent());
             cmd("companion summon lira");
             check("повторный summon подзывает, а не дублирует", CompanionTalk.allOwned(p).stream().filter(c -> c.getPersona() == Persona.LIRA).count() == 1);
+        });
+        step(1, "heartbound: ollama test", () -> cmd("companion ollama test"));
+        step(30, "heartbound: ollama test ответ", () -> {
+            check("/companion ollama test отвечает", p.saw("Ollama отвечает"));
+            com.blockhaven.heartbound.HeartboundConfig.get().ollamaUrl = "http://localhost:11999";
+            CompanionTalk.onChat(p, "@Лира алло?");
+        });
+        step(40, "heartbound: понятная ошибка, если Ollama выключена", () -> {
+            check("понятная ошибка «Ollama не запущена»", p.saw("Ollama не запущена"));
+            check("при ошибке есть заготовленный ответ", !companion(Persona.LIRA).map(l -> l.isWaitingForReply()).orElse(true));
+            com.blockhaven.heartbound.HeartboundConfig.get().ollamaUrl = "http://localhost:11434";
         });
         step(1, "heartbound: лечение хозяина", () -> p.setHealth(4f));
         step(40, "heartbound: проверка лечения", () -> {

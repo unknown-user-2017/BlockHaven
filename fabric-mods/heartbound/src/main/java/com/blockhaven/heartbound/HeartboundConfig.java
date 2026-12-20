@@ -22,7 +22,7 @@ public class HeartboundConfig {
     /** Модель. Если её нет — мод сам возьмёт первую установленную. */
     public String model = "qwen2.5:7b";
     public double temperature = 0.85;
-    public int timeoutSeconds = 90;
+    public int timeoutSeconds = 180;
     /** Сколько последних реплик спутник помнит в разговоре. */
     public int maxHistory = 14;
     /** Спутник иногда сам что-то говорит (ночь, дождь, ранен и т.п.). */
@@ -60,6 +60,9 @@ public class HeartboundConfig {
                     if (instance.gender == null) instance.gender = "";
                     if (instance.startCompanion == null) instance.startCompanion = "ask";
                     if (instance.chatLines == null) instance.chatLines = "important";
+                    if (instance.timeoutSeconds < 120) instance.timeoutSeconds = 180;
+                    if (instance.ollamaUrl == null || instance.ollamaUrl.isBlank()) instance.ollamaUrl = "http://localhost:11434";
+                    if (instance.model == null || instance.model.isBlank()) instance.model = "qwen2.5:7b";
                 }
             }
         } catch (Exception e) {

@@ -97,6 +97,7 @@ public final class Companions {
 
     /** При входе: через 3 секунды предложить выбрать спутника (если ещё не выбран). */
     public static void onJoin(ServerPlayerEntity player) {
+        OllamaClient.warmup();
         HeartboundState state = HeartboundState.get(player.getServer());
         if (!state.hasChosen(player.getUuid()) && !CompanionTalk.allOwned(player).isEmpty()) {
             state.setChosen(player.getUuid(), true); // мир из версии 1.0

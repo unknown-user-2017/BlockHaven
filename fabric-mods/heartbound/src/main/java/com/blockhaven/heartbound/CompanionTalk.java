@@ -112,11 +112,11 @@ public final class CompanionTalk {
             c.setWaitingForReply(false);
             if (!c.isAlive() || player.isDisconnected()) return;
             if (err != null || reply == null || reply.isBlank()) {
+                String why = err == null ? "-" : OllamaClient.describe(lang, err);
+                player.sendMessage(Text.literal(Lang.tr(player, "ollama.down", why)).formatted(Formatting.RED), false);
                 if (!warnedOllama) {
                     warnedOllama = true;
-                    Throwable cause = err != null && err.getCause() != null ? err.getCause() : err;
-                    player.sendMessage(Text.literal(Lang.tr(player, "ollama.down", cause == null ? "-" : cause.getMessage())).formatted(Formatting.RED), false);
-                    HeartboundMod.LOGGER.warn("Ошибка Ollama", err);
+                    HeartboundMod.LOGGER.warn("Ошибка Ollama: {}", why, err);
                 }
                 c.speak(player, scripted(player, c, message), true);
                 return;

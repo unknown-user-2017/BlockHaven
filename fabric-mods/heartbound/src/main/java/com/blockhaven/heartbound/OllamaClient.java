@@ -5,30 +5,62 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 /** Маленький клиент для локальной Ollama (https://ollama.com). Работает асинхронно, игру не тормозит. */
 public final class OllamaClient {
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .version(HttpClient.Version.HTTP_1_1)
+            .proxy(HttpClient.Builder.NO_PROXY)
             .build();
 
     public record Message(String role, String content) {}
 
+    /** Понятная человеку ошибка (ключ текста + аргумент). */
+    public static final class OllamaException extends RuntimeException {
+        public final String key;
+        public final String arg;
+
+        OllamaException(String key, String arg) {
+            super(key + ": " + arg);
+            this.key = key;
+            this.arg = arg == null ? "" : arg;
+        }
+    }
+
+    /** Модель «думает» (qwen3, deepseek-r1…) — тогда просим её не думать вслух. Если Ollama старая и не понимает — запоминаем. */
+    private static volatile boolean thinkFlagSupported = true;
+
     private OllamaClient() {}
 
+    /** Адрес без слэша в конце; localhost → 127.0.0.1 (Ollama слушает IPv4, а Windows иногда идёт на IPv6). */
+    public static String normalize(String url) {
+        String b = url == null ? "" : url.trim();
+        if (b.isEmpty()) b = "http://127.0.0.1:11434";
+        if (!b.startsWith("http://") && !b.startsWith("https://")) b = "http://" + b;
+        while (b.endsWith("/")) b = b.substring(0, b.length() - 1);
+        if (b.endsWith("/api")) b = b.substring(0, b.length() - 4);
+        b = b.replace("://localhost", "://127.0.0.1").replace("://0.0.0.0", "://127.0.0.1");
+        if (!b.matches("https?://[^/]+:\\d+.*") && !b.startsWith("https://")) b = b + ":11434";
+        return b;
+    }
+
     private static String base() {
-        String url = HeartboundConfig.get().ollamaUrl.trim();
-        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+        return normalize(HeartboundConfig.get().ollamaUrl);
     }
 
     /** Список установленных моделей (ollama list). */
@@ -38,53 +70,86 @@ public final class OllamaClient {
 
     /** То же, но по указанному адресу (для кнопки «Проверить» в меню). */
     public static CompletableFuture<List<String>> listModels(String baseUrl) {
-        String b = baseUrl.trim();
-        if (b.endsWith("/")) b = b.substring(0, b.length() - 1);
         URI uri;
         try {
-            uri = URI.create(b + "/api/tags");
+            uri = URI.create(normalize(baseUrl) + "/api/tags");
         } catch (IllegalArgumentException e) {
-            return CompletableFuture.failedFuture(e);
+            return CompletableFuture.failedFuture(new OllamaException("ollama.err.url", baseUrl));
         }
         HttpRequest req = HttpRequest.newBuilder(uri)
                 .timeout(Duration.ofSeconds(10)).GET().build();
         return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).thenApply(resp -> {
-            if (resp.statusCode() != 200) throw new IllegalStateException("HTTP " + resp.statusCode());
+            if (resp.statusCode() != 200) throw new OllamaException("ollama.err.http", resp.statusCode() + " " + shorten(resp.body()));
             List<String> names = new ArrayList<>();
             JsonObject root = JsonParser.parseString(resp.body()).getAsJsonObject();
             for (JsonElement el : root.getAsJsonArray("models")) {
                 names.add(el.getAsJsonObject().get("name").getAsString());
             }
             return names;
-        });
+        }).exceptionally(err -> { throw wrap(err, normalize(baseUrl), 10); });
+    }
+
+    /** Модели, с которыми можно разговаривать (без моделей-«эмбеддингов»). */
+    public static List<String> chatModels(List<String> all) {
+        List<String> out = new ArrayList<>();
+        for (String m : all) {
+            String l = m.toLowerCase(Locale.ROOT);
+            if (l.contains("embed") || l.contains("bge-") || l.contains("minilm") || l.contains("rerank")) continue;
+            out.add(m);
+        }
+        return out;
     }
 
     /** Отправляет диалог в Ollama и возвращает ответ модели. Если модели нет — пробует первую установленную. */
     public static CompletableFuture<String> chat(List<Message> messages) {
-        return chatWith(HeartboundConfig.get().model, messages).handle((reply, err) -> {
+        HeartboundConfig cfg = HeartboundConfig.get();
+        String url = base();
+        return chatWith(url, cfg.model, messages, cfg.timeoutSeconds).handle((reply, err) -> {
             if (err == null) return CompletableFuture.completedFuture(reply);
-            Throwable cause = err.getCause() != null ? err.getCause() : err;
-            if (cause instanceof ModelMissingException) {
-                return listModels().thenCompose(models -> {
-                    if (models.isEmpty()) {
-                        throw new IllegalStateException("В Ollama нет ни одной модели. Выполни: ollama pull qwen2.5:7b");
-                    }
-                    HeartboundConfig cfg = HeartboundConfig.get();
-                    HeartboundMod.LOGGER.info("Модель {} не найдена, переключаюсь на {}", cfg.model, models.get(0));
-                    cfg.model = models.get(0);
+            Throwable cause = unwrap(err);
+            if (cause instanceof OllamaException oe && (oe.key.equals("ollama.err.nomodel") || oe.key.equals("ollama.err.nochat"))) {
+                return listModels(url).thenCompose(models -> {
+                    List<String> usable = chatModels(models);
+                    usable.remove(cfg.model);
+                    if (usable.isEmpty()) throw new OllamaException("ollama.err.empty", "");
+                    HeartboundMod.LOGGER.info("Модель {} не подходит, переключаюсь на {}", cfg.model, usable.get(0));
+                    cfg.model = usable.get(0);
                     HeartboundConfig.save();
-                    return chatWith(cfg.model, messages);
+                    return chatWith(url, cfg.model, messages, cfg.timeoutSeconds);
                 });
             }
             return CompletableFuture.<String>failedFuture(cause);
         }).thenCompose(f -> f);
     }
 
-    private static CompletableFuture<String> chatWith(String model, List<Message> messages) {
+    /** Один запрос к /api/chat по указанному адресу и модели. */
+    public static CompletableFuture<String> chatWith(String baseUrl, String model, List<Message> messages, int timeoutSeconds) {
+        boolean think = thinkFlagSupported;
+        return send(baseUrl, model, messages, timeoutSeconds, think).handle((reply, err) -> {
+            if (err == null) return CompletableFuture.completedFuture(reply);
+            Throwable cause = unwrap(err);
+            // Старая Ollama не знает про "think" — повторяем без него.
+            if (think && cause instanceof OllamaException oe && oe.key.equals("ollama.err.http")
+                    && oe.arg.toLowerCase(Locale.ROOT).contains("think")) {
+                thinkFlagSupported = false;
+                return send(baseUrl, model, messages, timeoutSeconds, false);
+            }
+            // Модель всё равно ушла в размышления и не успела ответить — даём ей больше места.
+            if (think && cause instanceof OllamaException oe && oe.key.equals("ollama.err.blank")) {
+                return send(baseUrl, model, messages, timeoutSeconds, false);
+            }
+            return CompletableFuture.<String>failedFuture(cause);
+        }).thenCompose(f -> f);
+    }
+
+    private static CompletableFuture<String> send(String baseUrl, String model, List<Message> messages, int timeoutSeconds, boolean noThink) {
         HeartboundConfig cfg = HeartboundConfig.get();
+        String b = normalize(baseUrl);
         JsonObject body = new JsonObject();
         body.addProperty("model", model);
         body.addProperty("stream", false);
+        if (noThink) body.addProperty("think", false);
+        body.addProperty("keep_alive", "30m");
         JsonArray arr = new JsonArray();
         for (Message m : messages) {
             JsonObject o = new JsonObject();
@@ -95,31 +160,106 @@ public final class OllamaClient {
         body.add("messages", arr);
         JsonObject options = new JsonObject();
         options.addProperty("temperature", cfg.temperature);
-        options.addProperty("num_predict", 220);
+        options.addProperty("num_predict", noThink ? 300 : 900);
         body.add("options", options);
 
-        HttpRequest req = HttpRequest.newBuilder(URI.create(base() + "/api/chat"))
-                .timeout(Duration.ofSeconds(cfg.timeoutSeconds))
-                .header("Content-Type", "application/json; charset=utf-8")
-                .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
-                .build();
+        HttpRequest req;
+        try {
+            req = HttpRequest.newBuilder(URI.create(b + "/api/chat"))
+                    .timeout(Duration.ofSeconds(Math.max(20, timeoutSeconds)))
+                    .header("Content-Type", "application/json; charset=utf-8")
+                    .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
+                    .build();
+        } catch (IllegalArgumentException e) {
+            return CompletableFuture.failedFuture(new OllamaException("ollama.err.url", baseUrl));
+        }
 
         return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).thenApply(resp -> {
-            if (resp.statusCode() == 404 && resp.body().contains("not found")) {
-                throw new ModelMissingException(model);
+            String text = resp.body() == null ? "" : resp.body();
+            String low = text.toLowerCase(Locale.ROOT);
+            if (resp.statusCode() == 404 && low.contains("not found")) {
+                throw new OllamaException("ollama.err.nomodel", model);
+            }
+            if (resp.statusCode() == 400 && low.contains("does not support chat")) {
+                throw new OllamaException("ollama.err.nochat", model);
+            }
+            if (resp.statusCode() == 500 && (low.contains("memory") || low.contains("allocate"))) {
+                throw new OllamaException("ollama.err.memory", model);
             }
             if (resp.statusCode() != 200) {
-                throw new IllegalStateException("Ollama ответила HTTP " + resp.statusCode() + ": " + resp.body());
+                throw new OllamaException("ollama.err.http", resp.statusCode() + " " + shorten(text));
             }
-            JsonObject root = JsonParser.parseString(resp.body()).getAsJsonObject();
-            String text = root.getAsJsonObject("message").get("content").getAsString();
-            return clean(text);
-        });
+            JsonObject root = JsonParser.parseString(text).getAsJsonObject();
+            JsonObject msg = root.getAsJsonObject("message");
+            String content = msg != null && msg.has("content") && !msg.get("content").isJsonNull() ? msg.get("content").getAsString() : "";
+            String reply = clean(content);
+            if (reply.isBlank()) throw new OllamaException("ollama.err.blank", model);
+            return reply;
+        }).exceptionally(err -> { throw wrap(err, b, timeoutSeconds); });
+    }
+
+    /** Загружает модель в память заранее (при входе в мир), чтобы первый ответ пришёл быстрее. */
+    public static void warmup() {
+        HeartboundConfig cfg = HeartboundConfig.get();
+        if (!cfg.ollamaEnabled) return;
+        try {
+            JsonObject body = new JsonObject();
+            body.addProperty("model", cfg.model);
+            body.addProperty("keep_alive", "30m");
+            HttpRequest req = HttpRequest.newBuilder(URI.create(base() + "/api/generate"))
+                    .timeout(Duration.ofSeconds(120))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
+                    .build();
+            HTTP.sendAsync(req, HttpResponse.BodyHandlers.discarding());
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static Throwable unwrap(Throwable t) {
+        while ((t instanceof CompletionException || t instanceof java.util.concurrent.ExecutionException) && t.getCause() != null) {
+            t = t.getCause();
+        }
+        return t;
+    }
+
+    /** Переводит сетевые ошибки Java в понятные сообщения. */
+    private static RuntimeException wrap(Throwable err, String url, int timeout) {
+        Throwable c = unwrap(err);
+        if (c instanceof OllamaException oe) return oe;
+        if (c instanceof HttpConnectTimeoutException || c instanceof ConnectException
+                || (c != null && c.getCause() instanceof ConnectException)) {
+            return new OllamaException("ollama.err.connect", url);
+        }
+        if (c instanceof HttpTimeoutException) {
+            return new OllamaException("ollama.err.timeout", String.valueOf(timeout));
+        }
+        if (c instanceof com.google.gson.JsonParseException || c instanceof IllegalStateException
+                || c instanceof NullPointerException || c instanceof ClassCastException) {
+            return new OllamaException("ollama.err.notollama", url);
+        }
+        String m = c == null ? "?" : c.getClass().getSimpleName() + (c.getMessage() == null ? "" : ": " + c.getMessage());
+        return new OllamaException("ollama.err.other", shorten(m));
+    }
+
+    /** Текст ошибки на языке игрока. */
+    public static String describe(String lang, Throwable err) {
+        Throwable c = unwrap(err);
+        if (c instanceof OllamaException oe) return Lang.format(Lang.get(lang, oe.key), oe.arg);
+        return c == null ? "?" : String.valueOf(c.getMessage());
+    }
+
+    private static String shorten(String s) {
+        if (s == null) return "";
+        s = s.replaceAll("\\s+", " ").trim();
+        return s.length() > 160 ? s.substring(0, 160) + "…" : s;
     }
 
     /** Убирает размышления (<think>), markdown и лишние кавычки, обрезает слишком длинный ответ. */
     static String clean(String text) {
         String t = text.replaceAll("(?s)<think>.*?</think>", "")
+                .replaceAll("(?s)<think>.*", "")
+                .replaceAll("(?s)^.*?</think>", "")
                 .replace("**", "").replace("__", "").replace("#", "")
                 .replaceAll("\\s+", " ").trim();
         if (t.startsWith("\"") && t.endsWith("\"") && t.length() > 1) t = t.substring(1, t.length() - 1);
@@ -128,9 +268,5 @@ public final class OllamaClient {
             t = cut > 100 ? t.substring(0, cut + 1) : t.substring(0, 450) + "…";
         }
         return t;
-    }
-
-    static final class ModelMissingException extends RuntimeException {
-        ModelMissingException(String model) { super("Модель не найдена: " + model); }
     }
 }
