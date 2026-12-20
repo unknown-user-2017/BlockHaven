@@ -1,0 +1,712 @@
+{
+  "lira.name": "Lira",
+  "kai.name": "Kai",
+  "level": [
+    "Strangers",
+    "Acquaintances",
+    "Friends",
+    "Close friends",
+    "In love",
+    "Soulmates"
+  ],
+  "affection": "Affection",
+  "lira.character": "You are Lira, a star mage from the sky city of Asteria. You fell from the sky as a shooting star into the world of Minecraft and remember almost nothing of your past. Personality: cheerful, dreamy, curious, warm and a little playful, easily flustered by compliments. You adore amethysts, sweet berries, flowers and cake. You are a bit afraid of dark caves (funny for a star, and you know it). You love star metaphors.",
+  "kai.character": "You are Kai, a guardian of the sky city of Asteria. You fell from the sky as a shooting star into the world of Minecraft and remember almost nothing. Personality: calm, reliable, a little shy, you speak briefly and honestly, sometimes make awkward jokes, blush at tenderness, but you are very caring. You will protect the player from any monster. You like compasses, books, apples and cooked salmon.",
+  "lira.memories": [
+    "You know… I don't remember how I got here. Only the light — and falling, falling, like a star.",
+    "I dreamed of a city above the clouds. Asteria. Bridges of light, towers of amethyst… I think it's my home.",
+    "I remember! In Asteria I watched your world through a great telescope. And one day I saw someone who was also looking at the stars…",
+    "Stars don't fall for no reason. We fall when we want something very, very much. I wanted… to stop being alone.",
+    "I remember everything. The one I saw through the telescope — it was you. I fell to find you. And I don't regret it one bit. ♥"
+  ],
+  "kai.memories": [
+    "I woke up in a crater in the middle of a forest. Wearing armor I don't remember. And a name — Kai. Nothing else.",
+    "I dream of a wall of light and ringing bells. I stood guard. Over what — I don't remember.",
+    "Asteria. The sky city. I was its guardian… and I failed it. The city shattered into stars, and we fell.",
+    "I thought my duty was to go back and fix everything. But there's something more important than duty. You.",
+    "I remember my oath: \"Guard the brightest light.\" Now I know where it is. Right beside me. ♥"
+  ],
+  "lira.intro": "Ow-ow… where am I? Oh! Hi! I'm… Lira. I think. I fell from the sky — and it seems, right to you ✦",
+  "kai.intro": "…My head is ringing. I'm Kai. I fell from the stars. I don't know why. But it seems I guard you now.",
+  "lira.summoned": [
+    "I'm here! You called? ✦",
+    "Coming, coming!"
+  ],
+  "kai.summoned": [
+    "Here.",
+    "I'm close."
+  ],
+  "lira.dimension": "I found my way to you across dimensions! ✦",
+  "kai.dimension": "I found my way to you across dimensions.",
+  "lira.notowner": "Oh, you're not my human… But hi!",
+  "kai.notowner": "I serve someone else.",
+  "lira.sit": [
+    "Okay, I'll wait for you here! Don't be long ✦"
+  ],
+  "kai.sit": [
+    "Waiting here."
+  ],
+  "lira.follow": [
+    "Yay, let's go!",
+    "I'm with you!"
+  ],
+  "kai.follow": [
+    "Following you.",
+    "Lead the way."
+  ],
+  "lira.ownerhit": "Ouch! Hey, it's me!",
+  "kai.ownerhit": "Careful. I'm on your side.",
+  "lira.revived": "I… almost went out. But I came back to you. Don't be afraid ✦",
+  "kai.revived": "I was almost scattered. Nothing serious. I'm here again.",
+  "lira.teamwork": [
+    "We make a great team! ✦",
+    "Ha! Take that, zombie!"
+  ],
+  "kai.teamwork": [
+    "Clear.",
+    "One down."
+  ],
+  "lira.dismiss": "You're… sending me away? Okay. I'll watch over you from the sky ✦",
+  "kai.dismiss": "Understood. Call me and I'll come back.",
+  "lira.giftcooldown": "Wait, I'm still admiring your last gift!",
+  "kai.giftcooldown": "No rush. One is enough.",
+  "lira.greet": [
+    "Hi-hi! I was waiting for you ✦",
+    "Oh, it's you! The sky is so pretty today, isn't it?",
+    "You came! I'm so happy!",
+    "Hold my hand if we go into a cave, okay?"
+  ],
+  "kai.greet": [
+    "I'm here. All quiet.",
+    "Hi. I'm… glad to see you.",
+    "Listening.",
+    "I've got your back."
+  ],
+  "lira.loved": [
+    "That's… that's my favourite! You remembered?! ♥",
+    "Aaah! Thank you thank you thank you! I'm going to glow!",
+    "You know the way to my starry heart ♥"
+  ],
+  "kai.loved": [
+    "This is… exactly what I like. Thank you. Really.",
+    "You guessed it. How did you know?.. Never mind. Thanks.",
+    "I'll keep it. As a reminder of you."
+  ],
+  "lira.liked": [
+    "Oh, how sweet! Thank you!",
+    "You're so caring!",
+    "For me? Yay!"
+  ],
+  "kai.liked": [
+    "Thanks. That'll be useful.",
+    "Good gift. Thank you.",
+    "Not bad. Not bad at all."
+  ],
+  "lira.neutral": [
+    "Hmm, thanks! I'll… find a use for it.",
+    "How interesting! Thanks!"
+  ],
+  "kai.neutral": [
+    "Thanks.",
+    "Hm. Okay. Thanks."
+  ],
+  "lira.disliked": [
+    "Ew! Are you kidding?! …Okay, that was funny.",
+    "That… smells like a zombie. No no no."
+  ],
+  "kai.disliked": [
+    "…Was that a test? I failed it.",
+    "No. Just no."
+  ],
+  "lira.talk.low": [
+    "Mmm, interesting! What kind of world is this?",
+    "I don't understand much yet, but I like it!",
+    "You seem kind."
+  ],
+  "kai.talk.low": [
+    "Understood.",
+    "Hm. I'll think about it.",
+    "I'm still getting used to this world."
+  ],
+  "lira.talk.mid": [
+    "Tell me more! I love listening to you.",
+    "Let's build a house with a big window in the ceiling? To see the stars!",
+    "You're my best friend in this world."
+  ],
+  "kai.talk.mid": [
+    "You're holding up well. For a mortal. Kidding.",
+    "It's calm with you.",
+    "If you need something found — just say."
+  ],
+  "lira.talk.high": [
+    "When you're near, I'm not scared at all.",
+    "You know, the stars shine brighter when we look at them together.",
+    "I'm glad I fell right here. To you."
+  ],
+  "kai.talk.high": [
+    "I'd follow you anywhere.",
+    "You're… important. To me. There.",
+    "As long as I'm here, nobody touches you."
+  ],
+  "lira.heal": [
+    "Hold on! I'll share my light with you!",
+    "No no no, don't you dare fall! ✦ There, better?"
+  ],
+  "kai.heal": [
+    "Stop. I'll help. Star shield!",
+    "Don't give up. I'm here."
+  ],
+  "lira.night": [
+    "Look, the stars are out! My home is somewhere up there…",
+    "Night! The prettiest time. And the scariest. Stay close to me."
+  ],
+  "kai.night": [
+    "It's dark. Stay close.",
+    "Monsters are bolder at night. So am I."
+  ],
+  "lira.rain": [
+    "Rain! I can't see the stars… So sad.",
+    "Let's hide under a tree? Though I love how rain smells."
+  ],
+  "kai.rain": [
+    "Rain. My armor will rust. Kidding, it's starlight.",
+    "It's quieter in the rain. I like it."
+  ],
+  "lira.lowhp": [
+    "You're hurt! Please eat something!",
+    "Oh no, you're low on hearts!"
+  ],
+  "kai.lowhp": [
+    "You're hurt. Fall back, I'll hold them.",
+    "Eat. That's an order. …Please."
+  ],
+  "lira.morning": [
+    "Good morning! I found something for you ✦",
+    "Look what I've got! It's for you!"
+  ],
+  "kai.morning": [
+    "Morning. Here — found it at night while on watch.",
+    "This is for you. Don't ask."
+  ],
+  "lira.hungry": [
+    "You're hungry! Here, I saved some ✦",
+    "Your tummy is rumbling. Here, eat!"
+  ],
+  "kai.hungry": [
+    "Eat. I brought extra.",
+    "You haven't eaten. Here."
+  ],
+  "lira.idle.sky": [
+    "Look, that star is twinkling! Is it saying hi from home?",
+    "I wonder if Asteria can see us right now?"
+  ],
+  "kai.idle.sky": [
+    "The stars are in place. Good.",
+    "Someone up there still remembers us."
+  ],
+  "lira.idle.dance": [
+    "La-la-la ♪",
+    "Want me to teach you the star dance?"
+  ],
+  "kai.idle.dance": [
+    "…You didn't see that.",
+    "Fine. Just a little."
+  ],
+  "lira.idle.stretch": [
+    "Mmm, a little stretch…",
+    "This feels so good!"
+  ],
+  "kai.idle.stretch": [
+    "Got a bit stiff.",
+    "All good."
+  ],
+  "lira.idle.wave": [
+    "Hey! I'm here! ✦",
+    "Hi-hi!"
+  ],
+  "kai.idle.wave": [
+    "I'm here.",
+    "Hey."
+  ],
+  "lira.act.hug": [
+    "Hugs! ♥ You're so warm…",
+    "Mmm… can we stay like this a little longer?",
+    "You smell like grass and adventures ♥"
+  ],
+  "kai.act.hug": [
+    "…Okay. Just don't let go right away.",
+    "Warm. I'd forgotten what that's like.",
+    "If anyone sees — I was checking your armor."
+  ],
+  "lira.act.kiss": [
+    "W-what?! ♥ …Again. I mean no! I mean… yes.",
+    "Oh, my cheeks are burning brighter than stars ♥",
+    "Now I know exactly why I fell from the sky ♥"
+  ],
+  "kai.act.kiss": [
+    "…That was… I… I'll go check the perimeter. With you. Beside you. ♥",
+    "You caught a guardian off guard. Do it again sometime. ♥",
+    "Am I… blushing? It's the starlight. ♥"
+  ],
+  "lira.act.hold": [
+    "Holding hands! Now I definitely won't get lost ✦",
+    "Your hand feels so safe…"
+  ],
+  "kai.act.hold": [
+    "Got you. I won't let go.",
+    "This is… calmer. For both of us."
+  ],
+  "lira.act.holdend": [
+    "Oh, that's it? Okay… ✦"
+  ],
+  "kai.act.holdend": [
+    "My hand is free if you need it."
+  ],
+  "lira.act.handshake": [
+    "Nice to meet you! Again! ✦",
+    "Strong handshake! Respect!"
+  ],
+  "kai.act.handshake": [
+    "Deal.",
+    "Allies."
+  ],
+  "lira.act.wave": [
+    "Hiii! ✦",
+    "Waving, waving!"
+  ],
+  "kai.act.wave": [
+    "…Hi.",
+    "I see you."
+  ],
+  "lira.act.dance": [
+    "Let's dance! One-two, star step! ♪",
+    "You spin like a shooting star!"
+  ],
+  "kai.act.dance": [
+    "I… can't dance. But I'll try for you.",
+    "Step, step… turn. Don't laugh."
+  ],
+  "lira.act.pat": [
+    "Hehe! More! ♥",
+    "Purr… I mean, thank you ✦"
+  ],
+  "kai.act.pat": [
+    "I'm not a kitten. …But you can do it again.",
+    "…Nice."
+  ],
+  "lira.act.shy": [
+    "Oh, we're not that close yet… Let's become better friends first? ✦",
+    "Hehe, not so fast!"
+  ],
+  "kai.act.shy": [
+    "Too soon. Give me time.",
+    "We're… not that close yet."
+  ],
+  "lira.task.tunnel": [
+    "Digging a tunnel! Just keep the torch close ✦"
+  ],
+  "kai.task.tunnel": [
+    "I'll break through. Stay behind me."
+  ],
+  "lira.task.stairs": [
+    "Down to the diamonds! Oh, it's dark… Fine, I'm brave!"
+  ],
+  "kai.task.stairs": [
+    "Going down. I'll go first."
+  ],
+  "lira.task.chop": [
+    "I'll chop some wood! Sorry, trees ✦"
+  ],
+  "kai.task.chop": [
+    "Firewood. On it."
+  ],
+  "lira.task.torches": [
+    "I'll place little lights so monsters don't spawn!"
+  ],
+  "kai.task.torches": [
+    "I'll light up the area."
+  ],
+  "lira.task.house": [
+    "Let's build a house! With windows! And a bed! ✦"
+  ],
+  "kai.task.house": [
+    "I'll build a shelter. Step back a little."
+  ],
+  "lira.task.done": [
+    "Done! Here's everything I found — %s items ✦",
+    "Ta-da! %s items, I tried my best ✦"
+  ],
+  "kai.task.done": [
+    "Done. Got %s items.",
+    "Finished. Here: %s items."
+  ],
+  "lira.task.donehouse": [
+    "Ta-da! Our little house is ready! Come in ✦"
+  ],
+  "kai.task.donehouse": [
+    "Done. Now you have a home."
+  ],
+  "lira.task.danger": [
+    "Oh! There's water or lava ahead — it's dangerous, I stopped!"
+  ],
+  "kai.task.danger": [
+    "Stop. Liquid ahead. Not going further."
+  ],
+  "lira.task.hard": [
+    "This rock is too hard for me…"
+  ],
+  "kai.task.hard": [
+    "Can't break that."
+  ],
+  "lira.task.notrees": [
+    "I don't see any trees nearby…"
+  ],
+  "kai.task.notrees": [
+    "No trees nearby."
+  ],
+  "lira.task.nodark": [
+    "It's already bright here! ✦"
+  ],
+  "kai.task.nodark": [
+    "No dark spots nearby."
+  ],
+  "lira.task.housecd": [
+    "I'm still tired after the last build… Tomorrow?"
+  ],
+  "kai.task.housecd": [
+    "Let me rest. I'll build another tomorrow."
+  ],
+  "lira.task.houselow": [
+    "I'll build a house when we're closer (affection %s+) ✦"
+  ],
+  "kai.task.houselow": [
+    "A home is serious. Let's know each other better first (affection %s+)."
+  ],
+  "lira.task.stop": [
+    "Okay, stopping!"
+  ],
+  "kai.task.stop": [
+    "Standing down."
+  ],
+  "lira.task.nothing": [
+    "Found nothing, but it was fun!"
+  ],
+  "kai.task.nothing": [
+    "Found nothing useful."
+  ],
+  "lira.fetch.go": [
+    "I'll bring it! Quick, along the starry path ✦"
+  ],
+  "kai.fetch.go": [
+    "I'll bring it. Wait here."
+  ],
+  "lira.fetch.back": [
+    "I'm back! Look what I brought ✦",
+    "Ta-da! Just like you asked!"
+  ],
+  "kai.fetch.back": [
+    "Here. As you asked.",
+    "Brought it."
+  ],
+  "lira.fetch.cooldown": [
+    "My legs are tired… Ask me a bit later (%s s)"
+  ],
+  "kai.fetch.cooldown": [
+    "Let me rest. %s s."
+  ],
+  "lira.fetch.low": [
+    "I can't find that yet… Let's become closer (affection %s+)"
+  ],
+  "kai.fetch.low": [
+    "Can't get that yet. Need affection %s+."
+  ],
+  "lira.kw.love.high": "I… I love you too! ♥ Oh, did I say that out loud?",
+  "kai.kw.love.high": "…Me too. For a while now. ♥",
+  "lira.kw.love.mid": "Oh! You're making me blush… Let's become better friends first?",
+  "kai.kw.love.mid": "You caught me off guard. Give me time.",
+  "lira.kw.love.low": "We only just met, hehe!",
+  "kai.kw.love.low": "We barely know each other.",
+  "lira.kw.how": "Shining! Especially when you're near ✦",
+  "kai.kw.how": "Fine. Better when you're here.",
+  "lira.kw.who": "I fell from the stars… I don't remember anything else. Will you help me remember?",
+  "kai.kw.who": "I don't know. I fell from the sky. That's all.",
+  "lira.kw.bye": "Sweet dreams! May you dream of stars ✦",
+  "kai.kw.bye": "Sleep. I'll keep watch.",
+  "kw.hello": [
+    "hello",
+    "hi ",
+    "hey",
+    "привет"
+  ],
+  "kw.love": [
+    "love you",
+    "i love",
+    "люблю"
+  ],
+  "kw.how": [
+    "how are you",
+    "how's it going"
+  ],
+  "kw.who": [
+    "who are you",
+    "where are you from"
+  ],
+  "kw.help": [
+    "help",
+    "what should i do",
+    "advice",
+    "tip"
+  ],
+  "kw.bye": [
+    "bye",
+    "good night",
+    "see you"
+  ],
+  "tips": [
+    "Place torches around your house at night — monsters don't spawn in light.",
+    "Iron is most common around height 16 and in mountains.",
+    "If you get lost — the sun sets in the west.",
+    "Look for diamonds deep, below height 0.",
+    "A bed sets your spawn point. Don't forget to sleep!"
+  ],
+  "memory.unlocked": "✦ Memory %s/5 unlocked ✦",
+  "ring.name": "Star Ring: %s",
+  "ring.lore1": "\"Guard the brightest light.\"",
+  "ring.lore2": "Given with love from Asteria ♥",
+  "ring.given": "♥ %s gives you the Star Ring! You are soulmates. ♥",
+  "join.fell": "✦ Tonight two stars fell from the sky… ✦",
+  "join.hint": "Press R near your companion to open the interaction window. Settings: the \"♥ Companions\" button in the menu.",
+  "thinking.lira": "✦ Lira is thinking…",
+  "thinking.kai": "✦ Kai is thinking…",
+  "busy": "%s is still thinking about the last answer…",
+  "far": "%s is too far away to hear you.",
+  "ollama.down": "[Heartbound] Ollama is not responding (%s). Start Ollama and check the settings. Using scripted replies for now.",
+  "nocompanion": "Your companion isn't nearby. Press R or call: /companion summon lira | kai",
+  "unknown.persona": "No such companion. Available: lira, kai",
+  "hint.after.summon": "Tip: R opens the interaction window. Gifts and talks raise affection.",
+  "fetch.food": "Food",
+  "fetch.wood": "Wood",
+  "fetch.stone": "Stone",
+  "fetch.torches": "Torches",
+  "fetch.arrows": "Arrows",
+  "fetch.flowers": "Flowers",
+  "fetch.ore": "Coal & iron",
+  "fetch.surprise": "Surprise",
+  "prompt.relation": [
+    "You've just met. You're polite, curious, a little cautious.",
+    "You met recently, you're starting to trust the player.",
+    "You're friends. You joke, share thoughts, are happy to see them.",
+    "You're very close. You care about the player and sometimes get flustered around them.",
+    "You're in love with the player but too shy to say it directly. Tender, sweet, with hints.",
+    "You're soulmates. You speak openly and tenderly about your feelings."
+  ],
+  "prompt.relationline": "Relationship with the player: %s (affection %s/100). %s",
+  "prompt.nomemories": "You don't remember anything about your past yet.",
+  "prompt.memories": "What you already remember:",
+  "prompt.time": [
+    "dawn",
+    "day",
+    "sunset",
+    "night"
+  ],
+  "prompt.now": "Now: %s, dimension %s, biome %s%s. Player health %s/20, hunger %s/20%s.",
+  "prompt.rain": ", it's raining",
+  "prompt.mobs": ", monsters nearby: %s",
+  "prompt.player": "The player's name is %s.%s",
+  "prompt.gender.m": " The player is a boy.",
+  "prompt.gender.f": " The player is a girl.",
+  "prompt.gender.n": "",
+  "prompt.task": " Right now you are busy: %s.",
+  "prompt.rules": "Rules: answer ONLY in English, in first person, 1–3 short sentences, like a line of dialogue in a game. No markdown, no lists, no actions in asterisks. Never say you are an AI or a language model — you are %s. Romance must stay sweet and wholesome. You can give useful Minecraft survival tips.",
+  "lira.lovedhint": "amethyst shards, sweet and glow berries, cake",
+  "lira.likedhint": "flowers, cookies, honey, pumpkin pie, spyglass, diamonds and emeralds",
+  "kai.lovedhint": "compass, golden apple, cooked salmon, book",
+  "kai.likedhint": "apples, bread, iron, cooked cod, shield, diamonds and emeralds",
+  "choose.later": "Okay! When you're ready — press R and choose your companion.",
+  "join.nomod": "Call a companion: /companion summon lira or /companion summon kai",
+  "hint.rmb": "R — interaction window · Shift+RMB — wait/follow · RMB with item — gift",
+  "cmd.help.title": "✦ Heartbound: Star Companions ✦",
+  "cmd.help.lore": "Lira and Kai fell from the sky and lost their memories. Befriend them — and they'll remember who they are.",
+  "cmd.help.lines": [
+    "R — interaction window: tenderness, help, requests, talk",
+    "/companion choose — choose a companion (selection window)",
+    "/companion summon lira|kai — call a companion",
+    "/companion info [lira|kai] — affection, memories",
+    "/companion talk <text> — talk to the nearest companion",
+    "@Lira text / \"Kai, …\" — the same, right in chat",
+    "/companion act hug|kiss|hold|pat|handshake|wave|dance — tenderness",
+    "/companion task tunnel|stairs|chop|torches|house|stop — help",
+    "/companion fetch food|wood|stone|torches|arrows|flowers|ore|surprise — bring",
+    "/companion follow | stay — follow you / wait (or Shift+RMB)",
+    "/companion gifts | story — favourite gifts / memories",
+    "/companion gender m|f — how to address you",
+    "/companion forget | dismiss — forget the talk / let the companion go",
+    "/companion ollama [status|on|off|model <name>|url <address>] — AI talks",
+    "Short command: /cmp. Settings and language — the \"♥ Companions\" button in the menu."
+  ],
+  "cmd.info.memories": "Memories: %s/5 (next at %s)",
+  "cmd.info.allmemories": "Memories: %s/5 — everything remembered ♥",
+  "cmd.info.waiting": "Health: %s/%s · waiting",
+  "cmd.info.following": "Health: %s/%s · following you",
+  "cmd.info.heals": "✦ Heals you when your health is low",
+  "cmd.info.morning": "✦ Brings a gift every morning",
+  "cmd.list.empty": "You have no companions yet (or they're in unloaded chunks).",
+  "cmd.talk.you": "You → %s: ",
+  "cmd.story.title": "✦ Memories: %s ✦",
+  "cmd.story.locked": "??? (affection %s)",
+  "cmd.gifts.title": "✦ What %s likes ✦",
+  "cmd.gifts.rest": [
+    "Any food (+1). Rotten flesh, poisonous potato, bones, dirt — better not (−3).",
+    "Affection also grows from talks, tenderness and defeating monsters together."
+  ],
+  "cmd.gender": "Got it! Your companions now know how to address you.",
+  "cmd.forget": "Conversation memory cleared (affection and memories stay).",
+  "cmd.dismiss": "The companion returned to the sky. You can call them again, but you'll have to meet anew.",
+  "cmd.ollama.down": "✗ Ollama is unavailable. Install it from ollama.com, start it and pull a model: ollama pull qwen2.5:7b",
+  "cmd.ollama.ok": "✓ Ollama is running. Models: %s",
+  "cmd.ollama.missing": "  Model \"%s\" not found — %s will be used. Change: /companion ollama model <name>",
+  "cmd.ollama.on": "Ollama conversations enabled.",
+  "cmd.ollama.off": "Ollama disabled — companions answer with prepared lines.",
+  "ui.title": "Interaction",
+  "ui.tab.tender": "Tender",
+  "ui.tab.help": "Help",
+  "ui.tab.fetch": "Requests",
+  "ui.tab.talk": "Talk",
+  "ui.tab.about": "About us",
+  "ui.switch": "Other companion",
+  "ui.act.hug": "♥ Hug",
+  "ui.act.kiss": "❤ Kiss",
+  "ui.act.hold": "☚ Hold hands",
+  "ui.act.release": "☚ Let go of hand",
+  "ui.act.pat": "✿ Head pat",
+  "ui.act.handshake": "✋ Handshake",
+  "ui.act.wave": "☺ Wave",
+  "ui.act.dance": "♪ Dance",
+  "ui.act.gift": "✉ Give (held item)",
+  "ui.tip.hug": "A big warm hug. +♥",
+  "ui.tip.kiss": "A kiss on the cheek. +♥♥",
+  "ui.tip.hold": "Walk holding hands. Sneak to let go.",
+  "ui.tip.pat": "Pat on the head. +♥",
+  "ui.tip.handshake": "A friendly handshake.",
+  "ui.tip.wave": "Just wave — your companion waves back.",
+  "ui.tip.dance": "Dance together! +♥",
+  "ui.tip.gift": "Give the item in your hand. Favourite gifts are in \"About us\".",
+  "ui.locked": "Too soon: needs ♥ %s (now %s). Give gifts and talk!",
+  "ui.tender.note": "Tenderness raises affection (once a minute). The window closes so you can see the animation.",
+  "ui.task.tunnel.btn": "⛏ Tunnel ahead",
+  "ui.task.stairs.btn": "⛏ Stairs down",
+  "ui.task.chop.btn": "⚒ Chop trees",
+  "ui.task.torches.btn": "✹ Place torches",
+  "ui.task.house.btn": "⌂ Build a house",
+  "ui.task.tunnel.tip": "A 2×16 tunnel where you're looking. Places torches, gives you the loot.",
+  "ui.task.stairs.tip": "A 24-step staircase down — to caves and ores.",
+  "ui.task.chop.tip": "Chops up to 3 nearby trees and replants saplings.",
+  "ui.task.torches.tip": "Places up to 12 torches in dark spots around you.",
+  "ui.task.house.tip": "A cozy 7×7 house with a bed, chest and furnace — in front of you. Once a day.",
+  "ui.task.tunnel": "⛏ Digging a tunnel…",
+  "ui.task.stairs": "⛏ Digging stairs…",
+  "ui.task.chop": "⚒ Chopping trees…",
+  "ui.task.torches": "✹ Placing torches…",
+  "ui.task.house": "⌂ Building a house…",
+  "ui.task.fetch": "✉ Went to fetch things…",
+  "ui.sit": "⏸ Wait here",
+  "ui.follow": "▶ Come with me",
+  "ui.stop": "✖ Stop",
+  "ui.help.note": "Your companion works alone and then brings you the loot. Stops near water or lava.",
+  "ui.fetch.food": "☕ Food",
+  "ui.fetch.wood": "⚒ Wood",
+  "ui.fetch.stone": "▣ Stone",
+  "ui.fetch.torches": "✹ Torches",
+  "ui.fetch.arrows": "➶ Arrows",
+  "ui.fetch.flowers": "✿ Flowers",
+  "ui.fetch.ore": "◆ Coal & iron",
+  "ui.fetch.surprise": "★ Surprise!",
+  "ui.fetch.note": "Your companion leaves for a bit (~15 s) and returns with items. More affection — more items. Once every 2 minutes.",
+  "ui.talk.hint": "Write something…",
+  "ui.talk.you": "You",
+  "ui.talk.thinking": "%s is thinking",
+  "ui.talk.empty": "Your conversation will appear here. Type below and press Enter. With Ollama on, the AI answers; otherwise prepared lines.",
+  "ui.memories": "Memories",
+  "ui.memory.locked": "(unlocks at ♥ %s)",
+  "ui.gifts": "Gifts",
+  "ui.loves": "Loves (+8):",
+  "ui.likes": "Likes (+4):",
+  "ui.perks": "♥40 — heals you · ♥20 — brings food when you're hungry · ♥60 — a gift every morning · ♥100 — the Star Ring",
+  "ui.status.waiting": "⏸ Waiting for you",
+  "ui.status.following": "▶ By your side",
+  "ui.settings": "Settings",
+  "ui.close": "Close",
+  "ui.none.title": "No companion nearby",
+  "ui.none.text": "Call a companion — they'll fall from the stars right to you. Or choose who will be with you.",
+  "ui.call": "Call: %s",
+  "ui.choose.open": "Choose companion…",
+  "ui.choose.title": "Who will fall to you from the stars?",
+  "ui.choose.sub": "Tonight two stars fell from the sky. Choose your companion.",
+  "ui.choose.subtitle": "Your choice is saved: in a new world the companion appears right away.",
+  "ui.choose.lira": [
+    "A cheerful star mage.",
+    "Loves amethysts and cake ✦"
+  ],
+  "ui.choose.kai": [
+    "A calm guardian of Asteria.",
+    "Protects you from monsters."
+  ],
+  "ui.choose.pick": "%s",
+  "ui.choose.both": "Both",
+  "ui.choose.later": "Later",
+  "ui.choose.selected": "selected",
+  "ui.choose.hint": "Boys often pick Lira, girls pick Kai. But you can have both ♥",
+  "ui.back": "Back",
+  "ui.gender": "I'm",
+  "ui.gender.short": "I'm",
+  "ui.gender.m": "a boy (he)",
+  "ui.gender.f": "a girl (she)",
+  "ui.gender.n": "any",
+  "ui.hub.title": "Star Companions",
+  "ui.hub.button": "Companions",
+  "ui.hub.short": "Lira/Kai",
+  "ui.hub.keys": "In game: R — companion window",
+  "ui.lang": "Language",
+  "ui.lang.auto": "as in game",
+  "ui.lang.ru": "Русский",
+  "ui.lang.en": "English",
+  "ui.start": "On join",
+  "ui.start.ask": "ask",
+  "ui.start.tip": "Who appears next to you when you first join a world.",
+  "ui.chat": "In chat",
+  "ui.chat.all": "all lines",
+  "ui.chat.important": "important",
+  "ui.chat.none": "bubbles only",
+  "ui.chat.tip": "Companions speak in bubbles above their heads. Which lines should also go to chat?",
+  "ui.ambient": "Chatter",
+  "ui.ollama.open": "Ollama (AI)…",
+  "ui.arms": "%s arms",
+  "ui.arms.slim": "slim",
+  "ui.arms.wide": "wide",
+  "ui.skins.title": "Custom skins: lira.png and kai.png (64×64) in the skins folder",
+  "ui.skins.open": "Skins folder…",
+  "ui.skins.reload": "Reload skins",
+  "ui.skins.none": "Using default skins",
+  "ui.done": "Done",
+  "ui.save": "Save",
+  "ui.cancel": "Cancel",
+  "ui.on": "on",
+  "ui.off": "off",
+  "ui.ollama.title": "♥ Heartbound — Ollama settings",
+  "ui.ollama.status": "Press \"Check\" to find Ollama",
+  "ui.ollama.enabled": "AI conversations",
+  "ui.ollama.url": "Ollama address",
+  "ui.ollama.model": "Model",
+  "ui.ollama.pick": "Pick ▾",
+  "ui.ollama.check": "Check connection",
+  "ui.ollama.download": "Download Ollama…",
+  "ui.ollama.temp": "Creativity: %s",
+  "ui.ollama.history": "Memory: %s lines",
+  "ui.ollama.checking": "Checking…",
+  "ui.ollama.fail": "✗ Ollama doesn't answer at %s. Is it running?",
+  "ui.ollama.nomodels": "✓ Ollama is running but has no models. In a terminal: ollama pull qwen2.5:7b",
+  "ui.ollama.found": "✓ Models found: %s — the selected one is there",
+  "ui.ollama.foundpick": "✓ Models found: %s — press \"Pick ▾\"",
+  "ui.ollama.help1": "Install Ollama → ollama pull qwen2.5:7b → \"Check\" → \"Save\"",
+  "ui.ollama.help2": "Talk in the \"Talk\" tab (R) or in chat: \"@Lira hi!\""
+}

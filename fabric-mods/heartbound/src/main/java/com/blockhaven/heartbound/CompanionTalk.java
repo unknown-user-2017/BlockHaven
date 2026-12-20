@@ -44,7 +44,7 @@ public final class CompanionTalk {
         return list;
     }
 
-    /** Обработка обычного сообщения в чате. */
+    /** Обработка обычного сообщения в чате: «@Лира привет» или «Кай, пойдём в шахту?». */
     public static void onChat(ServerPlayerEntity player, String raw) {
         String text = raw.trim();
         if (text.isEmpty()) return;
@@ -53,17 +53,22 @@ public final class CompanionTalk {
         String body = text;
 
         for (Persona p : Persona.values()) {
-            String name = p.displayName.toLowerCase(Locale.ROOT);
-            if (lower.startsWith("@" + name) || lower.startsWith("@" + p.id)) {
+            String[] names = {p.name("ru").toLowerCase(Locale.ROOT), p.name("en").toLowerCase(Locale.ROOT), p.id};
+            boolean at = false, mention = false;
+            for (String name : names) {
+                if (lower.startsWith("@" + name)) at = true;
+                if (lower.contains(name)) mention = true;
+            }
+            if (at) {
                 target = findOwned(player, p, 48).orElse(null);
                 body = text.substring(text.indexOf(' ') > 0 ? text.indexOf(' ') + 1 : text.length()).trim();
                 if (target == null) {
-                    player.sendMessage(Text.literal(p.displayName + " далеко и не слышит тебя. (/companion summon " + p.id + ")").formatted(Formatting.GRAY), false);
+                    player.sendMessage(Text.literal(Lang.tr(player, "far", p.name(Lang.of(player)))).formatted(Formatting.GRAY), false);
                     return;
                 }
                 break;
             }
-            if (lower.contains(name) || lower.contains(p.id)) {
+            if (mention) {
                 Optional<CompanionEntity> c = findOwned(player, p, 20);
                 if (c.isPresent()) { target = c.get(); break; }
             }
@@ -73,7 +78,7 @@ public final class CompanionTalk {
             body = text.substring(1).trim();
         }
         if (target == null) return;
-        if (body.isEmpty()) body = "Привет!";
+        if (body.isEmpty()) body = Lang.list(Lang.of(player), "kw.hello").get(0);
         final CompanionEntity companion = target;
         final String message = body;
         // Ответ отправим после того, как сообщение игрока появится в чате.
@@ -81,15 +86,16 @@ public final class CompanionTalk {
     }
 
     public static void talk(ServerPlayerEntity player, CompanionEntity c, String message) {
+        String lang = Lang.of(player);
         if (c.isWaitingForReply()) {
-            player.sendMessage(Text.literal(c.getPersona().displayName + " ещё думает над прошлым ответом…").formatted(Formatting.GRAY, Formatting.ITALIC), true);
+            player.sendMessage(Text.literal(Lang.tr(player, "busy", c.getPersona().name(lang))).formatted(Formatting.GRAY, Formatting.ITALIC), true);
             return;
         }
         c.onTalked();
         c.getLookControl().lookAt(player, 30f, 30f);
         HeartboundConfig cfg = HeartboundConfig.get();
         if (!cfg.ollamaEnabled) {
-            c.say(player, scripted(c, message));
+            c.speak(player, scripted(player, c, message), true);
             return;
         }
 
@@ -99,8 +105,7 @@ public final class CompanionTalk {
         msgs.add(new OllamaClient.Message("user", message));
 
         c.setWaitingForReply(true);
-        player.sendMessage(Text.literal("✦ " + c.getPersona().displayName + (c.getPersona() == Persona.LIRA ? " задумалась…" : " задумался…"))
-                .formatted(c.getPersona().color, Formatting.ITALIC), true);
+        player.sendMessage(Text.literal(Lang.tr(player, "thinking." + c.getPersona().id)).formatted(c.getPersona().color, Formatting.ITALIC), true);
 
         var server = player.getServer();
         OllamaClient.chat(msgs).whenComplete((reply, err) -> server.execute(() -> {
@@ -110,11 +115,10 @@ public final class CompanionTalk {
                 if (!warnedOllama) {
                     warnedOllama = true;
                     Throwable cause = err != null && err.getCause() != null ? err.getCause() : err;
-                    player.sendMessage(Text.literal("[Heartbound] Ollama не отвечает (" + (cause == null ? "пустой ответ" : cause.getMessage())
-                            + "). Запусти Ollama и проверь /companion ollama status. Пока отвечаю заготовками.").formatted(Formatting.RED), false);
+                    player.sendMessage(Text.literal(Lang.tr(player, "ollama.down", cause == null ? "-" : cause.getMessage())).formatted(Formatting.RED), false);
                     HeartboundMod.LOGGER.warn("Ошибка Ollama", err);
                 }
-                c.say(player, scripted(c, message));
+                c.speak(player, scripted(player, c, message), true);
                 return;
             }
             warnedOllama = false;
@@ -122,71 +126,66 @@ public final class CompanionTalk {
             c.history.add(new OllamaClient.Message("assistant", reply));
             int max = Math.max(2, cfg.maxHistory);
             while (c.history.size() > max) c.history.remove(0);
-            c.say(player, reply);
+            c.speak(player, reply, true);
         }));
     }
 
     static String systemPrompt(ServerPlayerEntity player, CompanionEntity c) {
+        String lang = Lang.of(player);
         Persona p = c.getPersona();
         int a = c.getAffection();
         long time = c.getWorld().getTimeOfDay() % 24000L;
-        String timeStr = time < 1000 ? "рассвет" : time < 12000 ? "день" : time < 13000 ? "закат" : time < 23000 ? "ночь" : "рассвет";
-        String biome = c.getWorld().getBiome(c.getBlockPos()).getKey().map(k -> k.getValue().getPath()).orElse("неизвестно");
+        List<String> times = Lang.list(lang, "prompt.time");
+        String timeStr = times.get(time < 1000 ? 0 : time < 12000 ? 1 : time < 13000 ? 2 : time < 23000 ? 3 : 0);
+        String biome = c.getWorld().getBiome(c.getBlockPos()).getKey().map(k -> k.getValue().getPath()).orElse("?");
         int hostiles = c.getWorld().getEntitiesByClass(HostileEntity.class, new Box(c.getBlockPos()).expand(16), e -> true).size();
         String dim = c.getWorld().getRegistryKey().getValue().getPath();
+        char g = Lang.genderOf(player);
 
         StringBuilder memories = new StringBuilder();
-        for (int i = 0; i < c.getMemoriesUnlocked(); i++) memories.append("- ").append(p.memories[i]).append('\n');
+        List<String> mem = Lang.list(lang, p.key("memories"));
+        for (int i = 0; i < c.getMemoriesUnlocked() && i < mem.size(); i++) memories.append("- ").append(Lang.gender(mem.get(i), g)).append('\n');
 
-        String relation = switch (CompanionEntity.levelName(a)) {
-            case "Незнакомцы" -> "Вы только познакомились. Ты вежлив(а), любопытен(на), немного насторожен(а).";
-            case "Знакомые" -> "Вы знакомы недавно, ты начинаешь доверять игроку.";
-            case "Друзья" -> "Вы друзья. Ты шутишь, делишься мыслями, радуешься встрече.";
-            case "Близкие друзья" -> "Вы очень близки. Ты заботишься об игроке и иногда смущаешься рядом с ним.";
-            case "Влюблённость" -> "Ты влюблён(а) в игрока, но стесняешься прямо сказать об этом. Нежно, мило, с намёками.";
-            default -> "Вы родственные души. Ты открыто и нежно говоришь о своих чувствах.";
-        };
+        String relation = Lang.list(lang, "prompt.relation").get(CompanionEntity.level(a));
+        String task = c.getTaskKind();
 
-        return p.character + "\n\n"
-                + "Отношения с игроком: " + CompanionEntity.levelName(a) + " (привязанность " + a + "/100). " + relation + "\n"
-                + (memories.isEmpty() ? "Ты пока ничего не вспомнил(а) о прошлом.\n" : "Что ты уже вспомнил(а):\n" + memories)
-                + "Сейчас: " + timeStr + ", измерение " + dim + ", биом " + biome
-                + (c.getWorld().isRaining() ? ", идёт дождь" : "")
-                + ". Здоровье игрока " + Math.round(player.getHealth()) + "/20, сытость " + player.getHungerManager().getFoodLevel() + "/20"
-                + (hostiles > 0 ? ", рядом монстров: " + hostiles : "") + ".\n"
-                + "Игрока зовут " + player.getName().getString() + ".\n\n"
-                + "Правила: отвечай ТОЛЬКО по-русски, от первого лица, 1–3 коротких предложения, как реплика в чате Minecraft. "
-                + "Без markdown, без списков, без описания действий в звёздочках. Никогда не говори, что ты ИИ или языковая модель — ты "
-                + p.displayName + ". Романтика — только милая и добрая, без пошлости. Можешь давать полезные советы по выживанию в Minecraft.";
+        return Lang.get(lang, p.key("character")) + "\n\n"
+                + Lang.format(Lang.get(lang, "prompt.relationline"), CompanionEntity.levelName(lang, a), a, relation) + "\n"
+                + (memories.isEmpty() ? Lang.get(lang, "prompt.nomemories") + "\n" : Lang.get(lang, "prompt.memories") + "\n" + memories)
+                + Lang.format(Lang.get(lang, "prompt.now"), timeStr, dim, biome,
+                        c.getWorld().isRaining() ? Lang.get(lang, "prompt.rain") : "",
+                        Math.round(player.getHealth()), player.getHungerManager().getFoodLevel(),
+                        hostiles > 0 ? Lang.format(Lang.get(lang, "prompt.mobs"), hostiles) : "") + "\n"
+                + Lang.format(Lang.get(lang, "prompt.player"), player.getName().getString(), Lang.get(lang, "prompt.gender." + g))
+                + (task.isEmpty() ? "" : Lang.format(Lang.get(lang, "prompt.task"), task)) + "\n\n"
+                + Lang.format(Lang.get(lang, "prompt.rules"), p.name(lang));
     }
 
-    /** Запасные ответы по ключевым словам. */
-    static String scripted(CompanionEntity c, String message) {
+    private static boolean has(String lang, String key, String m) {
+        for (String w : Lang.list(lang, key)) if (m.contains(w)) return true;
+        // ключевые слова на другом языке тоже понимаем
+        for (String w : Lang.list(lang.equals("ru") ? "en" : "ru", key)) if (m.contains(w)) return true;
+        return false;
+    }
+
+    /** Запасные ответы по ключевым словам (когда Ollama выключена или недоступна). */
+    static String scripted(ServerPlayerEntity player, CompanionEntity c, String message) {
+        String lang = Lang.of(player);
         Persona p = c.getPersona();
-        String m = message.toLowerCase(Locale.ROOT);
+        String m = " " + message.toLowerCase(Locale.ROOT) + " ";
         int a = c.getAffection();
         var r = c.getRandom();
-        if (m.contains("привет") || m.contains("здравств") || m.contains("хай")) return p.greetings()[r.nextInt(p.greetings().length)];
-        if (m.contains("люблю") || m.contains("нравишься")) {
-            if (a >= 70) return p == Persona.LIRA ? "Я… я тоже тебя люблю! ♥ Ой, я это вслух сказала?" : "…Я тоже. Давно. ♥";
-            if (a >= 25) return p == Persona.LIRA ? "Ой! Ты меня смущаешь… Давай сначала подружимся покрепче?" : "Ты… застал(а) меня врасплох. Дай мне время.";
-            return p == Persona.LIRA ? "Мы же только познакомились, хи-хи!" : "Мы едва знакомы.";
+        if (has(lang, "kw.love", m)) {
+            return Lang.line(player, r, p.key(a >= 70 ? "kw.love.high" : a >= 25 ? "kw.love.mid" : "kw.love.low"));
         }
-        if (m.contains("как дела") || m.contains("как ты")) return p == Persona.LIRA ? "Сияю! Особенно когда ты рядом ✦" : "Нормально. Лучше, когда ты рядом.";
-        if (m.contains("кто ты") || m.contains("откуда")) {
-            return c.getMemoriesUnlocked() > 0 ? p.memories[c.getMemoriesUnlocked() - 1]
-                    : (p == Persona.LIRA ? "Я упала со звёзд… больше ничего не помню. Поможешь мне вспомнить?" : "Не знаю. Я упал с неба. Это всё.");
+        if (has(lang, "kw.how", m)) return Lang.line(player, r, p.key("kw.how"));
+        if (has(lang, "kw.who", m)) {
+            int k = c.getMemoriesUnlocked();
+            return k > 0 ? Lang.gender(Lang.list(lang, p.key("memories")).get(k - 1), Lang.genderOf(player)) : Lang.line(player, r, p.key("kw.who"));
         }
-        if (m.contains("помоги") || m.contains("что делать") || m.contains("совет")) {
-            String[] tips = {"Ночью ставь факелы вокруг дома — монстры не появляются на свету.",
-                    "Железо чаще всего встречается на высоте около 16 и в горах.",
-                    "Если заблудился — запомни, где садится солнце: это запад.",
-                    "Алмазы ищи глубоко, ниже нулевой высоты.",
-                    "Кровать ставит точку возрождения. Не забудь поспать!"};
-            return tips[r.nextInt(tips.length)];
-        }
-        if (m.contains("пока") || m.contains("спокойной")) return p == Persona.LIRA ? "Сладких снов! Пусть тебе приснятся звёзды ✦" : "Спи. Я посторожу.";
-        String[] lines = p.talkFallback(a);
-        return lines[r.nextInt(lines.length)];
+        if (has(lang, "kw.help", m)) return Lang.line(player, r, "tips");
+        if (has(lang, "kw.bye", m)) return Lang.line(player, r, p.key("kw.bye"));
+        if (has(lang, "kw.hello", m)) return Lang.line(player, r, p.key("greet"));
+        return Lang.line(player, r, p.key(CompanionEntity.talkKey(a)));
     }
 }

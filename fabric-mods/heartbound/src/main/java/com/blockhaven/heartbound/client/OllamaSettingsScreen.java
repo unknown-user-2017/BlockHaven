@@ -1,6 +1,7 @@
 package com.blockhaven.heartbound.client;
 
 import com.blockhaven.heartbound.HeartboundConfig;
+import com.blockhaven.heartbound.Lang;
 import com.blockhaven.heartbound.OllamaClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -31,12 +32,12 @@ public class OllamaSettingsScreen extends Screen {
     private TextFieldWidget urlField;
     private TextFieldWidget modelField;
     private ButtonWidget pickModel;
-    private Text status = Text.literal("Нажми «Проверить», чтобы найти Ollama").formatted(Formatting.GRAY);
+    private Text status = Text.literal(Lang.ui("ui.ollama.status")).formatted(Formatting.GRAY);
     private List<String> models = new ArrayList<>();
     private int modelIndex = -1;
 
     public OllamaSettingsScreen(Screen parent) {
-        super(Text.literal("♥ Heartbound — настройки Ollama"));
+        super(Text.literal(Lang.ui("ui.ollama.title")));
         this.parent = parent;
     }
 
@@ -47,50 +48,50 @@ public class OllamaSettingsScreen extends Screen {
         int y = Y_TOGGLES;
 
         addDrawableChild(CyclingButtonWidget.onOffBuilder(enabled)
-                .build(left, y, 150, 20, Text.literal("Разговоры с ИИ"), (b, v) -> enabled = v));
+                .build(left, y, 150, 20, Text.literal(Lang.ui("ui.ollama.enabled")), (b, v) -> enabled = v));
         addDrawableChild(CyclingButtonWidget.onOffBuilder(ambient)
-                .build(cx + 5, y, 150, 20, Text.literal("Болтают сами"), (b, v) -> ambient = v));
+                .build(cx + 5, y, 150, 20, Text.literal(Lang.ui("ui.ambient")), (b, v) -> ambient = v));
         y = Y_URL;
 
         String oldUrl = urlField != null ? urlField.getText() : cfg.ollamaUrl;
-        urlField = new TextFieldWidget(textRenderer, left, y, 310, 20, Text.literal("Адрес Ollama"));
+        urlField = new TextFieldWidget(textRenderer, left, y, 310, 20, Text.literal(Lang.ui("ui.ollama.url")));
         urlField.setMaxLength(200);
         urlField.setText(oldUrl);
         addDrawableChild(urlField);
         y = Y_MODEL;
 
         String oldModel = modelField != null ? modelField.getText() : cfg.model;
-        modelField = new TextFieldWidget(textRenderer, left, y, 226, 20, Text.literal("Модель"));
+        modelField = new TextFieldWidget(textRenderer, left, y, 226, 20, Text.literal(Lang.ui("ui.ollama.model")));
         modelField.setMaxLength(100);
         modelField.setText(oldModel);
         addDrawableChild(modelField);
-        pickModel = addDrawableChild(ButtonWidget.builder(Text.literal("Выбрать ▾"), b -> nextModel())
+        pickModel = addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.ollama.pick")), b -> nextModel())
                 .dimensions(left + 230, y, 80, 20).build());
         pickModel.active = !models.isEmpty();
         y = Y_CHECK;
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Проверить подключение"), b -> check())
+        addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.ollama.check")), b -> check())
                 .dimensions(left, y, 150, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Скачать Ollama…"),
+        addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.ollama.download")),
                         ConfirmLinkScreen.opening(this, "https://ollama.com/download"))
                 .dimensions(cx + 5, y, 150, 20).build());
         y = Y_SLIDERS;
 
         addDrawableChild(new SliderWidget(left, y, 150, 20, Text.empty(), temperature / 1.5) {
             { updateMessage(); }
-            @Override protected void updateMessage() { setMessage(Text.literal(String.format("Фантазия: %.2f", value * 1.5))); }
+            @Override protected void updateMessage() { setMessage(Text.literal(Lang.ui("ui.ollama.temp", String.format("%.2f", value * 1.5)))); }
             @Override protected void applyValue() { temperature = Math.round(value * 1.5 * 100) / 100.0; }
         });
         addDrawableChild(new SliderWidget(cx + 5, y, 150, 20, Text.empty(), (history - 2) / 38.0) {
             { updateMessage(); }
-            @Override protected void updateMessage() { setMessage(Text.literal("Память: " + (2 + (int) Math.round(value * 38)) + " реплик")); }
+            @Override protected void updateMessage() { setMessage(Text.literal(Lang.ui("ui.ollama.history", 2 + (int) Math.round(value * 38)))); }
             @Override protected void applyValue() { history = 2 + (int) Math.round(value * 38); }
         });
 
         int by = height - 26;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Сохранить"), b -> { save(); close(); })
+        addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.save")), b -> { save(); close(); })
                 .dimensions(cx - 155, by, 150, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Отмена"), b -> close())
+        addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.cancel")), b -> close())
                 .dimensions(cx + 5, by, 150, 20).build());
     }
 
@@ -101,20 +102,20 @@ public class OllamaSettingsScreen extends Screen {
     }
 
     private void check() {
-        status = Text.literal("Проверяю…").formatted(Formatting.YELLOW);
+        status = Text.literal(Lang.ui("ui.ollama.checking")).formatted(Formatting.YELLOW);
         String url = urlField.getText();
         OllamaClient.listModels(url).whenComplete((list, err) -> MinecraftClient.getInstance().execute(() -> {
             if (err != null) {
-                status = Text.literal("✗ Ollama не отвечает по адресу " + url + ". Она запущена?").formatted(Formatting.RED);
+                status = Text.literal(Lang.ui("ui.ollama.fail", url)).formatted(Formatting.RED);
                 models = new ArrayList<>();
             } else if (list.isEmpty()) {
-                status = Text.literal("✓ Ollama работает, но моделей нет. В терминале: ollama pull qwen2.5:7b").formatted(Formatting.GOLD);
+                status = Text.literal(Lang.ui("ui.ollama.nomodels")).formatted(Formatting.GOLD);
                 models = new ArrayList<>();
             } else {
                 models = new ArrayList<>(list);
                 modelIndex = models.indexOf(modelField.getText());
                 boolean has = modelIndex >= 0;
-                status = Text.literal("✓ Найдено моделей: " + list.size() + (has ? " — выбранная есть" : " — нажми «Выбрать ▾»")).formatted(has ? Formatting.GREEN : Formatting.GOLD);
+                status = Text.literal(Lang.ui(has ? "ui.ollama.found" : "ui.ollama.foundpick", list.size())).formatted(has ? Formatting.GREEN : Formatting.GOLD);
             }
             if (pickModel != null) pickModel.active = !models.isEmpty();
         }));
@@ -141,10 +142,10 @@ public class OllamaSettingsScreen extends Screen {
         int cx = width / 2;
         int left = cx - 155;
         ctx.drawCenteredTextWithShadow(textRenderer, title, cx, 8, 0xFF9AD5);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Адрес Ollama").formatted(Formatting.GRAY), left, Y_URL - 10, 0xFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Модель").formatted(Formatting.GRAY), left, Y_MODEL - 10, 0xFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.url")).formatted(Formatting.GRAY), left, Y_URL - 10, 0xFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.model")).formatted(Formatting.GRAY), left, Y_MODEL - 10, 0xFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, status, cx, Y_CHECK + 26, 0xFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Установи Ollama → ollama pull qwen2.5:7b → «Проверить» → «Сохранить»").formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 26, 0xFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("В игре пиши в чат: «@Лира привет!» или «Кай, как дела?»").formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 37, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.help1")).formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 26, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.help2")).formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 37, 0xFFFFFF);
     }
 }

@@ -1,6 +1,6 @@
 {
   "entity.heartbound.lira": "Лира",
   "entity.heartbound.kai": "Кай",
-  "key.heartbound.menu": "Меню спутников",
-  "category.heartbound": "Heartbound: Звёздные спутники"
+  "category.heartbound": "Heartbound: Звёздные спутники",
+  "key.heartbound.interact": "Окно спутника (взаимодействия)"
 }

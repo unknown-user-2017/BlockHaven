@@ -21,7 +21,7 @@ public final class MenuButton {
 
     private MenuButton() {}
 
-    public static void register(Text label, Text shortLabel, Function<Screen, Screen> screenFactory) {
+    public static void register(java.util.function.Supplier<Text> labelS, java.util.function.Supplier<Text> shortS, Function<Screen, Screen> screenFactory) {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             boolean title = screen instanceof TitleScreen;
             if (!title && !(screen instanceof GameMenuScreen)) return;
@@ -34,6 +34,7 @@ public final class MenuButton {
                 if (b.getX() == X && b.getWidth() == width && b.getY() >= startY) y = Math.max(y, b.getY() + HEIGHT + 4);
             }
             var tr = MinecraftClient.getInstance().textRenderer;
+            Text label = labelS.get(), shortLabel = shortS.get();
             Text text = tr.getWidth(label) + 10 <= width ? label : shortLabel;
             buttons.add(ButtonWidget.builder(text, b -> MinecraftClient.getInstance().setScreen(screenFactory.apply(screen)))
                     .dimensions(X, y, width, HEIGHT).build());

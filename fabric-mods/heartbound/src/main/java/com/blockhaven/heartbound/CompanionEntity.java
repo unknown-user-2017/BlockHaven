@@ -34,28 +34,54 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class CompanionEntity extends TameableEntity {
-    private static final TrackedData<Integer> AFFECTION =
-            DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> AFFECTION = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> MEMORIES = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> ANIM = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> ANIM_SEQ = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<String> SPEECH = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<Integer> SPEECH_SEQ = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<String> TASK = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.STRING);
+
+    /** Минимальная привязанность для нежностей. */
+    public static final Map<String, Integer> ACT_MIN = Map.of(
+            "wave", 0, "handshake", 0, "dance", 10, "hug", 25, "pat", 35, "hold", 45, "kiss", 70);
 
     private final Persona persona;
-    private int memoriesUnlocked;      // сколько воспоминаний уже рассказано
-    private long lastGiftTime = -10000; // время последнего подарка (в тиках мира)
+    private int memoriesUnlocked;
+    private long lastGiftTime = -10000;
     private long lastTalkBonusTime = -10000;
     private long lastKillBonusTime = -10000;
+    private long lastTenderTime = -10000;
+    private long lastFetchTime = -100000;
+    private long lastFoodTime = -100000;
+    private long lastHouseDay = -1;
     private long lastDailyGiftDay = -1;
     private int healCooldown;
     private int ambientCooldown = 2400;
+    private int idleCooldown = 900;
+    private int animTicks;
     private boolean ringGiven;
     private boolean waitingForReply;
+    private CompanionTask task;
     /** История разговора для Ollama (не сохраняется между перезапусками). */
     final List<OllamaClient.Message> history = new ArrayList<>();
+
+    // --- только на клиенте ---
+    /** Время (age) начала текущей анимации и реплики. */
+    public int clientAnimStart, clientSpeechStart = -10000;
+    /** Последние реплики (для вкладки «Разговор»). me = это сказал игрок. */
+    public record ChatLine(boolean me, String text) {}
+    public final List<ChatLine> clientLog = new ArrayList<>();
 
     public CompanionEntity(EntityType<? extends TameableEntity> type, World world, Persona persona) {
         super(type, world);
@@ -69,7 +95,8 @@ public class CompanionEntity extends TameableEntity {
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.32)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 5.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0)
-                .add(EntityAttributes.GENERIC_ARMOR, 6.0);
+                .add(EntityAttributes.GENERIC_ARMOR, 6.0)
+                .add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.0);
     }
 
     public Persona getPersona() { return persona; }
@@ -78,22 +105,70 @@ public class CompanionEntity extends TameableEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(AFFECTION, 0);
+        builder.add(MEMORIES, 0);
+        builder.add(ANIM, 0);
+        builder.add(ANIM_SEQ, 0);
+        builder.add(SPEECH, "");
+        builder.add(SPEECH_SEQ, 0);
+        builder.add(TASK, "");
+    }
+
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
+        if (getWorld() != null && getWorld().isClient) {
+            if (ANIM_SEQ.equals(data)) clientAnimStart = this.age;
+            if (SPEECH_SEQ.equals(data)) {
+                clientSpeechStart = this.age;
+                String s = getSpeech();
+                if (!s.isEmpty() && !"…".equals(s)) {
+                    clientLog.add(new ChatLine(false, s));
+                    while (clientLog.size() > 30) clientLog.remove(0);
+                }
+            }
+        }
+    }
+
+    /** Цель, которая не работает, пока спутник занят (задание, держит за руку, анимация). */
+    private boolean free() {
+        return task == null && getAnim() != Anim.HOLD && animTicks <= 0;
     }
 
     @Override
     protected void initGoals() {
         this.goalSelector.add(1, new SwimGoal(this));
         this.goalSelector.add(2, new SitGoal(this));
-        this.goalSelector.add(3, new MeleeAttackGoal(this, 1.25, true));
-        this.goalSelector.add(5, new FollowOwnerGoal(this, 1.15, 6.0f, 2.5f));
-        this.goalSelector.add(7, new WanderAroundFarGoal(this, 0.8));
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
+        this.goalSelector.add(3, new MeleeAttackGoal(this, 1.25, true) {
+            @Override public boolean canStart() { return task == null && super.canStart(); }
+            @Override public boolean shouldContinue() { return task == null && super.shouldContinue(); }
+        });
+        this.goalSelector.add(5, new FollowOwnerGoal(this, 1.15, 5.0f, 2.2f) {
+            @Override public boolean canStart() { return free() && super.canStart(); }
+            @Override public boolean shouldContinue() { return free() && super.shouldContinue(); }
+        });
+        this.goalSelector.add(7, new WanderAroundFarGoal(this, 0.8) {
+            @Override public boolean canStart() { return free() && super.canStart(); }
+        });
+        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 10.0f, 0.25f) {
+            @Override public boolean canStart() { return animTicks <= 0 && super.canStart(); }
+        });
         this.goalSelector.add(9, new LookAroundGoal(this));
         this.targetSelector.add(1, new TrackOwnerAttackerGoal(this));
         this.targetSelector.add(2, new AttackWithOwnerGoal(this));
         this.targetSelector.add(3, new ActiveTargetGoal<>(this, HostileEntity.class, 10, true, false,
-                e -> !(e instanceof CreeperEntity) && this.isTamed() && !this.isSitting()));
+                e -> !(e instanceof CreeperEntity) && this.isTamed() && !this.isSitting() && task == null));
     }
+
+    // ---------------- Имя ----------------
+
+    @Override
+    public Text getName() {
+        if (hasCustomName()) return super.getName();
+        return Text.translatable(getType().getTranslationKey()).formatted(persona.color);
+    }
+
+    @Override
+    public boolean shouldRenderName() { return true; }
 
     // ---------------- Привязанность ----------------
 
@@ -104,15 +179,22 @@ public class CompanionEntity extends TameableEntity {
         if (!this.getWorld().isClient) checkMemories();
     }
 
-    public void addAffection(int delta) { setAffection(getAffection() + delta); }
+    public void addAffection(int delta) {
+        setAffection(getAffection() + delta);
+    }
 
-    public static String levelName(int a) {
-        if (a >= 100) return "Родственные души";
-        if (a >= 70) return "Влюблённость";
-        if (a >= 45) return "Близкие друзья";
-        if (a >= 25) return "Друзья";
-        if (a >= 10) return "Знакомые";
-        return "Незнакомцы";
+    /** 0..5 — номер уровня отношений. */
+    public static int level(int a) {
+        if (a >= 100) return 5;
+        if (a >= 70) return 4;
+        if (a >= 45) return 3;
+        if (a >= 25) return 2;
+        if (a >= 10) return 1;
+        return 0;
+    }
+
+    public static String levelName(String lang, int a) {
+        return Lang.list(lang, "level").get(level(a));
     }
 
     public static String heartsBar(int a) {
@@ -120,23 +202,27 @@ public class CompanionEntity extends TameableEntity {
         return "§d" + "❤".repeat(full) + "§8" + "❤".repeat(10 - full);
     }
 
-    public int getMemoriesUnlocked() { return memoriesUnlocked; }
+    public int getMemoriesUnlocked() {
+        return getWorld().isClient ? dataTracker.get(MEMORIES) : memoriesUnlocked;
+    }
 
     /** Восстановить отношения (при переносе спутника между измерениями). */
     public void restore(int affection, int memories) {
         this.memoriesUnlocked = memories;
         this.ringGiven = memories >= 5;
+        this.dataTracker.set(MEMORIES, memories);
         this.dataTracker.set(AFFECTION, Math.max(0, Math.min(100, affection)));
     }
 
     private void checkMemories() {
         int a = getAffection();
         while (memoriesUnlocked < Persona.MEMORY_THRESHOLDS.length && a >= Persona.MEMORY_THRESHOLDS[memoriesUnlocked]) {
-            String memory = persona.memories[memoriesUnlocked];
+            int index = memoriesUnlocked;
             memoriesUnlocked++;
+            dataTracker.set(MEMORIES, memoriesUnlocked);
             if (getOwner() instanceof ServerPlayerEntity owner) {
-                owner.sendMessage(Text.literal("✦ Воспоминание " + memoriesUnlocked + "/5 открыто ✦").formatted(Formatting.GOLD, Formatting.BOLD), false);
-                say(owner, memory);
+                owner.sendMessage(Text.literal(Lang.tr(owner, "memory.unlocked", memoriesUnlocked)).formatted(Formatting.GOLD, Formatting.BOLD), false);
+                speak(owner, Lang.gender(Lang.list(Lang.of(owner), persona.key("memories")).get(index), Lang.genderOf(owner)), true);
                 owner.playSoundToPlayer(SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
             }
             burst(ParticleTypes.END_ROD, 25);
@@ -147,38 +233,70 @@ public class CompanionEntity extends TameableEntity {
     private void giveRing() {
         if (ringGiven || !(getOwner() instanceof ServerPlayerEntity owner)) return;
         ringGiven = true;
+        String lang = Lang.of(owner);
         ItemStack ring = new ItemStack(Items.GOLD_NUGGET);
-        ring.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Звёздное кольцо " + (persona == Persona.LIRA ? "Лиры" : "Кая"))
+        ring.set(DataComponentTypes.CUSTOM_NAME, Text.literal(Lang.tr(owner, "ring.name", persona.name(lang)))
                 .formatted(persona.color, Formatting.BOLD).styled(s -> s.withItalic(false)));
         ring.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
         ring.set(DataComponentTypes.LORE, new LoreComponent(List.of(
-                Text.literal("«Охранять самый яркий свет».").formatted(Formatting.GRAY),
-                Text.literal("Подарено с любовью из Астерии ♥").formatted(Formatting.LIGHT_PURPLE))));
+                Text.literal(Lang.tr(owner, "ring.lore1")).formatted(Formatting.GRAY),
+                Text.literal(Lang.tr(owner, "ring.lore2")).formatted(Formatting.LIGHT_PURPLE))));
         if (!owner.giveItemStack(ring)) owner.dropItem(ring, false);
-        owner.sendMessage(Text.literal("♥ " + persona.displayName + " дарит тебе Звёздное кольцо! Вы — родственные души. ♥")
-                .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), false);
+        owner.sendMessage(Text.literal(Lang.tr(owner, "ring.given", persona.name(lang))).formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), false);
         owner.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1.0f, 1.0f);
         burst(ParticleTypes.HEART, 40);
     }
 
     // ---------------- Речь ----------------
 
-    public MutableText prefix() {
+    public String getSpeech() { return dataTracker.get(SPEECH); }
+
+    public int getSpeechSeq() { return dataTracker.get(SPEECH_SEQ); }
+
+    public MutableText prefix(String lang) {
         return Text.literal("[").formatted(Formatting.DARK_GRAY)
-                .append(Text.literal("♥ " + persona.displayName).formatted(persona.color))
+                .append(Text.literal("♥ " + persona.name(lang)).formatted(persona.color))
                 .append(Text.literal("] ").formatted(Formatting.DARK_GRAY));
     }
 
-    public void say(PlayerEntity to, String line) {
-        to.sendMessage(prefix().append(Text.literal(line).formatted(Formatting.WHITE)), false);
+    /**
+     * Сказать фразу: облачко над головой и (в зависимости от настройки) сообщение в чат.
+     * important — разговор, воспоминания: в режиме «важные» идут и в чат.
+     */
+    public void speak(PlayerEntity to, String line, boolean important) {
+        dataTracker.set(SPEECH, line.length() > 400 ? line.substring(0, 400) + "…" : line);
+        dataTracker.set(SPEECH_SEQ, getSpeechSeq() + 1);
+        String mode = HeartboundConfig.get().chatLines;
+        boolean chat = "all".equals(mode) || ("important".equals(mode) && important);
+        if (chat && to != null) {
+            String lang = to instanceof ServerPlayerEntity sp ? Lang.of(sp) : "en";
+            to.sendMessage(prefix(lang).append(Text.literal(line).formatted(Formatting.WHITE)), false);
+        }
     }
 
-    public void sayRandom(PlayerEntity to, String[] lines) {
-        say(to, lines[this.random.nextInt(lines.length)]);
+    /** Показать «…» над головой (думает). */
+    public void thinking(boolean on) {
+        dataTracker.set(SPEECH, on ? "…" : "");
+        dataTracker.set(SPEECH_SEQ, getSpeechSeq() + 1);
+    }
+
+    /** Случайная реплика по ключу (lira.greet / kai.greet…). */
+    public void sayKey(ServerPlayerEntity to, String key, Object... args) {
+        speak(to, Lang.line(to, this.random, persona.key(key), args), false);
+    }
+
+    public void sayKeyImportant(ServerPlayerEntity to, String key, Object... args) {
+        speak(to, Lang.line(to, this.random, persona.key(key), args), true);
     }
 
     public boolean isWaitingForReply() { return waitingForReply; }
-    public void setWaitingForReply(boolean v) { waitingForReply = v; }
+
+    public void setWaitingForReply(boolean v) {
+        waitingForReply = v;
+        thinking(v);
+        if (v) playAnim(Anim.THINK);
+        else if (getAnim() == Anim.THINK) playAnim(Anim.NONE);
+    }
 
     /** Небольшой бонус к привязанности за разговор (не чаще раза в 90 секунд). */
     public void onTalked() {
@@ -195,53 +313,243 @@ public class CompanionEntity extends TameableEntity {
         }
     }
 
-    // ---------------- Взаимодействие ----------------
+    // ---------------- Анимации ----------------
+
+    public Anim getAnim() { return Anim.byId(dataTracker.get(ANIM)); }
+
+    public void playAnim(Anim a) {
+        dataTracker.set(ANIM, a.ordinal());
+        dataTracker.set(ANIM_SEQ, dataTracker.get(ANIM_SEQ) + 1);
+        animTicks = a.duration;
+        if (a != Anim.NONE && a != Anim.THINK) getNavigation().stop();
+    }
+
+    /** Чем занят: "" — ничем, иначе вид задания. */
+    public String getTaskKind() { return dataTracker.get(TASK); }
+
+    public boolean isBusy() { return task != null; }
+
+    /** Встать перед игроком лицом к нему на заданном расстоянии. */
+    private void faceOwner(PlayerEntity owner, double distance) {
+        Vec3d look = Vec3d.fromPolar(0, owner.getYaw());
+        Vec3d pos = owner.getPos().add(look.multiply(distance));
+        float yaw = owner.getYaw() + 180f;
+        refreshPositionAndAngles(pos.x, owner.getY(), pos.z, yaw, 0f);
+        setBodyYaw(yaw);
+        setHeadYaw(yaw);
+        getNavigation().stop();
+    }
+
+    /** Телепортироваться рядом с игроком (чуть позади). */
+    public void teleportNear(PlayerEntity owner) {
+        Vec3d back = Vec3d.fromPolar(0, owner.getYaw()).multiply(-1.5);
+        BlockPos p = BlockPos.ofFloored(owner.getPos().add(back));
+        if (!getWorld().getBlockState(p).getCollisionShape(getWorld(), p).isEmpty()) p = owner.getBlockPos();
+        refreshPositionAndAngles(p.getX() + 0.5, owner.getY(), p.getZ() + 0.5, owner.getYaw(), 0f);
+        getNavigation().stop();
+    }
+
+    // ---------------- Действия из окна взаимодействий ----------------
+
+    /** Обработать действие от игрока (окно на клавишу R). */
+    public void handleAction(ServerPlayerEntity player, String action, String arg) {
+        if (!isOwner(player)) {
+            speak(player, Lang.line(player, random, persona.key("notowner")), true);
+            return;
+        }
+        if (task != null && task.isAway() && !action.equals("stop")) return; // ушла за вещами
+        switch (action) {
+            case "hug", "kiss", "hold", "handshake", "wave", "dance", "pat" -> tender(player, action);
+            case "gift" -> gift(player, player.getMainHandStack());
+            case "sit" -> setWaiting(player, true);
+            case "follow" -> setWaiting(player, false);
+            case "task" -> startTask(player, arg);
+            case "stop" -> stopTask(player, true);
+            case "fetch" -> fetch(player, arg);
+            case "talk" -> {
+                if (!arg.isBlank()) CompanionTalk.talk(player, this, arg.trim());
+            }
+            default -> { }
+        }
+    }
+
+    private void tender(ServerPlayerEntity player, String action) {
+        int need = ACT_MIN.getOrDefault(action, 0);
+        if (getAffection() < need) {
+            playAnim(Anim.SHY);
+            sayKey(player, "act.shy");
+            return;
+        }
+        if (task != null) stopTask(player, false);
+        if (isSitting()) { setSitting(false); setInSittingPose(false); }
+        if (action.equals("hold") && getAnim() == Anim.HOLD) {
+            playAnim(Anim.NONE);
+            sayKey(player, "act.holdend");
+            return;
+        }
+        Anim a = Anim.valueOf(action.toUpperCase(java.util.Locale.ROOT));
+        if (squaredDistanceTo(player) > 10 * 10) teleportNear(player);
+        if (a.distance > 0) faceOwner(player, a.distance);
+        else if (a == Anim.HOLD) holdStep(player);
+        else getLookControl().lookAt(player, 60f, 60f);
+        playAnim(a);
+        sayKey(player, "act." + action);
+        long now = getWorld().getTime();
+        if (now - lastTenderTime > 1200 && !action.equals("wave")) {
+            lastTenderTime = now;
+            addAffection(action.equals("kiss") ? 3 : action.equals("handshake") ? 1 : 2);
+        }
+        ParticleEffect p = switch (action) {
+            case "kiss", "hug", "hold" -> ParticleTypes.HEART;
+            case "dance" -> ParticleTypes.NOTE;
+            default -> ParticleTypes.HAPPY_VILLAGER;
+        };
+        burst(p, action.equals("kiss") ? 10 : 5);
+        getWorld().playSound(null, getBlockPos(), action.equals("dance") ? SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value() : SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                SoundCategory.NEUTRAL, 0.8f, 1.2f + random.nextFloat() * 0.3f);
+    }
+
+    /** Держаться за руку: идти справа от игрока. */
+    private void holdStep(PlayerEntity owner) {
+        float yaw = owner.getYaw();
+        Vec3d right = Vec3d.fromPolar(0, yaw + 90f).multiply(0.75);
+        Vec3d target = owner.getPos().add(right);
+        double dy = owner.getY() - getY();
+        if (target.squaredDistanceTo(getPos()) > 9 || Math.abs(dy) > 1.5) {
+            refreshPositionAndAngles(target.x, owner.getY(), target.z, yaw, 0f);
+        } else {
+            Vec3d move = target.subtract(getPos());
+            setPosition(getX() + move.x * 0.6, owner.getY() > getY() + 0.5 ? owner.getY() : getY(), getZ() + move.z * 0.6);
+            setYaw(yaw);
+        }
+        setBodyYaw(yaw);
+        setHeadYaw(owner.getHeadYaw());
+        getNavigation().stop();
+    }
+
+    public void setWaiting(ServerPlayerEntity player, boolean sit) {
+        if (task != null) stopTask(player, false);
+        if (getAnim() == Anim.HOLD) playAnim(Anim.NONE);
+        setSitting(sit);
+        setInSittingPose(sit);
+        getNavigation().stop();
+        setTarget(null);
+        sayKey(player, sit ? "sit" : "follow");
+    }
+
+    private void startTask(ServerPlayerEntity player, String kind) {
+        if (task != null) task.cancel();
+        task = null;
+        if (isSitting()) { setSitting(false); setInSittingPose(false); }
+        if (getAnim() == Anim.HOLD) playAnim(Anim.NONE);
+        CompanionTask t;
+        switch (kind) {
+            case "tunnel" -> t = new Tasks.Dig(this, player, false);
+            case "stairs" -> t = new Tasks.Dig(this, player, true);
+            case "chop" -> {
+                Tasks.Chop chop = new Tasks.Chop(this, player);
+                if (!chop.hasTrees()) { sayKey(player, "task.notrees"); return; }
+                t = chop;
+            }
+            case "torches" -> {
+                Tasks.Torches torches = new Tasks.Torches(this, player);
+                if (!torches.hasSpots()) { sayKey(player, "task.nodark"); return; }
+                t = torches;
+            }
+            case "house" -> {
+                if (getAffection() < Tasks.HOUSE_MIN) { playAnim(Anim.SHY); sayKey(player, "task.houselow", Tasks.HOUSE_MIN); return; }
+                long day = getWorld().getTimeOfDay() / 24000L;
+                if (day == lastHouseDay) { sayKey(player, "task.housecd"); return; }
+                lastHouseDay = day;
+                t = new Tasks.House(this, player);
+            }
+            default -> { return; }
+        }
+        task = t;
+        dataTracker.set(TASK, kind);
+        if (squaredDistanceTo(player) > 12 * 12) teleportNear(player);
+        t.start();
+        playAnim(Anim.CHEER);
+        animTicks = 0; // не задерживаем работу
+        sayKey(player, "task." + kind);
+    }
+
+    public void stopTask(ServerPlayerEntity player, boolean say) {
+        if (task == null) {
+            if (say) sayKey(player, "task.stop");
+            return;
+        }
+        task.cancel();
+        task = null;
+        dataTracker.set(TASK, "");
+        if (say) sayKey(player, "task.stop");
+    }
+
+    private void fetch(ServerPlayerEntity player, String category) {
+        if (!Tasks.FETCH.contains(category)) return;
+        int need = Tasks.fetchMin(category);
+        if (getAffection() < need) { playAnim(Anim.SHY); sayKey(player, "fetch.low", need); return; }
+        long now = getWorld().getTime();
+        long left = 2400 - (now - lastFetchTime);
+        if (left > 0) { sayKey(player, "fetch.cooldown", (left + 19) / 20); return; }
+        if (task != null) stopTask(player, false);
+        if (isSitting()) { setSitting(false); setInSittingPose(false); }
+        lastFetchTime = now;
+        task = new Tasks.Fetch(this, player, category);
+        dataTracker.set(TASK, "fetch");
+        task.start();
+        sayKey(player, "fetch.go");
+    }
+
+    // ---------------- Подарки и ПКМ ----------------
+
+    private void gift(ServerPlayerEntity player, ItemStack stack) {
+        Persona.GiftReaction reaction = persona.react(stack);
+        if (reaction == Persona.GiftReaction.NOT_A_GIFT) {
+            sayKey(player, "greet");
+            return;
+        }
+        long now = getWorld().getTime();
+        if (now - lastGiftTime < 400) {
+            sayKey(player, "giftcooldown");
+            return;
+        }
+        lastGiftTime = now;
+        if (!player.isCreative()) stack.decrement(1);
+        getLookControl().lookAt(player, 60f, 60f);
+        switch (reaction) {
+            case LOVED -> { addAffection(8); sayKey(player, "loved"); burst(ParticleTypes.HEART, 12); heal(10); playAnim(Anim.CHEER); jump(); }
+            case LIKED -> { addAffection(4); sayKey(player, "liked"); burst(ParticleTypes.HEART, 5); heal(6); playAnim(Anim.CHEER); }
+            case NEUTRAL -> { addAffection(1); sayKey(player, "neutral"); heal(4); }
+            case DISLIKED -> { addAffection(-3); sayKey(player, "disliked"); burst(ParticleTypes.ANGRY_VILLAGER, 4); playAnim(Anim.SHY); }
+            default -> { }
+        }
+        getWorld().playSound(null, getBlockPos(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.8f, 1.2f);
+    }
 
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
         if (getWorld().isClient) return ActionResult.SUCCESS;
+        if (!(player instanceof ServerPlayerEntity sp)) return ActionResult.PASS;
         if (!isTamed() || !isOwner(player)) {
-            say(player, persona == Persona.LIRA ? "Ой, ты не мой человек… Но привет!" : "Я служу другому.");
+            speak(player, Lang.line(sp, random, persona.key("notowner")), true);
             return ActionResult.SUCCESS;
         }
         ItemStack stack = player.getStackInHand(hand);
-
         if (player.isSneaking() && stack.isEmpty()) {
-            boolean sit = !isSitting();
-            setSitting(sit);
-            setInSittingPose(sit);
-            this.getNavigation().stop();
-            this.setTarget(null);
-            say(player, sit ? (persona == Persona.LIRA ? "Хорошо, подожду тебя здесь! Не задерживайся ✦" : "Жду здесь.")
-                    : (persona == Persona.LIRA ? "Ура, идём!" : "Иду за тобой."));
+            setWaiting(sp, !isSitting());
             return ActionResult.SUCCESS;
         }
-
-        Persona.GiftReaction reaction = persona.react(stack);
-        if (reaction != Persona.GiftReaction.NOT_A_GIFT) {
-            long now = getWorld().getTime();
-            if (now - lastGiftTime < 400) {
-                say(player, persona == Persona.LIRA ? "Подожди, я ещё любуюсь прошлым подарком!" : "Не торопись. Одного хватит.");
-                return ActionResult.SUCCESS;
-            }
-            lastGiftTime = now;
-            if (!player.isCreative()) stack.decrement(1);
-            switch (reaction) {
-                case LOVED -> { addAffection(8); sayRandom(player, persona.lovedGift()); burst(ParticleTypes.HEART, 12); heal(10); }
-                case LIKED -> { addAffection(4); sayRandom(player, persona.likedGift()); burst(ParticleTypes.HEART, 5); heal(6); }
-                case NEUTRAL -> { addAffection(1); sayRandom(player, persona.neutralGift()); heal(4); }
-                case DISLIKED -> { addAffection(-3); sayRandom(player, persona.dislikedGift()); burst(ParticleTypes.ANGRY_VILLAGER, 4); }
-                default -> {}
-            }
-            getWorld().playSound(null, getBlockPos(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.8f, 1.2f);
+        if (persona.react(stack) != Persona.GiftReaction.NOT_A_GIFT) {
+            gift(sp, stack);
             return ActionResult.SUCCESS;
         }
-
         if (stack.isEmpty()) {
-            sayRandom(player, persona.greetings());
-            player.sendMessage(Text.literal("  Привязанность: " + heartsBar(getAffection()) + " §7" + getAffection() + "/100 — " + levelName(getAffection())), false);
-            player.sendMessage(Text.literal("  Напиши в чат «@" + persona.displayName + " текст» или просто обратись по имени.").formatted(Formatting.DARK_GRAY), false);
+            getLookControl().lookAt(player, 60f, 60f);
+            playAnim(Anim.WAVE);
+            sayKey(sp, "greet");
+            player.sendMessage(Text.literal(Lang.tr(sp, "hint.rmb")).formatted(Formatting.DARK_GRAY), true);
             burst(ParticleTypes.HEART, 2);
             return ActionResult.SUCCESS;
         }
@@ -253,10 +561,12 @@ public class CompanionEntity extends TameableEntity {
         if (getWorld().isClient) return super.damage(source, amount);
         LivingEntity owner = getOwner();
         if (owner != null && source.getAttacker() == owner) {
-            if (owner instanceof PlayerEntity p) say(p, persona == Persona.LIRA ? "Ай! Эй, это же я!" : "Осторожней. Я на твоей стороне.");
+            if (owner instanceof ServerPlayerEntity p) { sayKey(p, "ownerhit"); playAnim(Anim.SHY); }
             return false;
         }
+        if (task != null && task.isAway()) return false;
         boolean unblockable = source.isOf(DamageTypes.GENERIC_KILL) || source.isOf(DamageTypes.OUT_OF_WORLD);
+        if (!unblockable && (source.isOf(DamageTypes.IN_WALL) || source.isOf(DamageTypes.FALL) && task != null)) return false;
         if (!unblockable && amount >= getHealth() - 0.5f) {
             // Звёздные дети не умирают — они рассыпаются светом и возвращаются к тебе.
             burst(ParticleTypes.END_ROD, 40);
@@ -264,9 +574,7 @@ public class CompanionEntity extends TameableEntity {
             setTarget(null);
             if (owner != null && owner.getWorld() == getWorld()) {
                 requestTeleport(owner.getX(), owner.getY(), owner.getZ());
-                if (owner instanceof PlayerEntity p) say(p, persona == Persona.LIRA
-                        ? "Я… чуть не погасла. Но вернулась к тебе. Не бойся ✦"
-                        : "Меня почти развеяло. Пустяки. Я снова рядом.");
+                if (owner instanceof ServerPlayerEntity p) sayKey(p, "revived");
             }
             return false;
         }
@@ -283,10 +591,10 @@ public class CompanionEntity extends TameableEntity {
     public boolean onKilledOther(ServerWorld world, LivingEntity other) {
         boolean result = super.onKilledOther(world, other);
         long now = getWorld().getTime();
-        if (other instanceof HostileEntity && now - lastKillBonusTime > 1200 && getOwner() instanceof PlayerEntity p) {
+        if (other instanceof HostileEntity && now - lastKillBonusTime > 1200 && getOwner() instanceof ServerPlayerEntity p) {
             lastKillBonusTime = now;
             addAffection(1);
-            if (random.nextInt(3) == 0) say(p, persona == Persona.LIRA ? "Мы отличная команда! ✦" : "Чисто.");
+            if (random.nextInt(3) == 0) { sayKey(p, "teamwork"); playAnim(Anim.CHEER); }
         }
         return result;
     }
@@ -296,43 +604,102 @@ public class CompanionEntity extends TameableEntity {
     @Override
     public void tick() {
         super.tick();
-        if (getWorld().isClient || !(getOwner() instanceof ServerPlayerEntity owner) || owner.getWorld() != getWorld()) return;
+        if (getWorld().isClient) return;
+        if (animTicks > 0 && --animTicks == 0 && getAnim() != Anim.HOLD && getAnim() != Anim.THINK) playAnim(Anim.NONE);
+        if (getAnim() == Anim.DANCE) {
+            setYaw(getYaw() + 12f);
+            setBodyYaw(getYaw());
+            if (age % 20 == 0 && isOnGround()) jump();
+        }
+        if (getAnim() == Anim.CHEER && animTicks == Anim.CHEER.duration - 1 && isOnGround()) jump();
+
+        if (!(getOwner() instanceof ServerPlayerEntity owner)) return;
+        if (task != null) {
+            if (task.tick()) {
+                task = null;
+                dataTracker.set(TASK, "");
+            }
+            return;
+        }
+        if (owner.getWorld() != getWorld()) return;
+
+        if (getAnim() == Anim.HOLD) {
+            if (owner.isSneaking() || owner.squaredDistanceTo(this) > 16 * 16 || owner.isSleeping() || owner.hasVehicle()) {
+                playAnim(Anim.NONE);
+                sayKey(owner, "act.holdend");
+            } else {
+                holdStep(owner);
+            }
+        }
+        if (getAnim().partner && getAnim() != Anim.HOLD && animTicks > 0 && getAnim().distance > 0) {
+            getLookControl().lookAt(owner, 60f, 60f);
+        }
+
         if (healCooldown > 0) healCooldown--;
         if (ambientCooldown > 0) ambientCooldown--;
+        if (idleCooldown > 0) idleCooldown--;
         if (age % 20 != 0) return;
 
         double dist = squaredDistanceTo(owner);
+        long timeOfDay = getWorld().getTimeOfDay() % 24000L;
 
         // Лечение хозяина при низком здоровье
         if (healCooldown == 0 && getAffection() >= 40 && owner.getHealth() <= 6.0f && dist < 16 * 16 && owner.isAlive()) {
             owner.heal(8.0f);
             healCooldown = 2400;
-            sayRandom(owner, persona.healLines());
+            sayKey(owner, "heal");
+            playAnim(Anim.GIFT);
             if (owner.getWorld() instanceof ServerWorld sw) {
                 sw.spawnParticles(ParticleTypes.HEART, owner.getX(), owner.getBodyY(0.6), owner.getZ(), 8, 0.4, 0.4, 0.4, 0.05);
             }
             getWorld().playSound(null, owner.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.NEUTRAL, 1.0f, 1.3f);
         }
 
+        // Голоден? Принесу поесть.
+        long now = getWorld().getTime();
+        if (getAffection() >= 20 && owner.getHungerManager().getFoodLevel() <= 6 && now - lastFoodTime > 6000 && dist < 12 * 12 && !isSitting()) {
+            lastFoodTime = now;
+            ItemStack food = new ItemStack(persona == Persona.LIRA ? Items.COOKIE : Items.BREAD, persona == Persona.LIRA ? 4 : 2);
+            if (!owner.giveItemStack(food)) owner.dropItem(food, false);
+            sayKey(owner, "hungry");
+            playAnim(Anim.GIFT);
+        }
+
         // Утренний подарок
         long day = getWorld().getTimeOfDay() / 24000L;
-        long timeOfDay = getWorld().getTimeOfDay() % 24000L;
         if (getAffection() >= 60 && day != lastDailyGiftDay && timeOfDay < 3000 && dist < 20 * 20) {
             lastDailyGiftDay = day;
             ItemStack gift = new ItemStack(persona.dailyGifts.get(random.nextInt(persona.dailyGifts.size())), 1 + random.nextInt(2));
-            sayRandom(owner, persona.giftMorningLines());
+            sayKey(owner, "morning");
+            playAnim(Anim.GIFT);
             if (!owner.giveItemStack(gift)) owner.dropItem(gift, false);
             burst(ParticleTypes.HEART, 6);
+        }
+
+        // Живость: сами что-то делают, пока ты рядом
+        if (idleCooldown == 0 && dist < 12 * 12 && !waitingForReply && getAnim() == Anim.NONE && !isSitting() && getTarget() == null) {
+            idleCooldown = 800 + random.nextInt(800);
+            boolean night = timeOfDay > 13000 && timeOfDay < 23000;
+            int roll = random.nextInt(4);
+            if (night && getWorld().isSkyVisible(getBlockPos()) && roll < 2) { playAnim(Anim.SKY); sayKey(owner, "idle.sky"); }
+            else if (roll == 0) { playAnim(Anim.DANCE); sayKey(owner, "idle.dance"); }
+            else if (roll == 1) { playAnim(Anim.STRETCH); sayKey(owner, "idle.stretch"); }
+            else if (roll == 2 && dist > 4 * 4) { getLookControl().lookAt(owner, 60f, 60f); playAnim(Anim.WAVE); sayKey(owner, "idle.wave"); }
+            else { getLookControl().lookAt(owner, 60f, 60f); sayKey(owner, "greet"); }
         }
 
         // Реплики «сами по себе»
         if (HeartboundConfig.get().ambientChatter && ambientCooldown == 0 && dist < 16 * 16 && !waitingForReply) {
             ambientCooldown = 4800 + random.nextInt(4800);
-            if (owner.getHealth() <= 8) sayRandom(owner, persona.lowHealthLines());
-            else if (getWorld().isRaining() && getWorld().isSkyVisible(getBlockPos())) sayRandom(owner, persona.rainLines());
-            else if (timeOfDay > 13000 && timeOfDay < 23000) sayRandom(owner, persona.nightLines());
-            else sayRandom(owner, persona.talkFallback(getAffection()));
+            if (owner.getHealth() <= 8) sayKey(owner, "lowhp");
+            else if (getWorld().isRaining() && getWorld().isSkyVisible(getBlockPos())) sayKey(owner, "rain");
+            else if (timeOfDay > 13000 && timeOfDay < 23000) sayKey(owner, "night");
+            else sayKey(owner, talkKey(getAffection()));
         }
+    }
+
+    public static String talkKey(int a) {
+        return a >= 45 ? "talk.high" : a >= 15 ? "talk.mid" : "talk.low";
     }
 
     // ---------------- Сохранение ----------------
@@ -343,6 +710,7 @@ public class CompanionEntity extends TameableEntity {
         nbt.putInt("HbAffection", getAffection());
         nbt.putInt("HbMemories", memoriesUnlocked);
         nbt.putLong("HbDailyGiftDay", lastDailyGiftDay);
+        nbt.putLong("HbHouseDay", lastHouseDay);
         nbt.putBoolean("HbRing", ringGiven);
     }
 
@@ -351,8 +719,16 @@ public class CompanionEntity extends TameableEntity {
         super.readCustomDataFromNbt(nbt);
         memoriesUnlocked = nbt.getInt("HbMemories");
         lastDailyGiftDay = nbt.getLong("HbDailyGiftDay");
+        lastHouseDay = nbt.contains("HbHouseDay") ? nbt.getLong("HbHouseDay") : -1;
         ringGiven = nbt.getBoolean("HbRing");
         this.dataTracker.set(AFFECTION, nbt.getInt("HbAffection"));
+        this.dataTracker.set(MEMORIES, memoriesUnlocked);
+        // В версии 1.0 имя было записано как custom name — теперь имя зависит от языка.
+        if (hasCustomName()) {
+            String n = getCustomName().getString();
+            if (n.equals(persona.name("ru")) || n.equals(persona.name("en"))) setCustomName(null);
+        }
+        setInvisible(false);
     }
 
     // ---------------- Обязательное для TameableEntity ----------------
@@ -370,8 +746,21 @@ public class CompanionEntity extends TameableEntity {
     @Override
     public boolean canImmediatelyDespawn(double distanceSquared) { return false; }
 
+    @Override
+    public boolean shouldTryTeleportToOwner() {
+        return task == null && getAnim() != Anim.HOLD && super.shouldTryTeleportToOwner();
+    }
+
     public void equipDefaultGear() {
         equipStack(EquipmentSlot.MAINHAND, new ItemStack(persona == Persona.LIRA ? Items.AMETHYST_SHARD : Items.IRON_SWORD));
         setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0f);
+    }
+
+    /** Для тестов. */
+    public CompanionTask getTask() { return task; }
+
+    /** Прогресс анимации на клиенте (в тиках с начала). */
+    public float animTime(float tickDelta) {
+        return this.age - clientAnimStart + tickDelta;
     }
 }

@@ -1,6 +1,9 @@
 package com.blockhaven.testharness;
 
+import com.blockhaven.heartbound.Anim;
 import com.blockhaven.heartbound.CompanionEntity;
+import com.blockhaven.heartbound.Companions;
+import com.blockhaven.heartbound.HeartboundState;
 import com.blockhaven.heartbound.CompanionTalk;
 import com.blockhaven.heartbound.Persona;
 import com.blockhaven.starfall.ModContent;
@@ -48,6 +51,7 @@ public class TestHarness implements ModInitializer {
     private TestPlayer p;
     private BlockPos base;
     private BlockPos starPos;
+    private BlockPos O;
 
     private void step(int delay, String name, Runnable r) { steps.add(new Step(delay, name, r)); }
 
@@ -116,10 +120,20 @@ public class TestHarness implements ModInitializer {
         });
 
         // ================= HEARTBOUND =================
-        step(5, "heartbound: help + summon", () -> {
+        step(5, "heartbound: язык + выбор спутника", () -> {
+            var cfg = com.blockhaven.heartbound.HeartboundConfig.get();
+            cfg.language = "en";
+            check("английский язык", com.blockhaven.heartbound.Lang.tr(p, "ui.close").equals("Close"));
+            cfg.language = "ru";
+            cfg.chatLines = "all";
+            check("русский язык", com.blockhaven.heartbound.Lang.tr(p, "ui.close").equals("Закрыть"));
+            check("род: мужской по умолчанию", com.blockhaven.heartbound.Lang.gender("Ты [пришёл|пришла]", 'm').equals("Ты пришёл"));
             cmd("companion help");
             check("help показан", p.saw("Heartbound: Звёздные спутники"));
-            cmd("companion summon lira");
+            Companions.choose(p, "lira", "f");
+            check("выбор запомнен", HeartboundState.get(server).hasChosen(p.getUuid()));
+            check("род игрока = она", HeartboundState.get(server).gender(p.getUuid()) == 'f');
+            check("женский род в тексте", com.blockhaven.heartbound.Lang.tr(p, "choose.later").contains("готова"));
         });
         step(10, "heartbound: спутник появился", () -> {
             var c = companion(Persona.LIRA);
@@ -127,6 +141,7 @@ public class TestHarness implements ModInitializer {
             c.ifPresent(l -> {
                 check("Лира приручена и принадлежит игроку", l.isTamed() && p.getUuid().equals(l.getOwnerUuid()));
                 check("Лира узнаёт хозяина (getOwner)", l.getOwner() == p);
+                check("облачко с репликой", l.getSpeech().contains("Лира"));
             });
             check("приветствие Лиры", p.saw("Я… Лира"));
         });
@@ -136,6 +151,7 @@ public class TestHarness implements ModInitializer {
             check("ответ от Ollama пришёл в чат", r != null);
             check("<think> и markdown вырезаны", r != null && !r.contains("<think>") && !r.contains("**"));
             check("модель переключилась на установленную", com.blockhaven.heartbound.HeartboundConfig.get().model.equals("testmodel:latest"));
+            check("ответ виден в облачке", companion(Persona.LIRA).map(l -> l.getSpeech().contains("Мок-ответ")).orElse(false));
         });
         step(1, "heartbound: обращение по имени", () -> CompanionTalk.onChat(p, "Лира, пойдём в шахту?"));
         step(40, "heartbound: второй ответ", () -> check("ответ на обращение по имени", p.messages.stream().filter(m -> m.contains("Мок-ответ")).count() >= 2));
@@ -149,23 +165,53 @@ public class TestHarness implements ModInitializer {
             check("подарок забран из руки", p.getMainHandStack().getCount() == 2);
             l.interactMob(p, Hand.MAIN_HAND);
             check("кулдаун подарков работает", p.saw("любуюсь прошлым подарком"));
+            p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        });
+        step(1, "heartbound: нежности", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            l.setAffection(5);
+            Companions.action(p, l.getId(), "kiss", "");
+            check("поцелуй при ♥5 → смущается", l.getAnim() == Anim.SHY);
+            l.setAffection(30);
+            int before = l.getAffection();
+            Companions.action(p, l.getId(), "hug", "");
+            check("объятие → анимация HUG", l.getAnim() == Anim.HUG);
+            check("объятие → +2 ♥ (" + before + "→" + l.getAffection() + ")", l.getAffection() == before + 2);
+            check("подошла вплотную (" + String.format("%.2f", l.distanceTo(p)) + ")", l.distanceTo(p) < 1.0);
+            check("реплика при объятии", !l.getSpeech().isEmpty());
+        });
+        step(80, "heartbound: анимация закончилась", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("анимация HUG закончилась", l.getAnim() == Anim.NONE);
+            l.setAffection(50);
+            Companions.action(p, l.getId(), "hold", "");
+            check("держит за руку", l.getAnim() == Anim.HOLD);
+            p.refreshPositionAndAngles(p.getX() + 6, p.getY(), p.getZ(), 0, 0);
+        });
+        step(10, "heartbound: идёт рядом за руку", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("за руку: рядом с игроком (" + String.format("%.2f", l.distanceTo(p)) + ")", l.distanceTo(p) < 1.6);
+            Companions.action(p, l.getId(), "hold", "");
+            check("отпустила руку", l.getAnim() == Anim.NONE);
+            Companions.action(p, l.getId(), "dance", "");
+            check("танец", l.getAnim() == Anim.DANCE);
         });
         step(1, "heartbound: команды", () -> {
-            cmd("companion info");
+            cmd("companion info lira");
             check("info", p.saw("Привязанность:"));
-            cmd("companion gifts");
+            cmd("companion gifts lira");
             check("gifts", p.saw("Обожает"));
-            cmd("companion stay");
+            cmd("companion stay lira");
             check("stay → сидит", companion(Persona.LIRA).map(CompanionEntity::isSitting).orElse(false));
-            cmd("companion follow");
+            cmd("companion follow lira");
             check("follow → не сидит", !companion(Persona.LIRA).map(CompanionEntity::isSitting).orElse(true));
             cmd("companion list");
-            cmd("companion story");
+            cmd("companion story lira");
             check("story", p.saw("Воспоминания: Лира"));
         });
         step(1, "heartbound: привязанность 100 → воспоминания и кольцо", () -> {
-            cmd("companion affection 100");
             CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            l.setAffection(100);
             check("все 5 воспоминаний открыты", l.getMemoriesUnlocked() == 5);
             check("последнее воспоминание в чате", p.saw("Я упала, чтобы найти тебя"));
             boolean ring = false;
@@ -196,10 +242,113 @@ public class TestHarness implements ModInitializer {
             cmd("companion summon lira");
             check("повторный summon подзывает, а не дублирует", CompanionTalk.allOwned(p).stream().filter(c -> c.getPersona() == Persona.LIRA).count() == 1);
         });
-        step(1, "heartbound: лечение хозяина", () -> {
-            p.setHealth(4f);
+        step(1, "heartbound: лечение хозяина", () -> p.setHealth(4f));
+        step(40, "heartbound: проверка лечения", () -> {
+            check("спутник вылечил хозяина (hp=" + p.getHealth() + ")", p.getHealth() > 4f);
+            p.setHealth(20f);
         });
-        step(40, "heartbound: проверка лечения", () -> check("спутник вылечил хозяина (hp=" + p.getHealth() + ")", p.getHealth() > 4f));
+        // --- задания: строим каменный блок в небе и работаем в нём ---
+        step(1, "heartbound: туннель", () -> {
+            O = new BlockPos(base.getX(), 150, base.getZ());
+            for (BlockPos q : BlockPos.iterate(O.add(-2, 0, -9), O.add(23, 4, 9))) world.setBlockState(q, Blocks.STONE.getDefaultState());
+            world.setBlockState(O.add(1, 1, 0), Blocks.AIR.getDefaultState());
+            world.setBlockState(O.add(1, 2, 0), Blocks.AIR.getDefaultState());
+            world.setBlockState(O.add(0, 1, 0), Blocks.AIR.getDefaultState());
+            world.setBlockState(O.add(0, 2, 0), Blocks.AIR.getDefaultState());
+            p.refreshPositionAndAngles(O.getX() + 1.5, O.getY() + 1, O.getZ() + 0.5, -90f, 0f);
+            p.setHeadYaw(-90f);
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            l.refreshPositionAndAngles(O.getX() + 0.5, O.getY() + 1, O.getZ() + 0.5, -90f, 0f);
+            check("игрок смотрит на восток", p.getHorizontalFacing() == Direction.EAST);
+            Companions.action(p, l.getId(), "task", "tunnel");
+            check("задание «туннель» началось", "tunnel".equals(l.getTaskKind()));
+            check("в руке кирка", l.getMainHandStack().isOf(Items.IRON_PICKAXE));
+        });
+        step(1100, "heartbound: туннель готов", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            int dug = 0;
+            for (int i = 2; i < 18; i++) {
+                if (!world.getBlockState(O.add(i, 1, 0)).isOf(Blocks.STONE) && !world.getBlockState(O.add(i, 2, 0)).isOf(Blocks.STONE)) dug++;
+            }
+            check("туннель прокопан: " + dug + "/16", dug == 16);
+            check("в туннеле факелы", world.getBlockState(O.add(5, 1, 0)).isOf(Blocks.TORCH));
+            check("задание закончилось", l.getTaskKind().isEmpty() && l.getTask() == null);
+            check("булыжник отдан игроку (" + p.getInventory().count(Items.COBBLESTONE) + ")", p.getInventory().count(Items.COBBLESTONE) >= 25);
+            check("сказала «готово»", p.saw("Готово!") || p.saw("Та-дам!"));
+            check("кирку убрала", l.getMainHandStack().isOf(Items.AMETHYST_SHARD));
+        });
+        step(1, "heartbound: рубка дерева", () -> {
+            BlockPos t = O.add(14, 5, 6);
+            world.setBlockState(t.down(), Blocks.DIRT.getDefaultState());
+            for (int i = 0; i < 5; i++) world.setBlockState(t.up(i), Blocks.OAK_LOG.getDefaultState());
+            for (BlockPos q : BlockPos.iterate(t.add(-2, 3, -2), t.add(2, 5, 2))) {
+                if (world.getBlockState(q).isAir()) world.setBlockState(q, Blocks.OAK_LEAVES.getDefaultState().with(net.minecraft.block.LeavesBlock.PERSISTENT, false), 2);
+            }
+            p.refreshPositionAndAngles(O.getX() + 1.5, O.getY() + 5, O.getZ() + 0.5, -90f, 0f);
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            l.teleportNear(p);
+            Companions.action(p, l.getId(), "task", "chop");
+            check("задание «рубить» началось", "chop".equals(l.getTaskKind()));
+        });
+        step(500, "heartbound: дерево срублено", () -> {
+            BlockPos t = O.add(14, 5, 6);
+            int logs = 0;
+            for (int i = 0; i < 5; i++) if (world.getBlockState(t.up(i)).isOf(Blocks.OAK_LOG)) logs++;
+            check("брёвна срублены (осталось " + logs + ")", logs == 0);
+            check("саженец посажен", world.getBlockState(t).isOf(Blocks.OAK_SAPLING));
+            check("брёвна у игрока (" + p.getInventory().count(Items.OAK_LOG) + ")", p.getInventory().count(Items.OAK_LOG) >= 5);
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            l.teleportNear(p);
+            Companions.action(p, l.getId(), "task", "torches");
+            check("задание «факелы» началось", "torches".equals(l.getTaskKind()));
+        });
+        step(700, "heartbound: факелы", () -> {
+            int torches = 0;
+            for (BlockPos q : BlockPos.iterate(O.add(-2, 5, -9), O.add(23, 5, 9))) if (world.getBlockState(q).isOf(Blocks.TORCH)) torches++;
+            check("факелы расставлены: " + torches, torches >= 3);
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("факелы: задание закончилось", l.getTask() == null);
+            // домик
+            for (BlockPos q : BlockPos.iterate(O.add(3, 5, -4), O.add(11, 5, 4))) world.setBlockState(q, Blocks.AIR.getDefaultState());
+            p.refreshPositionAndAngles(O.getX() + 1.5, O.getY() + 5, O.getZ() + 0.5, -90f, 0f);
+            l.teleportNear(p);
+            Companions.action(p, l.getId(), "task", "house");
+            check("задание «домик» началось", "house".equals(l.getTaskKind()));
+        });
+        step(900, "heartbound: домик построен", () -> {
+            BlockPos c = O.add(7, 5, 0); // центр домика (игрок +6 на восток), y = пол + 1
+            check("дверь", world.getBlockState(c.add(-3, 0, 0)).getBlock() instanceof net.minecraft.block.DoorBlock);
+            check("кровать", world.getBlockState(c.add(2, 0, -2)).getBlock() instanceof net.minecraft.block.BedBlock
+                    || world.getBlockState(c.add(2, 0, 2)).getBlock() instanceof net.minecraft.block.BedBlock);
+            check("сундук", world.getBlockState(c.add(2, 0, 1)).isOf(Blocks.CHEST) || world.getBlockState(c.add(2, 0, -1)).isOf(Blocks.CHEST));
+            check("крыша", world.getBlockState(c.add(0, 2, 0)).isOf(Blocks.LANTERN) && world.getBlockState(c.add(0, 3, 0)).isOf(Blocks.DARK_OAK_PLANKS));
+            check("пол", world.getBlockState(c.add(0, -1, 0)).isOf(Blocks.SPRUCE_PLANKS));
+            check("стена с окном", world.getBlockState(c.add(1, 1, 3)).isOf(Blocks.GLASS_PANE) || world.getBlockState(c.add(1, 1, -3)).isOf(Blocks.GLASS_PANE));
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("домик: задание закончилось", l.getTask() == null);
+            Companions.action(p, l.getId(), "task", "house");
+            check("второй домик в тот же день — нельзя", p.saw("устала") || p.saw("Завтра") || l.getTask() == null);
+            p.getInventory().clear();
+            Companions.action(p, l.getId(), "fetch", "food");
+            check("«принеси еду» началось", "fetch".equals(l.getTaskKind()));
+        });
+        step(80, "heartbound: ушла за едой", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("спутник «ушёл» (невидим)", l.isInvisible());
+        });
+        step(330, "heartbound: принесла еду", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("вернулась (видима)", !l.isInvisible());
+            check("хлеб у игрока (" + p.getInventory().count(Items.BREAD) + ")", p.getInventory().count(Items.BREAD) >= 3);
+            Companions.action(p, l.getId(), "fetch", "wood");
+            check("кулдаун «принеси»", p.saw("ножки устали"));
+            com.blockhaven.heartbound.HeartboundConfig.get().chatLines = "important";
+            int before = p.messages.size();
+            Companions.action(p, l.getId(), "wave", "");
+            check("режим «важные»: помахать — только облачко", p.messages.size() == before && !l.getSpeech().isEmpty());
+            com.blockhaven.heartbound.HeartboundConfig.get().chatLines = "all";
+            p.refreshPositionAndAngles(base.getX() + 0.5, ground(0, 0).getY(), base.getZ() + 0.5, 0, 0);
+        });
 
         // ================= SURVIVAL BUDDY =================
         step(1, "buddy: команды", () -> {

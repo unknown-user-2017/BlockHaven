@@ -27,6 +27,17 @@ public class HeartboundConfig {
     public int maxHistory = 14;
     /** Спутник иногда сам что-то говорит (ночь, дождь, ранен и т.п.). */
     public boolean ambientChatter = true;
+    /** Язык мода: auto (как в игре), ru, en. */
+    public String language = "auto";
+    /** Как обращаться к игроку: m (он), f (она), "" — спросить при выборе спутника. */
+    public String gender = "";
+    /** Спутник при первом входе в мир: ask (показать окно выбора), lira, kai, both. */
+    public String startCompanion = "ask";
+    /** Какие реплики дублировать в чат: all, important (разговоры и воспоминания), none (только облачка). */
+    public String chatLines = "important";
+    /** Тонкие руки (как у Alex) у скина. */
+    public boolean liraSlim = true;
+    public boolean kaiSlim = false;
 
     private static HeartboundConfig instance;
 
@@ -40,6 +51,12 @@ public class HeartboundConfig {
             if (Files.exists(FILE)) {
                 try (Reader r = Files.newBufferedReader(FILE, StandardCharsets.UTF_8)) {
                     instance = GSON.fromJson(r, HeartboundConfig.class);
+                }
+                if (instance != null) {
+                    if (instance.language == null) instance.language = "auto";
+                    if (instance.gender == null) instance.gender = "";
+                    if (instance.startCompanion == null) instance.startCompanion = "ask";
+                    if (instance.chatLines == null) instance.chatLines = "important";
                 }
             }
         } catch (Exception e) {
