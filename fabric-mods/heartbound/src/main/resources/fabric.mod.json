@@ -3,7 +3,7 @@
   "id": "heartbound",
   "version": "${version}",
   "name": "Heartbound: Звёздные спутники",
-  "description": "Лира и Кай — звёздные дети, упавшие с неба. Выбери спутника, обнимайся, держись за руку, проси помочь (копать, строить, принести) и разговаривай через Ollama. Русский и English.",
+  "description": "Всё в одном: Лира и Кай — звёздные спутники (романтика, кат-сцены, помощь, Ollama, озвучка), Помощник выживания (рубка деревьев, жилы, HUD с координатами) и Звездопад (падающие звёзды, созвездия, желания). Русский и English.",
   "authors": [
     "Claude для BlockHaven"
   ],
@@ -12,10 +12,14 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.blockhaven.heartbound.HeartboundMod"
+      "com.blockhaven.heartbound.HeartboundMod",
+      "com.blockhaven.survivalbuddy.SurvivalBuddyMod",
+      "com.blockhaven.starfall.StarfallMod"
     ],
     "client": [
-      "com.blockhaven.heartbound.client.HeartboundClient"
+      "com.blockhaven.heartbound.client.HeartboundClient",
+      "com.blockhaven.survivalbuddy.client.SurvivalBuddyClient",
+      "com.blockhaven.starfall.client.StarfallClient"
     ],
     "modmenu": [
       "com.blockhaven.heartbound.client.ModMenuIntegration"
@@ -32,5 +36,9 @@
   },
   "mixins": [
     "heartbound.mixins.json"
-  ]
+  ],
+  "breaks": {
+    "survivalbuddy": "*",
+    "starfall": "*"
+  }
 }

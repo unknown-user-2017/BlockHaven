@@ -1,36 +1,89 @@
 package com.blockhaven.heartbound;
 
-/** Анимации спутника. duration в тиках (0 — пока не отменят). partner — игрок тоже принимает позу. */
+import java.util.Locale;
+
+/**
+ * Анимации спутника. Сами движения — в assets/heartbound/animations/*.json (клип с тем же id,
+ * для игрока-партнёра — «id.partner»).
+ */
 public enum Anim {
-    NONE(0, false, 0.0),
-    HUG(70, true, 0.62),
-    KISS(60, true, 0.5),
-    HOLD(0, true, 0.0),
-    HANDSHAKE(45, true, 0.95),
-    WAVE(40, false, 0.0),
-    DANCE(110, false, 0.0),
-    PAT(55, true, 0.8),
-    SHY(45, false, 0.0),
-    CHEER(35, false, 0.0),
-    STRETCH(50, false, 0.0),
-    SKY(80, false, 0.0),
-    GIFT(35, false, 0.0),
-    THINK(0, false, 0.0);
+    //          тиков партнёр расстояние  расстановка        камера
+    NONE(0, false, 0, Layout.NONE, Cam.NONE),
+    HUG(80, true, 0.62, Layout.FACE, Cam.SIDE),
+    KISS(90, true, 0.78, Layout.FACE, Cam.SIDE),
+    HOLD(0, true, 0, Layout.NONE, Cam.NONE),
+    HANDSHAKE(54, true, 0.95, Layout.FACE, Cam.SIDE),
+    WAVE(40, false, 0, Layout.NONE, Cam.NONE),
+    DANCE(110, false, 0, Layout.NONE, Cam.NONE),
+    PAT(70, true, 0.72, Layout.FACE, Cam.SIDE),
+    SHY(50, false, 0, Layout.NONE, Cam.NONE),
+    CHEER(36, false, 0, Layout.NONE, Cam.NONE),
+    STRETCH(56, false, 0, Layout.NONE, Cam.NONE),
+    SKY(80, false, 0, Layout.NONE, Cam.NONE),
+    GIFT(36, false, 0, Layout.NONE, Cam.NONE),
+    THINK(0, false, 0, Layout.NONE, Cam.NONE),
+    CHEEK_KISS(64, true, 0.7, Layout.FACE, Cam.SIDE),
+    HIGH_FIVE(36, true, 0.92, Layout.FACE, Cam.SIDE),
+    TWIRL(76, true, 0.8, Layout.FACE, Cam.ORBIT),
+    SLOW_DANCE(220, true, 0.58, Layout.FACE, Cam.ORBIT),
+    SLAP(64, true, 0.72, Layout.BEHIND, Cam.SIDE),
+    TICKLE(70, true, 0.62, Layout.FACE, Cam.SIDE),
+    BOOP(44, true, 0.82, Layout.FACE, Cam.SIDE),
+    STARGAZE(260, true, 0.85, Layout.BESIDE, Cam.TOP),
+    SIT_TOGETHER(240, true, 0.62, Layout.BESIDE, Cam.FRONT),
+    LAUGH(44, false, 0, Layout.NONE, Cam.NONE),
+    BOW(36, false, 0, Layout.NONE, Cam.NONE),
+    POINT(50, false, 0, Layout.NONE, Cam.NONE),
+    HUG_BEHIND(80, true, 0.45, Layout.BACK, Cam.SIDE);
+
+    /** Как встать относительно игрока. */
+    public enum Layout {
+        NONE,
+        /** лицом к игроку */
+        FACE,
+        /** перед игроком, спиной к нему */
+        BEHIND,
+        /** справа от игрока, смотрят в одну сторону */
+        BESIDE,
+        /** спутник сзади игрока (обнимает со спины) */
+        BACK
+    }
+
+    /** Камера кат-сцены. */
+    public enum Cam { NONE, SIDE, ORBIT, TOP, FRONT }
 
     public final int duration;
-    /** Игрок-хозяин тоже встаёт в позу (обнимает, жмёт руку…). */
     public final boolean partner;
-    /** На каком расстоянии от игрока встать лицом к нему (0 — не подходить вплотную). */
     public final double distance;
+    public final Layout layout;
+    public final Cam cam;
 
-    Anim(int duration, boolean partner, double distance) {
+    Anim(int duration, boolean partner, double distance, Layout layout, Cam cam) {
         this.duration = duration;
         this.partner = partner;
         this.distance = distance;
+        this.layout = layout;
+        this.cam = cam;
+    }
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public boolean cutscene() {
+        return cam != Cam.NONE;
     }
 
     public static Anim byId(int i) {
         Anim[] v = values();
         return i >= 0 && i < v.length ? v[i] : NONE;
+    }
+
+    public static Anim byName(String s) {
+        try {
+            return valueOf(s.toUpperCase(Locale.ROOT));
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

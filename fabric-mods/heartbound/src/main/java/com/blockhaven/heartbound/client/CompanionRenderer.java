@@ -4,6 +4,8 @@ import com.blockhaven.heartbound.Anim;
 import com.blockhaven.heartbound.CompanionEntity;
 import com.blockhaven.heartbound.Lang;
 import com.blockhaven.heartbound.Persona;
+import com.blockhaven.heartbound.client.anim.Clips;
+import com.blockhaven.heartbound.client.anim.CompanionAnimator;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -49,13 +51,19 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
         matrices.push();
         if (entity.isInSittingPose()) matrices.translate(0.0, -0.55, 0.0);
         super.render(entity, yaw, tickDelta, matrices, vcp, light);
-        if (!inGui) renderSpeech(entity, tickDelta, matrices, vcp, light);
+        if (!inGui && !Cutscene.isStar(entity, tickDelta)) renderSpeech(entity, tickDelta, matrices, vcp, light);
         matrices.pop();
     }
 
     @Override
+    protected void setupTransforms(CompanionEntity entity, MatrixStack matrices, float animationProgress, float bodyYaw, float tickDelta, float scale) {
+        super.setupTransforms(entity, matrices, animationProgress, bodyYaw, tickDelta, scale);
+        CompanionAnimator.root(matrices, entity, entity.age + tickDelta, entity.limbAnimator.getSpeed(tickDelta));
+    }
+
+    @Override
     protected void renderLabelIfPresent(CompanionEntity entity, Text text, MatrixStack matrices, VertexConsumerProvider vcp, int light, float tickDelta) {
-        if (inGui) return;
+        if (inGui || Cutscene.isStar(entity, tickDelta)) return;
         Text name = entity.hasCustomName() ? text
                 : Text.literal(persona.name(Lang.client())).formatted(persona.color);
         super.renderLabelIfPresent(entity, name, matrices, vcp, light, tickDelta);
@@ -112,13 +120,9 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
         @Override
         public void setAngles(CompanionEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
             this.riding = entity.isInSittingPose();
+            Clips.resetPivots(this);
             super.setAngles(entity, limbAngle, limbDistance, animationProgress, headYaw, headPitch);
-            Anim anim = entity.getAnim();
-            if (anim != Anim.NONE) {
-                float t = animationProgress - entity.clientAnimStart;
-                Poses.companion(this, anim, t);
-                Poses.syncLayers(this);
-            }
+            CompanionAnimator.pose(this, entity, animationProgress, limbDistance);
         }
     }
 }

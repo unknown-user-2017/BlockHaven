@@ -36,6 +36,8 @@ public class HeartboundConfig {
     /** Какие реплики дублировать в чат: all, important (разговоры и воспоминания), none (только облачка). */
     public String chatLines = "important";
     /** Тонкие руки (как у Alex) у скина. */
+    /** Кат-сцены (камера сбоку) для объятий, поцелуев и танцев. */
+    public boolean cutscenes = true;
     public boolean liraSlim = false;
     public boolean kaiSlim = false;
     /** Версия встроенных скинов: при смене скинов в моде руки сбрасываются под них. */

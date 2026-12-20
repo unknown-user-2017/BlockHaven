@@ -584,7 +584,7 @@
   "ui.act.dance": "♪ Dance",
   "ui.act.gift": "✉ Give (held item)",
   "ui.tip.hug": "A big warm hug. +♥",
-  "ui.tip.kiss": "A kiss on the cheek. +♥♥",
+  "ui.tip.kiss": "A real kiss. +♥♥♥",
   "ui.tip.hold": "Walk holding hands. Sneak to let go.",
   "ui.tip.pat": "Pat on the head. +♥",
   "ui.tip.handshake": "A friendly handshake.",
@@ -726,5 +726,115 @@
   "ui.ollama.testfail": "✗ %s",
   "ui.ollama.autopicked": "✓ Found %s models. Picked \"%s\" — press \"Save\".",
   "cmd.ollama.testok": "✓ Ollama answers (%s s): \"%s\"",
-  "prompt.test": "Say hello in one short sentence."
+  "prompt.test": "Say hello in one short sentence.",
+  "lira.act.cheek_kiss": [
+    "Smooch! ✦ That was… just friendly! Probably…",
+    "Your cheek is warm, like sunshine ♥"
+  ],
+  "kai.act.cheek_kiss": [
+    "…Well. That was unexpected. Pleasantly unexpected.",
+    "Do that again and I'll stop pretending I'm not smiling."
+  ],
+  "lira.act.high_five": [
+    "High five! ✦ We're a team!",
+    "Clap! You've got a strong hand!"
+  ],
+  "kai.act.high_five": [
+    "Good work.",
+    "Clap. …Yes, that was decent."
+  ],
+  "lira.act.twirl": [
+    "Wheee! I'm spinning like a comet! ✦",
+    "Again! Once more! I'm dizzy — because of you ♥"
+  ],
+  "kai.act.twirl": [
+    "You're… spinning me? Fine. Once.",
+    "…I'm not falling. I'm just holding on to you."
+  ],
+  "lira.act.slow_dance": [
+    "A slow dance… like at the Asteria ball ♥",
+    "Put your hand like this… and don't step on my toes ✦"
+  ],
+  "kai.act.slow_dance": [
+    "Guardians of Asteria never danced. A pity. I'd learn from you.",
+    "Quiet… just move with me."
+  ],
+  "lira.act.slap": [
+    "Ow! Hey! ♥ …You cheeky thing! Even the stars are blushing!",
+    "What are you doing?! …Hehe. Just not in front of the mobs!"
+  ],
+  "kai.act.slap": [
+    "…Seriously? A Guardian of Asteria. On the… Fine. We're not even.",
+    "Hey. Do that again and I'll return the favor. You've been warned."
+  ],
+  "lira.act.tickle": [
+    "Ahaha! No! Stop! I'm ticklish! Ahah ✦",
+    "Hee-hee! I give up! I give up!"
+  ],
+  "kai.act.tickle": [
+    "I'm… not ticklish… khh… ha… Stop it!",
+    "That's a dirty trick. …Ha."
+  ],
+  "lira.act.boop": [
+    "Boop! ✦ You touched my nose!",
+    "Boop back! Hehe."
+  ],
+  "kai.act.boop": [
+    "…Boop? Is that a combat move?",
+    "The nose is a weak spot. Noted."
+  ],
+  "lira.act.stargaze": [
+    "Lie down next to me… See that bright one? I used to live near it ✦",
+    "The stars are so quiet tonight. Like they're watching us too ♥"
+  ],
+  "kai.act.stargaze": [
+    "That's the Guardian constellation. I stood watch under it for a hundred years. Now I watch here.",
+    "Lie down. I'm here. Nothing will happen."
+  ],
+  "lira.act.sit_together": [
+    "Shall we sit? Just because. I like being with you ✦",
+    "Let's be quiet together… that's a conversation too ♥"
+  ],
+  "kai.act.sit_together": [
+    "Sit. Rest. I'll keep watch.",
+    "With you even silence is calm."
+  ],
+  "lira.act.hug_behind": [
+    "Caught you! ♥ Don't wriggle, I'm keeping you warm…",
+    "Hugs from behind are the most secret ones ✦"
+  ],
+  "kai.act.hug_behind": [
+    "…Don't turn around. Just stay like this.",
+    "I've got your back. In every sense."
+  ],
+  "lira.act.laugh": [
+    "Ahaha! You're so funny!"
+  ],
+  "kai.act.laugh": [
+    "Ha. …Fine, that was funny."
+  ],
+  "ui.act.cheek_kiss": "♡ Cheek kiss",
+  "ui.act.high_five": "✋ High five",
+  "ui.act.twirl": "✧ Twirl",
+  "ui.act.slow_dance": "♫ Slow dance",
+  "ui.act.slap": "✿ Playful slap",
+  "ui.act.tickle": "☺ Tickle",
+  "ui.act.boop": "• Boop",
+  "ui.act.stargaze": "★ Stargaze",
+  "ui.act.sit_together": "☁ Sit together",
+  "ui.act.hug_behind": "♥ Back hug",
+  "ui.tip.cheek_kiss": "A light kiss on the cheek. +♥",
+  "ui.tip.high_five": "Clap hands!",
+  "ui.tip.twirl": "Twirl your companion by the hand.",
+  "ui.tip.slow_dance": "A slow dance for two. +♥♥",
+  "ui.tip.slap": "A playful pat on the behind. They'll get flustered!",
+  "ui.tip.tickle": "Tickle — who gives up first?",
+  "ui.tip.boop": "Gently boop the nose.",
+  "ui.tip.stargaze": "Lie on the grass and watch the sky. They'll tell you about the stars.",
+  "ui.tip.sit_together": "Sit side by side and rest.",
+  "ui.tip.hug_behind": "Hug from behind. +♥",
+  "ui.cutscene.skip": "Shift — skip",
+  "ui.cutscenes": "Cutscenes",
+  "ui.tender.romance": "♥ Romance",
+  "ui.tender.fun": "☺ Fun"
 }

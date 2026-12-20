@@ -23,7 +23,7 @@ subprojects {
         filesMatching('fabric.mod.json') { expand 'version': project.version }
     }
 
-    if (project.name in ['heartbound', 'survival-buddy', 'starfall']) {
+    if (project.name == 'heartbound') {
         dependencies { compileOnly project(path: ':modmenu-stub', configuration: 'namedElements') }
     }
 

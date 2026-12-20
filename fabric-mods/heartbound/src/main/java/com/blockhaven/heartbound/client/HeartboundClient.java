@@ -39,6 +39,7 @@ public class HeartboundClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             PartnerPoses.tick(client);
+            Cutscene.tick(client);
             while (interactKey.wasPressed()) {
                 if (client.currentScreen == null && client.player != null) client.setScreen(new InteractionScreen(target(client)));
             }

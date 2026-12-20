@@ -24,6 +24,7 @@ import java.util.List;
 
 /** Окно взаимодействий (клавиша R / К): нежности, помощь, просьбы, разговор, воспоминания. */
 public class InteractionScreen extends Screen {
+    private static int tenderPage = 0;
     private static final String[] TABS = {"tender", "help", "fetch", "talk", "about"};
     private static int lastTab = 0;
 
@@ -85,11 +86,20 @@ public class InteractionScreen extends Screen {
         int bw = (rw - 4) / 2;
         switch (TABS[tab]) {
             case "tender" -> {
-                String[] acts = {"hug", "kiss", "hold", "pat", "handshake", "wave", "dance", "gift"};
+                String[] acts = tenderPage == 0
+                        ? new String[]{"hug", "cheek_kiss", "kiss", "hold", "hug_behind", "pat", "slow_dance", "sit_together", "stargaze", "gift"}
+                        : new String[]{"wave", "handshake", "high_five", "dance", "twirl", "boop", "tickle", "slap", "laugh"};
+                for (int pg = 0; pg < 2; pg++) {
+                    int page = pg;
+                    ButtonWidget pb = addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui(pg == 0 ? "ui.tender.romance" : "ui.tender.fun")),
+                            b -> { tenderPage = page; clearAndInit(); }).dimensions(rx + pg * 76, py + ph - 26, 72, 20).build());
+                    pb.active = tenderPage != pg;
+                }
                 for (int i = 0; i < acts.length; i++) {
                     String a = acts[i];
                     int need = CompanionEntity.ACT_MIN.getOrDefault(a, 0);
                     boolean locked = companion.getAffection() < need;
+                    if (a.equals("gift")) need = 0;
                     String key = a.equals("hold") && companion.getAnim() == com.blockhaven.heartbound.Anim.HOLD ? "ui.act.release" : "ui.act." + a;
                     Text label = locked ? Text.literal(Lang.ui(key) + " ♥" + need).formatted(Formatting.GRAY) : Text.literal(Lang.ui(key));
                     ButtonWidget b = ButtonWidget.builder(label, btn -> act(a, ""))
@@ -275,7 +285,7 @@ public class InteractionScreen extends Screen {
         int rx = px + 104, rw = pw - 112;
         int cy = py + 34;
         switch (TABS[tab]) {
-            case "tender" -> Ui.wrapped(ctx, textRenderer, Lang.ui("ui.tender.note"), rx, cy + 100, rw, 0xFF8F7FA0, 3);
+            case "tender" -> { }
             case "help" -> Ui.wrapped(ctx, textRenderer, Lang.ui("ui.help.note"), rx, cy + 100, rw, 0xFF8F7FA0, 3);
             case "fetch" -> Ui.wrapped(ctx, textRenderer, Lang.ui("ui.fetch.note"), rx, cy + 100, rw, 0xFF8F7FA0, 3);
             case "talk" -> renderTalk(ctx, rx, cy, rw);

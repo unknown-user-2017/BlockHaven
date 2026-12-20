@@ -53,8 +53,13 @@ public class CompanionEntity extends TameableEntity {
     private static final TrackedData<String> TASK = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.STRING);
 
     /** Минимальная привязанность для нежностей. */
-    public static final Map<String, Integer> ACT_MIN = Map.of(
-            "wave", 0, "handshake", 0, "dance", 10, "hug", 25, "pat", 35, "hold", 45, "kiss", 70);
+    /** С какой привязанности доступно действие. */
+    public static final Map<String, Integer> ACT_MIN = Map.ofEntries(
+            Map.entry("wave", 0), Map.entry("handshake", 0), Map.entry("high_five", 0), Map.entry("laugh", 0),
+            Map.entry("dance", 10), Map.entry("boop", 15), Map.entry("twirl", 20), Map.entry("hug", 25),
+            Map.entry("tickle", 30), Map.entry("pat", 35), Map.entry("sit_together", 35), Map.entry("hold", 45),
+            Map.entry("stargaze", 45), Map.entry("cheek_kiss", 50), Map.entry("hug_behind", 55),
+            Map.entry("slow_dance", 60), Map.entry("slap", 60), Map.entry("kiss", 70));
 
     private final Persona persona;
     private int memoriesUnlocked;
@@ -73,12 +78,20 @@ public class CompanionEntity extends TameableEntity {
     private boolean ringGiven;
     private boolean waitingForReply;
     private CompanionTask task;
+    /** Где стоять и куда смотреть во время парной анимации. */
+    private Vec3d layoutPos;
+    private float layoutYaw;
     /** История разговора для Ollama (не сохраняется между перезапусками). */
     final List<OllamaClient.Message> history = new ArrayList<>();
 
     // --- только на клиенте ---
     /** Время (age) начала текущей анимации и реплики. */
     public int clientAnimStart, clientSpeechStart = -10000;
+    /** Прошлая анимация (для плавного перехода) и жесты в покое. */
+    public Anim clientPrevAnim = Anim.NONE, clientCurAnim = Anim.NONE;
+    public float clientPrevAnimStart, clientAnimSwitch = -1000;
+    public String clientGesture;
+    public float clientGestureStart, clientNextGesture = 100;
     /** Последние реплики (для вкладки «Разговор»). me = это сказал игрок. */
     public record ChatLine(boolean me, String text) {}
     public final List<ChatLine> clientLog = new ArrayList<>();
@@ -117,7 +130,14 @@ public class CompanionEntity extends TameableEntity {
     public void onTrackedDataSet(TrackedData<?> data) {
         super.onTrackedDataSet(data);
         if (getWorld() != null && getWorld().isClient) {
-            if (ANIM_SEQ.equals(data)) clientAnimStart = this.age;
+            if (ANIM_SEQ.equals(data)) {
+                clientPrevAnim = clientCurAnim;
+                clientPrevAnimStart = clientAnimStart;
+                clientAnimSwitch = this.age;
+                clientAnimStart = this.age;
+                clientCurAnim = getAnim();
+                clientGesture = null;
+            }
             if (SPEECH_SEQ.equals(data)) {
                 clientSpeechStart = this.age;
                 String s = getSpeech();
@@ -359,7 +379,9 @@ public class CompanionEntity extends TameableEntity {
         }
         if (task != null && task.isAway() && !action.equals("stop")) return; // ушла за вещами
         switch (action) {
-            case "hug", "kiss", "hold", "handshake", "wave", "dance", "pat" -> tender(player, action);
+            case "stop_anim" -> {
+                if (getAnim() != Anim.NONE && getAnim() != Anim.THINK) playAnim(Anim.NONE);
+            }
             case "gift" -> gift(player, player.getMainHandStack());
             case "sit" -> setWaiting(player, true);
             case "follow" -> setWaiting(player, false);
@@ -369,8 +391,59 @@ public class CompanionEntity extends TameableEntity {
             case "talk" -> {
                 if (!arg.isBlank()) CompanionTalk.talk(player, this, arg.trim());
             }
-            default -> { }
+            default -> {
+                if (ACT_MIN.containsKey(action)) tender(player, action);
+            }
         }
+    }
+
+    /** Встать для парной анимации: лицом, спиной, рядом или сзади игрока. */
+    private void placeFor(PlayerEntity owner, Anim a) {
+        float py = owner.getYaw();
+        Vec3d look = Vec3d.fromPolar(0, py);
+        Vec3d pos;
+        float yaw;
+        switch (a.layout) {
+            case FACE -> { pos = owner.getPos().add(look.multiply(a.distance)); yaw = py + 180f; }
+            case BEHIND -> { pos = owner.getPos().add(look.multiply(a.distance)); yaw = py; }
+            case BESIDE -> { pos = owner.getPos().add(Vec3d.fromPolar(0, py + 90f).multiply(a.distance)); yaw = py; }
+            case BACK -> { pos = owner.getPos().add(look.multiply(-a.distance)); yaw = py; }
+            default -> { return; }
+        }
+        BlockPos bp = BlockPos.ofFloored(pos.x, owner.getY() + 0.5, pos.z);
+        if (!getWorld().getBlockState(bp).getCollisionShape(getWorld(), bp).isEmpty()
+                || !getWorld().getBlockState(bp.up()).getCollisionShape(getWorld(), bp.up()).isEmpty()) {
+            // упёрлись в стену — встаём с другой стороны игрока
+            pos = owner.getPos().multiply(2).subtract(pos.x, owner.getY(), pos.z);
+            pos = new Vec3d(pos.x, owner.getY(), pos.z);
+            yaw += 180f;
+            if (a.layout == Anim.Layout.FACE) yaw = (float) Math.toDegrees(Math.atan2(-(owner.getX() - pos.x), owner.getZ() - pos.z));
+        }
+        layoutPos = new Vec3d(pos.x, owner.getY(), pos.z);
+        layoutYaw = yaw;
+        refreshPositionAndAngles(layoutPos.x, layoutPos.y, layoutPos.z, yaw, 0f);
+        setBodyYaw(yaw);
+        setHeadYaw(yaw);
+        setVelocity(Vec3d.ZERO);
+        getNavigation().stop();
+    }
+
+    private void holdLayout(PlayerEntity owner) {
+        Anim a = getAnim();
+        if (layoutPos == null || a.layout == Anim.Layout.NONE || animTicks <= 0) return;
+        if (owner.squaredDistanceTo(layoutPos) > 3.5 * 3.5) { // игрок ушёл — сцена прервана
+            playAnim(Anim.NONE);
+            return;
+        }
+        float yaw = layoutYaw;
+        if (a.layout == Anim.Layout.FACE) {
+            yaw = (float) Math.toDegrees(Math.atan2(-(owner.getX() - layoutPos.x), owner.getZ() - layoutPos.z));
+        }
+        refreshPositionAndAngles(layoutPos.x, layoutPos.y, layoutPos.z, yaw, 0f);
+        setBodyYaw(yaw);
+        setHeadYaw(yaw);
+        setVelocity(Vec3d.ZERO);
+        getNavigation().stop();
     }
 
     private void tender(ServerPlayerEntity player, String action) {
@@ -387,9 +460,12 @@ public class CompanionEntity extends TameableEntity {
             sayKey(player, "act.holdend");
             return;
         }
-        Anim a = Anim.valueOf(action.toUpperCase(java.util.Locale.ROOT));
+        Anim a = Anim.byName(action);
+        if (a == null) return;
         if (squaredDistanceTo(player) > 10 * 10) teleportNear(player);
-        if (a.distance > 0) faceOwner(player, a.distance);
+        layoutPos = null;
+        if (a.layout != Anim.Layout.NONE) placeFor(player, a);
+        else if (a.distance > 0) faceOwner(player, a.distance);
         else if (a == Anim.HOLD) holdStep(player);
         else getLookControl().lookAt(player, 60f, 60f);
         playAnim(a);
@@ -397,16 +473,27 @@ public class CompanionEntity extends TameableEntity {
         long now = getWorld().getTime();
         if (now - lastTenderTime > 1200 && !action.equals("wave")) {
             lastTenderTime = now;
-            addAffection(action.equals("kiss") ? 3 : action.equals("handshake") ? 1 : 2);
+            addAffection(switch (action) {
+                case "kiss", "slow_dance" -> 3;
+                case "handshake", "high_five", "boop", "laugh", "slap" -> 1;
+                default -> 2;
+            });
         }
         ParticleEffect p = switch (action) {
-            case "kiss", "hug", "hold" -> ParticleTypes.HEART;
-            case "dance" -> ParticleTypes.NOTE;
+            case "kiss", "hug", "hold", "cheek_kiss", "hug_behind", "slow_dance", "sit_together" -> ParticleTypes.HEART;
+            case "dance", "twirl" -> ParticleTypes.NOTE;
+            case "stargaze" -> ParticleTypes.END_ROD;
+            case "slap" -> ParticleTypes.ANGRY_VILLAGER;
             default -> ParticleTypes.HAPPY_VILLAGER;
         };
         burst(p, action.equals("kiss") ? 10 : 5);
-        getWorld().playSound(null, getBlockPos(), action.equals("dance") ? SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value() : SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
-                SoundCategory.NEUTRAL, 0.8f, 1.2f + random.nextFloat() * 0.3f);
+        var sound = switch (action) {
+            case "dance", "twirl", "slow_dance" -> SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value();
+            case "slap", "high_five" -> SoundEvents.ENTITY_PLAYER_ATTACK_WEAK;
+            case "tickle", "laugh" -> SoundEvents.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM;
+            default -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
+        };
+        getWorld().playSound(null, getBlockPos(), sound, SoundCategory.NEUTRAL, 0.8f, 1.2f + random.nextFloat() * 0.3f);
     }
 
     /** Держаться за руку: идти справа от игрока. */
@@ -631,7 +718,9 @@ public class CompanionEntity extends TameableEntity {
                 holdStep(owner);
             }
         }
-        if (getAnim().partner && getAnim() != Anim.HOLD && animTicks > 0 && getAnim().distance > 0) {
+        if (getAnim().partner && getAnim() != Anim.HOLD && animTicks > 0 && getAnim().layout != Anim.Layout.NONE) {
+            holdLayout(owner);
+        } else if (getAnim().partner && getAnim() != Anim.HOLD && animTicks > 0 && getAnim().distance > 0) {
             getLookControl().lookAt(owner, 60f, 60f);
         }
 

@@ -13,8 +13,6 @@
     ]
   },
   "depends": {
-    "heartbound": "*",
-    "survivalbuddy": "*",
-    "starfall": "*"
+    "heartbound": "*"
   }
 }

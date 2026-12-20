@@ -101,6 +101,19 @@ public class ClientShots implements ClientModInitializer {
         });
     }
 
+    /** Сыграть парную анимацию и сделать снимки в моменты shots (тики от начала). */
+    private void scene(String action, int length, int... shots) {
+        step(10, () -> { placeInFront(0.0, -3.0, 2.5); act("lira", action, ""); });
+        int t = 0;
+        char c = 'a';
+        for (int at : shots) {
+            String name = "anim_" + action + "_" + c++;
+            step(at - t, () -> shot(name));
+            t = at;
+        }
+        step(Math.max(5, length - t + 25), () -> { });
+    }
+
     private static void press(String label) {
         var screen = MinecraftClient.getInstance().currentScreen;
         if (screen == null) return;
@@ -250,15 +263,26 @@ public class ClientShots implements ClientModInitializer {
             placeInFront(0.0, -3.0, 2.5);
             perspective(Perspective.THIRD_PERSON_BACK);
         });
-        step(10, () -> { clearChat(); act("lira", "hug", ""); });
-        step(22, () -> shot("hb_10_hug"));
-        step(70, () -> setAffection("lira", 100));
-        step(40, () -> {
-            clearChat();
-            MinecraftClient.getInstance().getToastManager().clear();
-            act("lira", "kiss", "");
+        step(5, () -> {
+            setAffection("lira", 100);
+            perspective(Perspective.FIRST_PERSON);
         });
-        step(20, () -> shot("hb_11_kiss"));
+        step(60, () -> { clearChat(); MinecraftClient.getInstance().getToastManager().clear(); });
+        scene("hug", 80, 18, 40);
+        scene("kiss", 90, 30, 52);
+        scene("cheek_kiss", 64, 26);
+        scene("hug_behind", 80, 30);
+        scene("slow_dance", 220, 50, 120);
+        scene("twirl", 76, 30);
+        scene("slap", 64, 22, 40);
+        scene("tickle", 70, 30);
+        scene("boop", 44, 20);
+        scene("high_five", 36, 14);
+        scene("handshake", 54, 22);
+        scene("pat", 70, 30);
+        scene("sit_together", 240, 60);
+        scene("stargaze", 260, 70);
+        step(20, () -> perspective(Perspective.THIRD_PERSON_BACK));
         step(70, () -> { clearChat(); act("lira", "hold", ""); });
         step(10, () -> {
             perspective(Perspective.THIRD_PERSON_BACK);

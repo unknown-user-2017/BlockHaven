@@ -31,7 +31,6 @@ public class SurvivalBuddyClient implements ClientModInitializer {
 
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.survivalbuddy.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "category.survivalbuddy"));
-        MenuButton.register(Text.literal("✧ Помощник выживания"), Text.literal("✧ Помощник"), BuddyScreen::new);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHud.wasPressed()) {
