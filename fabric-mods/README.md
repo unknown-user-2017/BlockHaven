@@ -2,7 +2,7 @@
 
 | Мод | Файл | Что это |
 |---|---|---|
-| **Heartbound: Звёздные спутники** | `jars/heartbound-2.0.0.jar` | Романтичный мод-компаньон: Лира (девушка) и Кай (парень). Выбор спутника, окно взаимодействий на **R (К)**, объятия/поцелуи/за руку, копают и строят, приносят вещи, разговоры через **Ollama**, русский/английский |
+| **Heartbound: Звёздные спутники** | `jars/heartbound-2.0.1.jar` | Романтичный мод-компаньон: Лира (девушка) и Кай (парень). Выбор спутника, окно взаимодействий на **R (К)**, объятия/поцелуи/за руку, копают и строят, приносят вещи, разговоры через **Ollama**, русский/английский |
 | **Survival Buddy: Помощник выживания** | `jars/survival-buddy-1.0.0.jar` | Помощник: дерево целиком, жила руды, сбор урожая с пересадкой, точка смерти, метки, подсказки, HUD |
 | **Starfall: Звездопад** | `jars/starfall-1.0.0.jar` | Сюжетный мод: ночью падают звёзды, собираешь пыль, строишь алтарь, зажигаешь 7 созвездий, загадываешь желания |
 
@@ -12,7 +12,7 @@
 ## Скачать
 
 - Все три мода одним архивом: [surprise-mods.zip](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/surprise-mods.zip)
-- По отдельности: [heartbound-2.0.0.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-2.0.0.jar) ·
+- По отдельности: [heartbound-2.0.1.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-2.0.1.jar) ·
   [survival-buddy-1.0.0.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/survival-buddy-1.0.0.jar) ·
   [starfall-1.0.0.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/starfall-1.0.0.jar)
 
@@ -80,7 +80,7 @@
 **Свои скины.** «♥ Спутники» → «Папка скинов…» откроет папку `.minecraft/config/heartbound/skins/`.
 Положи туда `lira.png` и/или `kai.png` (обычный скин 64×64, например из Nova Skin) и нажми «Обновить скины».
 Там же «Лира — руки: тонкие/широкие» и «Кай — руки: …» — выбери как у твоего скина
-(у тонких рук ширина 3 пикселя, у широких 4). По умолчанию у Лиры тонкие, у Кая широкие.
+(у тонких рук ширина 3 пикселя, у широких 4). У встроенных скинов обоих руки широкие.
 
 ![Нежности: за руку](screenshots/hb_12_hold_hands.png)
 ![Домик](screenshots/hb_16_house.png)

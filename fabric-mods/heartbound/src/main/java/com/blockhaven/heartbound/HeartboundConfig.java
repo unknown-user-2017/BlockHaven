@@ -36,8 +36,11 @@ public class HeartboundConfig {
     /** Какие реплики дублировать в чат: all, important (разговоры и воспоминания), none (только облачка). */
     public String chatLines = "important";
     /** Тонкие руки (как у Alex) у скина. */
-    public boolean liraSlim = true;
+    public boolean liraSlim = false;
     public boolean kaiSlim = false;
+    /** Версия встроенных скинов: при смене скинов в моде руки сбрасываются под них. */
+    public int skinsVersion = 0;
+    private static final int SKINS_VERSION = 2;
 
     private static HeartboundConfig instance;
 
@@ -63,6 +66,12 @@ public class HeartboundConfig {
             HeartboundMod.LOGGER.warn("Не удалось прочитать heartbound.json, использую настройки по умолчанию", e);
         }
         if (instance == null) instance = new HeartboundConfig();
+        if (instance.skinsVersion < SKINS_VERSION) {
+            // В 2.0.1 встроены новые скины Лиры и Кая — у обоих широкие руки.
+            instance.liraSlim = false;
+            instance.kaiSlim = false;
+            instance.skinsVersion = SKINS_VERSION;
+        }
         save();
     }
 
