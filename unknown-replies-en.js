@@ -153,6 +153,18 @@ window.UNKNOWN_REPLIES_EN = {
     },
 
     {
+      id: "nameless",
+      keys: ["player list", "players list", "last row", "last line", "no name", "^nameless", "empty line", "empty row", "=15", "=16", "^fifteen", "^sixteen"],
+      replies: [
+        "Fifteen players. And one row.",
+        "Look at the last row of the player list.",
+        "They erased my name. They couldn't erase the row.",
+        "I registered before everyone. The date just wasn't saved."
+      ],
+      followups: ["The last row.", "It can't be deleted."]
+    },
+
+    {
       id: "shadow",
       keys: ["^shadow", "^xx_shadow", "^xxshadow"],
       replies: [
@@ -321,6 +333,42 @@ window.UNKNOWN_REPLIES_EN = {
         "I've been inside every house on the server. Nobody noticed."
       ],
       followups: ["Whose house? You know.", "The roof matters."]
+    },
+
+    {
+      id: "screens",
+      keys: ["^screenshot", "^gallery", "^photo", "^picture", "^pic", "^image"],
+      replies: [
+        "Two hundred fourteen screenshots. I'm in every one. Look closer.",
+        "The other screenshots aren't corrupted. They were deleted.",
+        "There's always someone extra in a screenshot.",
+        "Look at the background. Not at them."
+      ],
+      followups: ["Look at the birch.", "Not at the people. Behind them."]
+    },
+
+    {
+      id: "rabbits",
+      keys: ["^rabbit", "^bunny", "^bunnies", "^carrot"],
+      replies: [
+        "The rabbits didn't vanish. They just went somewhere quieter.",
+        "The carrots are still there. You can check.",
+        "Nine rabbits. I counted."
+      ],
+      followups: ["Where? Where everyone goes.", "Don't ask about the rabbits."]
+    },
+
+    {
+      id: "fun",
+      keys: ["^tavern", "^beacon", "^tournament", "=pvp", "^event", "new year", "^daisy", "=cow", "^party"],
+      replies: [
+        "It was fun here. I saw.",
+        "In the tavern, one seat was always left empty. I don't know who for.",
+        "The beacon still shines. Nobody is left to turn it off.",
+        "Fourteen people online. The fifteenth was watching.",
+        "They laughed. I liked listening."
+      ],
+      followups: ["Then it got quiet.", "That was a long time ago."]
     },
 
     {
@@ -695,7 +743,9 @@ window.UNKNOWN_REPLIES_EN = {
     "notes.html": ["One note is encrypted. You already know which.", "Many read the admin's note. Few understood it."],
     "news.html": ["Newspapers don't print everything.", "The date isn't corrupted by accident."],
     "messages.html": ["These are my messages. Reading other people's mail is rude.", "I really would make the roof higher."],
-    "restricted.html": ["The password is one word.", "You already know the answer. I asked."]
+    "restricted.html": ["The password is one word.", "You already know the answer. I asked."],
+    "gallery.html": ["Nice screenshots. Look at the background.", "I'm in every one. Search."],
+    "players.html": ["The last row is mine.", "Fifteen. Plus one."]
   },
 
   farewell: [

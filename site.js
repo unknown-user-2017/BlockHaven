@@ -113,30 +113,39 @@
 
   const unknownAvatars = [];
 
-  document.querySelectorAll(".post").forEach(post => {
-    const userEl = post.querySelector(".username");
-    if (!userEl) return;
-    const author = userEl.textContent.split("→")[0].trim();
-    const key = author.toLowerCase();
-
+  /** Аватарка по нику. Пустой ник или Unknown — помехи вместо лица. */
+  function makeAvatar(name) {
     const canvas = document.createElement("canvas");
     canvas.width = 8;
     canvas.height = 8;
     canvas.className = "avatar";
     canvas.setAttribute("aria-hidden", "true");
     const ctx = canvas.getContext("2d");
-
+    const key = name.trim().toLowerCase();
     if (key === "system") {
       drawSystem(ctx);
-      userEl.classList.add("is-system");
-    } else if (key === "unknown" || key === "unknown source") {
+    } else if (!key || key === "unknown" || key === "unknown source") {
       drawUnknown(ctx);
       unknownAvatars.push(ctx);
-      userEl.classList.add("is-unknown");
     } else {
-      drawPlayer(ctx, author);
+      drawPlayer(ctx, name.trim());
     }
-    post.prepend(canvas);
+    return canvas;
+  }
+
+  document.querySelectorAll(".post").forEach(post => {
+    const userEl = post.querySelector(".username");
+    if (!userEl) return;
+    const author = userEl.textContent.split("→")[0].trim();
+    const key = author.toLowerCase();
+    if (key === "system") userEl.classList.add("is-system");
+    if (key === "unknown" || key === "unknown source") userEl.classList.add("is-unknown");
+    post.prepend(makeAvatar(author));
+  });
+
+  // любые другие места: <span data-avatar="Ник"></span>
+  document.querySelectorAll("[data-avatar]").forEach(el => {
+    el.appendChild(makeAvatar(el.getAttribute("data-avatar")));
   });
 
   // Помехи у Unknown иногда «оживают»
@@ -150,6 +159,66 @@
       setTimeout(burst, 2500 + Math.random() * 4000);
     })();
   }
+
+  // ===== Галерея: скриншот на весь экран с комментариями =====
+  const shots = document.querySelectorAll(".shot");
+  if (shots.length) {
+    const box = document.createElement("div");
+    box.className = "lightbox";
+    box.hidden = true;
+    box.innerHTML = '<button class="lightbox-close" type="button" aria-label="Close">✕</button><div class="lightbox-inner"></div>';
+    document.body.appendChild(box);
+    const inner = box.querySelector(".lightbox-inner");
+
+    function close() {
+      box.hidden = true;
+      inner.textContent = "";
+      document.body.classList.remove("no-scroll");
+    }
+
+    shots.forEach(shot => {
+      shot.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); shot.click(); }
+      });
+      shot.addEventListener("click", () => {
+        const img = document.createElement("img");
+        img.src = shot.getAttribute("data-full");
+        img.alt = shot.querySelector("img").alt;
+        inner.textContent = "";
+        inner.appendChild(img);
+        const info = shot.querySelector(".shot-info").cloneNode(true);
+        const comments = shot.querySelector(".shot-comments");
+        if (comments) {
+          const c = comments.cloneNode(true);
+          c.hidden = false;
+          info.appendChild(c);
+        }
+        inner.appendChild(info);
+        // копия холста пустая — перерисовываем аватарки
+        const from = [...shot.querySelectorAll(".shot-info canvas, .shot-comments canvas")];
+        [...info.querySelectorAll("canvas")].forEach((c, i) => {
+          if (from[i]) c.getContext("2d").drawImage(from[i], 0, 0);
+        });
+        box.hidden = false;
+        document.body.classList.add("no-scroll");
+      });
+    });
+    box.addEventListener("click", e => {
+      if (e.target === box || e.target.classList.contains("lightbox-close")) close();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !box.hidden) close();
+    });
+  }
+
+  // ===== Форум: старые темы не открываются =====
+  document.querySelectorAll(".thread.gone").forEach(row => {
+    row.addEventListener("click", e => {
+      e.preventDefault();
+      const note = row.querySelector(".thread-gone");
+      if (note) note.hidden = false;
+    });
+  });
 
   // ===== Закрытые файлы (restricted.html) =====
   // Текст зашифрован: пароль нельзя подсмотреть в коде страницы.

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-ru="Галерея — BlockHaven" data-en="Gallery — BlockHaven">Галерея — BlockHaven</title>
+  <meta name="description" content="Скриншоты игроков BlockHaven. / BlockHaven player screenshots.">
+  <meta name="theme-color" content="#0a0b0c">
+  <script>
+    // язык ставим сразу, чтобы страница не мигала другим языком
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("blockhaven_lang"); } catch (e) {}
+      if (l !== "ru" && l !== "en") l = /^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en";
+      document.documentElement.lang = l;
+      document.documentElement.setAttribute("data-lang", l);
+    })();
+  </script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrapper">
+
+    <header class="site-header">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ru">RU</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
+      <div class="logo"><a href="index.html">BlockHaven</a></div>
+      <div class="subtitle"><span data-l="ru">Приватный сервер Minecraft · Архив 2017</span><span data-l="en">Private Minecraft server · Archive 2017</span></div>
+      <div class="status-bar">
+        <span><span data-l="ru">Статус</span><span data-l="en">Status</span>: <b class="dead"><span data-l="ru">ДЕАКТИВИРОВАН</span><span data-l="en">DEACTIVATED</span></b></span>
+        <span><span data-l="ru">Последнее обновление</span><span data-l="en">Last update</span>: <b>14.08.2017</b></span>
+        <span><span data-l="ru">Игроков</span><span data-l="en">Players</span>: <b>15</b></span>
+        <span><span data-l="ru">Онлайн</span><span data-l="en">Online</span>: <b data-online>0</b></span>
+      </div>
+    </header>
+
+    <nav class="main-nav">
+      <a href="index.html"><span data-l="ru">Главная</span><span data-l="en">Home</span></a>
+      <a href="discussion.html"><span data-l="ru">Обсуждение</span><span data-l="en">Discussion</span></a>
+      <a href="notes.html"><span data-l="ru">Заметки</span><span data-l="en">Notes</span></a>
+      <a href="news.html">News Archive</a>
+      <a href="messages.html">Messages</a>
+      <a href="gallery.html"><span data-l="ru">Галерея</span><span data-l="en">Gallery</span></a>
+      <a href="players.html"><span data-l="ru">Игроки</span><span data-l="en">Players</span></a>
+      <a href="restricted.html">Restricted Files</a>
+    </nav>
+
+    <section class="section">
+      <h2><span data-l="ru">Галерея</span><span data-l="en">Gallery</span></h2>
+
+      <p class="hint" style="margin:0 0 16px"><span data-l="ru">Скриншоты игроков. В архиве сохранилось 8 из 214.</span><span data-l="en">Player screenshots. 8 of 214 survived in the archive.</span></p>
+      <div class="gallery">
+      <article class="shot" role="button" tabindex="0" data-full="img/screens/first-day.webp">
+        <img src="img/screens/first-day-small.webp" alt="Первый день на сервере. Уже нашёл командный блок" loading="lazy" width="560" height="315">
+        <div class="shot-info">
+          <div class="shot-caption"><span data-l="ru">Первый день на сервере. Уже нашёл командный блок</span><span data-l="en">First day on the server. Already found a command block</span></div>
+          <div class="shot-meta"><span class="who"><span data-avatar="Redstone_Rick"></span><span class="username">Redstone_Rick</span></span><span class="date">04.06.2016</span><span class="likes">♥ 18</span><span class="ncom">💬 2</span></div>
+        </div>
+        <div class="shot-comments" hidden>
+            <div class="comment"><span class="who"><span data-avatar="Panda_Mia"></span><span class="username">Panda_Mia</span></span><span class="comment-text"><span data-l="ru">не трогай его пожалуйста))</span><span data-l="en">please don&#x27;t touch it))</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="Redstone_Rick"></span><span class="username">Redstone_Rick</span></span><span class="comment-text"><span data-l="ru">поздно</span><span data-l="en">too late</span></span></div>
+        </div>
+      </article>
+      <article class="shot" role="button" tabindex="0" data-full="img/screens/beacon.webp">
+        <img src="img/screens/beacon-small.webp" alt="Маяк на спавне готов! Спасибо всем, кто таскал железо" loading="lazy" width="560" height="315">
+        <div class="shot-info">
+          <div class="shot-caption"><span data-l="ru">Маяк на спавне готов! Спасибо всем, кто таскал железо</span><span data-l="en">The spawn beacon is done! Thanks to everyone who hauled iron</span></div>
+          <div class="shot-meta"><span class="who"><span data-avatar="Panda_Mia"></span><span class="username">Panda_Mia</span></span><span class="date">18.09.2016</span><span class="likes">♥ 31</span><span class="ncom">💬 3</span></div>
+        </div>
+        <div class="shot-comments" hidden>
+            <div class="comment"><span class="who"><span data-avatar="Artem_2005"></span><span class="username">Artem_2005</span></span><span class="comment-text"><span data-l="ru">три дня копали, оно того стоило</span><span data-l="en">three days of mining, worth it</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="PixelFox"></span><span class="username">PixelFox</span></span><span class="comment-text"><span data-l="ru">теперь спавн видно из любой точки</span><span data-l="en">now you can see spawn from anywhere</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="Daniel_77"></span><span class="username">Daniel_77</span></span><span class="comment-text"><span data-l="ru">Красиво. Оставим навсегда.</span><span data-l="en">Beautiful. It stays forever.</span></span></div>
+        </div>
+      </article>
+      <article class="shot" role="button" tabindex="0" data-full="img/screens/tavern.webp">
+        <img src="img/screens/tavern-small.webp" alt="Таверна открыта! Первая кружка бесплатно" loading="lazy" width="560" height="315">
+        <div class="shot-info">
+          <div class="shot-caption"><span data-l="ru">Таверна открыта! Первая кружка бесплатно</span><span data-l="en">The tavern is open! First mug is free</span></div>
+          <div class="shot-meta"><span class="who"><span data-avatar="BoneMask"></span><span class="username">BoneMask</span></span><span class="date">26.11.2016</span><span class="likes">♥ 42</span><span class="ncom">💬 3</span></div>
+        </div>
+        <div class="shot-comments" hidden>
+            <div class="comment"><span class="who"><span data-avatar="Kira_Bunny"></span><span class="username">Kira_Bunny</span></span><span class="comment-text"><span data-l="ru">приду вечером</span><span data-l="en">coming tonight</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="PixelFox"></span><span class="username">PixelFox</span></span><span class="comment-text"><span data-l="ru">а вторая?</span><span data-l="en">and the second one?</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="BoneMask"></span><span class="username">BoneMask</span></span><span class="comment-text"><span data-l="ru">вторая за алмаз</span><span data-l="en">the second one costs a diamond</span></span></div>
+        </div>
+      </article>
+      <article class="shot" role="button" tabindex="0" data-full="img/screens/farm.webp">
+        <img src="img/screens/farm-small.webp" alt="Знакомьтесь, это Бурёнка. Её не трогать" loading="lazy" width="560" height="315">
+        <div class="shot-info">
+          <div class="shot-caption"><span data-l="ru">Знакомьтесь, это Бурёнка. Её не трогать</span><span data-l="en">Meet Daisy. Hands off her</span></div>
+          <div class="shot-meta"><span class="who"><span data-avatar="Kira_Bunny"></span><span class="username">Kira_Bunny</span></span><span class="date">14.01.2017</span><span class="likes">♥ 27</span><span class="ncom">💬 2</span></div>
+        </div>
+        <div class="shot-comments" hidden>
+            <div class="comment"><span class="who"><span data-avatar="CrazyCreeper"></span><span class="username">CrazyCreeper</span></span><span class="comment-text"><span data-l="ru">а если очень хочется стейк?</span><span data-l="en">what if I really want a steak?</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="Kira_Bunny"></span><span class="username">Kira_Bunny</span></span><span class="comment-text"><span data-l="ru">то ищи другую корову</span><span data-l="en">then find another cow</span></span></div>
+        </div>
+      </article>
+      <article class="shot" role="button" tabindex="0" data-full="img/screens/duel.webp">
+        <img src="img/screens/duel-small.webp" alt="Перед финалом турнира. Честный бой" loading="lazy" width="560" height="315">
+        <div class="shot-info">
+          <div class="shot-caption"><span data-l="ru">Перед финалом турнира. Честный бой</span><span data-l="en">Before the tournament final. A fair fight</span></div>
+          <div class="shot-meta"><span class="who"><span data-avatar="Artem_2005"></span><span class="username">Artem_2005</span></span><span class="date">08.02.2017</span><span class="likes">♥ 55</span><span class="ncom">💬 2</span></div>
+        </div>
+        <div class="shot-comments" hidden>
+            <div class="comment"><span class="who"><span data-avatar="Panda_Mia"></span><span class="username">Panda_Mia</span></span><span class="comment-text"><span data-l="ru">честный, ага. реванш в субботу</span><span data-l="en">fair, sure. rematch on Saturday</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="xX_Shadow_Xx"></span><span class="username">xX_Shadow_Xx</span></span><span class="comment-text"><span data-l="ru">Ставлю на Мию</span><span data-l="en">My bet&#x27;s on Mia</span></span></div>
+        </div>
+      </article>
+      <article class="shot" role="button" tabindex="0" data-full="img/screens/rabbits.webp">
+        <img src="img/screens/rabbits-small.webp" alt="Кормлю кроликов. Их тут уже девять" loading="lazy" width="560" height="315">
+        <div class="shot-info">
+          <div class="shot-caption"><span data-l="ru">Кормлю кроликов. Их тут уже девять</span><span data-l="en">Feeding the rabbits. There are nine of them now</span></div>
+          <div class="shot-meta"><span class="who"><span data-avatar="CrazyCreeper"></span><span class="username">CrazyCreeper</span></span><span class="date">03.03.2017</span><span class="likes">♥ 22</span><span class="ncom">💬 2</span></div>
+        </div>
+        <div class="shot-comments" hidden>
+            <div class="comment"><span class="who"><span data-avatar="Lumi_Craft"></span><span class="username">Lumi_Craft</span></span><span class="comment-text"><span data-l="ru">милота</span><span data-l="en">so cute</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="CrazyCreeper"></span><span class="username">CrazyCreeper</span></span><span class="comment-text"><span data-l="ru">Сегодня зашёл — морковь лежит, кроликов нет.</span><span data-l="en">Came back today. The carrots are there. The rabbits aren&#x27;t.</span></span></div>
+        </div>
+      </article>
+      <article class="shot" role="button" tabindex="0" data-full="img/screens/birch.webp">
+        <img src="img/screens/birch-small.webp" alt="Тихий день в берёзовой роще" loading="lazy" width="560" height="315">
+        <div class="shot-info">
+          <div class="shot-caption"><span data-l="ru">Тихий день в берёзовой роще</span><span data-l="en">A quiet day in the birch grove</span></div>
+          <div class="shot-meta"><span class="who"><span data-avatar="Lumi_Craft"></span><span class="username">Lumi_Craft</span></span><span class="date">05.03.2017</span><span class="likes">♥ 19</span><span class="ncom">💬 3</span></div>
+        </div>
+        <div class="shot-comments" hidden>
+            <div class="comment"><span class="who"><span data-avatar="SnowyOwl"></span><span class="username">SnowyOwl</span></span><span class="comment-text"><span data-l="ru">а кто там у берёзы стоит?</span><span data-l="en">who&#x27;s that standing by the birch?</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="Lumi_Craft"></span><span class="username">Lumi_Craft</span></span><span class="comment-text"><span data-l="ru">скелет же</span><span data-l="en">a skeleton, obviously</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="SnowyOwl"></span><span class="username">SnowyOwl</span></span><span class="comment-text"><span data-l="ru">днём?</span><span data-l="en">in daylight?</span></span></div>
+        </div>
+      </article>
+      <article class="shot" role="button" tabindex="0" data-full="img/screens/note.webp">
+        <img src="img/screens/note-small.webp" alt="Нашёл в джунглях записку. Чья?" loading="lazy" width="560" height="315">
+        <div class="shot-info">
+          <div class="shot-caption"><span data-l="ru">Нашёл в джунглях записку. Чья?</span><span data-l="en">Found a note in the jungle. Whose is it?</span></div>
+          <div class="shot-meta"><span class="who"><span data-avatar="SnowyOwl"></span><span class="username">SnowyOwl</span></span><span class="date">10.03.2017</span><span class="likes">♥ 9</span><span class="ncom">💬 3</span></div>
+        </div>
+        <div class="shot-comments" hidden>
+            <div class="comment"><span class="who"><span data-avatar="Kira_Bunny"></span><span class="username">Kira_Bunny</span></span><span class="comment-text"><span data-l="ru">что там написано?</span><span data-l="en">what does it say?</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="SnowyOwl"></span><span class="username">SnowyOwl</span></span><span class="comment-text"><span data-l="ru">ничего. пустой лист</span><span data-l="en">nothing. a blank page</span></span></div>
+            <div class="comment"><span class="who"><span data-avatar="NoName_77"></span><span class="username">NoName_77</span></span><span class="comment-text"><span data-l="ru">Не бери ничего, что лежит просто так.</span><span data-l="en">Don&#x27;t pick up anything that&#x27;s just lying around.</span></span></div>
+        </div>
+      </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div><span data-l="ru">BlockHaven — архив сервера. Не является реальным сервером.</span><span data-l="en">BlockHaven is a server archive. It is not a real server.</span></div>
+      <div><span data-l="ru">2017 · Все материалы вымышлены.</span><span data-l="en">2017 · All content is fictional.</span></div>
+    </footer>
+
+  </div>
+
+  <script src="site.js"></script>
+  <script src="unknown-replies.js"></script>
+  <script src="unknown-replies-en.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>

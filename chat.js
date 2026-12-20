@@ -43,20 +43,30 @@
     }
   };
 
-  // Старые сообщения архивного чата (2017)
+  // Старые сообщения архивного чата (2016–2017). id не менять: по ним чат запоминается у посетителей
   const ARCHIVE = [
-    { name: "Daniel_77", time: "12.03.2017 22:14", ru: "Сервер пустой сегодня.", en: "The server is empty today." },
-    { name: "xX_Shadow_Xx", time: "12.03.2017 22:31", ru: "Я видел кого-то у портала.", en: "I saw someone by the portal." },
-    { name: "StillHere", time: "12.03.2017 22:40", ru: "Конкурс на лучшую постройку до пятницы.", en: "Best build contest until Friday." },
-    { name: "PixelFox", time: "12.03.2017 23:01", ru: "Кто идёт в Энд?", en: "Who's going to the End?" },
-    { name: "NoName_77", time: "13.03.2017 00:12", ru: "Не ходите одни.", en: "Don't go alone." },
-    { name: "SYSTEM", time: "13.03.2017 01:02", sys: "connected" },
-    { name: "Unknown", time: "13.03.2017 01:04", ru: "Вы всё ещё здесь?", en: "Are you still here?", unknown: true },
-    { name: "Daniel_77", time: "13.03.2017 01:06", ru: "Кто ты?", en: "Who are you?" },
-    { name: "Unknown", time: "13.03.2017 01:08", ru: "Просто человек, который тоже иногда заходит сюда.", en: "Just a person who sometimes comes here too.", unknown: true },
-    { name: "SYSTEM", time: "14.08.2017 03:41", sys: "deactivated" },
-    { name: "Unknown", time: "14.08.2017 03:42", ru: "Я ещё здесь.", en: "I'm still here.", unknown: true }
+    { id: "ny1", name: "Panda_Mia", time: "31.12.2016 23:58", ru: "С наступающим!!!", en: "Happy New Year!!!" },
+    { id: "ny2", name: "Redstone_Rick", time: "31.12.2016 23:59", ru: "14 человек онлайн, рекорд", en: "14 people online, new record" },
+    { id: "ny3", name: "BoneMask", time: "01.01.2017 00:00", ru: "Все в таверну!", en: "Everyone to the tavern!" },
+    { id: "pvp1", name: "Artem_2005", time: "08.02.2017 20:15", ru: "gg, турнир мой", en: "gg, the tournament is mine" },
+    { id: "pvp2", name: "Panda_Mia", time: "08.02.2017 20:16", ru: "реванш в субботу", en: "rematch on Saturday" },
+    { id: "note1", name: "SnowyOwl", time: "10.03.2017 19:40", ru: "кто оставил бумажку в джунглях?", en: "who left a piece of paper in the jungle?" },
+    { id: "note2", name: "Kira_Bunny", time: "10.03.2017 19:44", ru: "не я", en: "not me" },
+    { id: "rab1", name: "CrazyCreeper", time: "11.03.2017 21:03", ru: "у меня кролики пропали", en: "my rabbits are gone" },
+    { id: "a0", name: "Daniel_77", time: "12.03.2017 22:14", ru: "Сервер пустой сегодня.", en: "The server is empty today." },
+    { id: "a1", name: "xX_Shadow_Xx", time: "12.03.2017 22:31", ru: "Я видел кого-то у портала.", en: "I saw someone by the portal." },
+    { id: "a2", name: "StillHere", time: "12.03.2017 22:40", ru: "Конкурс на лучшую постройку до пятницы.", en: "Best build contest until Friday." },
+    { id: "a3", name: "PixelFox", time: "12.03.2017 23:01", ru: "Кто идёт в Энд?", en: "Who's going to the End?" },
+    { id: "a4", name: "NoName_77", time: "13.03.2017 00:12", ru: "Не ходите одни.", en: "Don't go alone." },
+    { id: "a5", name: "SYSTEM", time: "13.03.2017 01:02", sys: "connected" },
+    { id: "a6", name: "Unknown", time: "13.03.2017 01:04", ru: "Вы всё ещё здесь?", en: "Are you still here?", unknown: true },
+    { id: "a7", name: "Daniel_77", time: "13.03.2017 01:06", ru: "Кто ты?", en: "Who are you?" },
+    { id: "a8", name: "Unknown", time: "13.03.2017 01:08", ru: "Просто человек, который тоже иногда заходит сюда.", en: "Just a person who sometimes comes here too.", unknown: true },
+    { id: "a9", name: "SYSTEM", time: "14.08.2017 03:41", sys: "deactivated" },
+    { id: "a10", name: "Unknown", time: "14.08.2017 03:42", ru: "Я ещё здесь.", en: "I'm still here.", unknown: true }
   ];
+  // в прошлой версии сообщения архива хранились по номеру 0–10
+  const archiveById = id => ARCHIVE.find(a => a.id === (typeof id === "number" ? "a" + id : id));
   // =====================================================
 
   const CHAT_KEY = "blockhaven_chat";
@@ -178,8 +188,8 @@
 
   /** Сообщения архива и системные пишутся на текущем языке сайта. */
   function view(msg) {
-    if (msg.arch != null && ARCHIVE[msg.arch]) {
-      const a = ARCHIVE[msg.arch];
+    const a = msg.arch != null ? archiveById(msg.arch) : null;
+    if (a) {
       return { name: a.name, time: a.time, text: a.sys ? UI[lang()][a.sys] : a[lang()], system: !!a.sys, unknown: !!a.unknown };
     }
     return {
@@ -228,7 +238,7 @@
 
   // Новый посетитель видит старый архивный чат
   if (chatHistory.length === 0) {
-    chatHistory = ARCHIVE.map((_, i) => ({ arch: i }));
+    chatHistory = ARCHIVE.map(a => ({ arch: a.id }));
     save(CHAT_KEY, chatHistory);
   }
   renderAll();
@@ -250,6 +260,11 @@
     // «Онлайн: 0» в шапке превращается в 1, пока он здесь
     document.querySelectorAll("[data-online]").forEach(el => {
       el.textContent = online ? "1" : "0";
+      el.classList.toggle("on", online);
+    });
+    // безымянная строка в списке игроков
+    document.querySelectorAll("[data-unknown-seen]").forEach(el => {
+      el.textContent = online ? (lang() === "en" ? "now" : "сейчас") : "??.??.????";
       el.classList.toggle("on", online);
     });
   }
