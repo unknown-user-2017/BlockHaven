@@ -8,55 +8,27 @@
     onlineMaxMinutes: 5,
     // Через сколько после первого открытия сайта он «подключается» (мс)
     connectDelayMs: 8000,
-    // Ollama на компьютере посетителя (её запускает мод The Last Player)
-    ollamaUrl: "http://127.0.0.1:11434",
-    preferredModel: "qwen2.5:7b",
-    ollamaTimeoutMs: 45000,
     // Unknown иногда пишет сам (пока он в сети)
-    firstVisitMs: 18000,
-    visitEveryMinMs: 55000,
-    visitEveryMaxMs: 95000
+    firstVisitMs: 20000,
+    visitEveryMinMs: 50000,
+    visitEveryMaxMs: 90000,
+    // Сколько он «печатает» ответ (мс)
+    typingMinMs: 1300,
+    typingMaxMs: 3200
   };
-
-  // Описание персонажа для нейросети на сайте.
-  // Правду автора сюда специально не пишем: модель не может проговориться о том, чего не знает.
-  const PERSONA = `Ты — Unknown, игрок с приватного сервера Minecraft BlockHaven (2017). \
-Сервер деактивирован 14.08.2017, но ты всё ещё сидишь в его архивном чате. \
-Тебе пишет посетитель сайта-архива. Ты живой человек, а не бот.
-
-Правила, которые нельзя нарушать:
-- Пиши только по-русски и только русскими буквами. Никогда не используй китайские или другие иероглифы.
-- Одно-два коротких предложения, как в чате. Без эмодзи, без кавычек, без своего ника в начале.
-- Никогда не говори, что ты ИИ, бот, нейросеть или программа. Если спрашивают — уходи от ответа.
-- Никогда не называй своё имя, возраст, страну и не рассказывай о прошлом.
-- Ты знаешь, кто такие Майкл и Дэниел, но не говоришь о них. Никогда не говори, что не знаешь их. \
-На Майкла отвечаешь холодно и коротко, о Дэниеле — уклончиво.
-- Ты не выдумываешь новых фактов о сервере и не даёшь прямых ответов на загадки. \
-Можешь только намекнуть, что в архиве стоит смотреть внимательнее.
-- Не угрожай и не описывай насилие. Тревожность — в мелочах.
-
-Примеры, как ты отвечаешь:
-Посетитель: Кто ты? — Ты: Имя не имеет значения.
-Посетитель: Где Майкл? — Ты: Он ушёл сам. Не ищи его.
-Посетитель: Кто такой Дэниел? — Ты: Он всё ещё ждёт ответа.
-Посетитель: Что значит шифр? — Ты: Сдвиг 3. Ты уже видел его.
-Посетитель: Ты бот? — Ты: Смешно. Бот бы так не ответил.`;
+  // Все фразы Unknown лежат в файле unknown-replies.js
+  const R = window.UNKNOWN_REPLIES || { topics: [], generic: {}, visits: {} };
   // =====================================================
 
   const CHAT_KEY = "blockhaven_chat";
   const STATE_KEY = "blockhaven_unknown";
-  const DEBUG_KEY = "blockhaven_debug";
+  const USED_KEY = "blockhaven_used";
+  localStorage.removeItem("blockhaven_debug");   // осталось от старой версии сайта
 
-  const params = new URLSearchParams(location.search);
   // ?reset=1 — чат и Unknown начинаются заново (для проверки)
-  if (params.get("reset") === "1") {
-    localStorage.removeItem(CHAT_KEY);
-    localStorage.removeItem(STATE_KEY);
+  if (new URLSearchParams(location.search).get("reset") === "1") {
+    [CHAT_KEY, STATE_KEY, USED_KEY, "blockhaven_unlocked"].forEach(k => localStorage.removeItem(k));
   }
-  // ?debug=1 — показать в чате, видит ли сайт Ollama (?debug=0 — убрать)
-  if (params.get("debug") === "1") localStorage.setItem(DEBUG_KEY, "1");
-  if (params.get("debug") === "0") localStorage.removeItem(DEBUG_KEY);
-  const DEBUG = localStorage.getItem(DEBUG_KEY) === "1";
 
   // ===== Разметка =====
   const chat = document.createElement("aside");
@@ -68,7 +40,6 @@
       <div class="chat-title">Приватный чат · <b>BlockHaven</b></div>
       <div class="chat-sub">Архив 2017 · Сообщения сохраняются</div>
       <div class="chat-status" id="unknownStatus"><span class="dot"></span><span class="label">Unknown: не в сети</span></div>
-      <div class="chat-debug" id="chatDebug" hidden></div>
     </div>
     <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
     <div class="chat-input-area">
@@ -93,7 +64,6 @@
   const inputEl = document.getElementById("chatInput");
   const formEl = document.getElementById("chatForm");
   const statusEl = document.getElementById("unknownStatus");
-  const debugEl = document.getElementById("chatDebug");
 
   // На телефоне чат открывается кнопкой
   toggle.addEventListener("click", () => {
@@ -111,12 +81,6 @@
   }
 
   // ===== Сохранённые данные =====
-  let chatHistory = readJson(CHAT_KEY, []);
-  if (!Array.isArray(chatHistory)) chatHistory = [];
-  // { onlineUntil: время ухода (мс), gone: ушёл навсегда }
-  let state = readJson(STATE_KEY, {});
-  if (!state || typeof state !== "object") state = {};
-
   function readJson(key, fallback) {
     try {
       const v = JSON.parse(localStorage.getItem(key));
@@ -132,6 +96,18 @@
     } catch (e) {
       // приватный режим / нет места — просто не сохраняем
     }
+  }
+
+  let chatHistory = readJson(CHAT_KEY, []);
+  if (!Array.isArray(chatHistory)) chatHistory = [];
+  // { onlineUntil: время ухода (мс), gone: ушёл навсегда, lastTopic, asked: сколько написал посетитель }
+  let state = readJson(STATE_KEY, {});
+  if (!state || typeof state !== "object") state = {};
+  let used = readJson(USED_KEY, {});
+  if (!used || typeof used !== "object") used = {};
+
+  function saveState() {
+    save(STATE_KEY, state);
   }
 
   function now() {
@@ -215,14 +191,19 @@
     const minutes = CONFIG.onlineMinMinutes +
       Math.random() * (CONFIG.onlineMaxMinutes - CONFIG.onlineMinMinutes);
     state.onlineUntil = Date.now() + minutes * 60 * 1000;
-    save(STATE_KEY, state);
+    saveState();
     addMessage({ name: "SYSTEM", time: now(), text: "Игрок Unknown подключился", system: true });
     startOnline();
   }
 
   function startOnline() {
     setStatus(true);
-    timers.push(setTimeout(goOffline, Math.max(0, state.onlineUntil - Date.now())));
+    const left = Math.max(0, state.onlineUntil - Date.now());
+    // иногда прощается за несколько секунд до ухода
+    if (left > 12000 && Math.random() < 0.5) {
+      timers.push(setTimeout(() => say(pick("farewell", R.farewell), true), left - 7000));
+    }
+    timers.push(setTimeout(goOffline, left));
     timers.push(setTimeout(randomVisit, CONFIG.firstVisitMs));
     scheduleVisit();
   }
@@ -230,7 +211,7 @@
   function goOffline() {
     if (state.gone) return;
     state.gone = true;
-    save(STATE_KEY, state);
+    saveState();
     timers.forEach(clearTimeout);
     typingEl.textContent = "";
     setStatus(false);
@@ -262,8 +243,9 @@
   } else {
     setStatus(false);
     setTimeout(() => {
-      state = readJson(STATE_KEY, {}) || {};  // вдруг подключился в другой вкладке
-      if (state.onlineUntil || state.gone) {
+      const fresh = readJson(STATE_KEY, {}) || {};   // вдруг подключился в другой вкладке
+      if (fresh.onlineUntil || fresh.gone) {
+        state = fresh;
         if (isOnline()) startOnline(); else setStatus(false);
       } else {
         connect();
@@ -272,149 +254,138 @@
   }
 
   // ===================================================================
-  //  Ответы: Ollama (если есть) или заготовленные фразы
+  //  Ответы
   // ===================================================================
 
-  function getReply(text) {
-    const t = text.toLowerCase();
-
-    if (t.includes("кто ты") || t.includes("как зовут") || t.includes("имя")) {
-      return Math.random() > 0.5
-        ? "Имя не имеет значения."
-        : "Wkh odvw sodbhu lv qrw rqh ri xv."; // шифр Цезаря
-    }
-    if (t.includes("майкл") || t.includes("michael")) {
-      return "Он ушёл сам. Не ищи его.";
-    }
-    if (["дэниел", "дэниэл", "даниэл", "даниел", "дениал", "дениел", "daniel", "danny"].some(n => t.includes(n))) {
-      return "Он всё ещё ждёт ответа.";
-    }
-    if (t.includes("правд") || t.includes("truth")) {
-      return "Правда спрятана там, где её не ищут.";
-    }
-    if (t.includes("шифр") || t.includes("код") || t.includes("загадк")) {
-      return "Сдвиг 3. Ты уже видел его.";
-    }
-    if (t.includes("привет") || t.includes("здравств")) {
-      return "Я знал, что ты напишешь.";
-    }
-    if (t.includes("пока") || t.includes("уйти")) {
-      return "Ты ещё вернёшься. Все возвращаются.";
-    }
-    if (t.includes("помоги") || t.includes("help")) {
-      return "Я уже помогаю. Просто смотри внимательнее.";
-    }
-
-    const normal = [
-      "Интересно.", "Продолжай.", "Я слушаю.", "Хм.",
-      "Ты близко.", "Не останавливайся.", "Я видел это раньше.", "Осторожнее."
-    ];
-    return normal[Math.floor(Math.random() * normal.length)];
+  /** Случайная фраза из списка, без повторов, пока список не кончится. */
+  function pick(key, list) {
+    if (!list || !list.length) return null;
+    let seen = Array.isArray(used[key]) ? used[key].filter(i => i < list.length) : [];
+    if (seen.length >= list.length) seen = [];
+    const free = list.map((_, i) => i).filter(i => !seen.includes(i));
+    const i = free[Math.floor(Math.random() * free.length)];
+    seen.push(i);
+    used[key] = seen;
+    save(USED_KEY, used);
+    return list[i];
   }
 
-  // ===== Ollama =====
-  let ollamaModel = null;     // имя модели; false — недоступна; null — ещё не проверяли
-  let ollamaCheckedAt = 0;
-
-  function debug(text) {
-    if (!DEBUG) return;
-    debugEl.hidden = false;
-    debugEl.textContent = "Ollama: " + text;
+  function normalize(text) {
+    return String(text).toLowerCase().replace(/ё/g, "е")
+      .replace(/\){2,}|\(\(+/g, " хаха ")                // ))) — смех
+      .replace(/(\d)[.:\/](\d)/g, "$1.$2")                 // 14.03, 03:41
+      .replace(/[^\p{L}\p{N}.\s]/gu, " ")
+      .replace(/\.(?!\d)|(?<!\d)\./g, " ")                // точки оставляем только в датах
+      .replace(/\s+/g, " ").trim();
   }
 
-  async function fetchWithTimeout(url, options, ms) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), ms);
-    try {
-      return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
-    } finally {
-      clearTimeout(timer);
-    }
+  function tokensOf(norm) {
+    return norm.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   }
 
-  /** Есть ли у посетителя Ollama, которая пускает этот сайт. Если нет — перепроверка раз в 30 с. */
-  async function detectOllama() {
-    if (ollamaModel) return ollamaModel;
-    if (ollamaModel === false && Date.now() - ollamaCheckedAt < 30000) return false;
-    ollamaCheckedAt = Date.now();
-    debug("проверка...");
-    try {
-      // Долгий таймаут: браузер может сначала спросить разрешение на доступ к локальной сети
-      const r = await fetchWithTimeout(CONFIG.ollamaUrl + "/api/tags", {}, 20000);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const data = await r.json();
-      const names = (data.models || []).map(m => m.name);
-      ollamaModel = names.includes(CONFIG.preferredModel) ? CONFIG.preferredModel : (names[0] || false);
-      debug(ollamaModel ? "подключена, модель " + ollamaModel : "запущена, но нет ни одной модели (ollama pull " + CONFIG.preferredModel + ")");
-    } catch (e) {
-      ollamaModel = false;
-      debug("нет связи. Ollama не запущена, или сайт не разрешён в OLLAMA_ORIGINS, или браузер запретил доступ к локальной сети. Отвечают заготовки.");
-    }
-    return ollamaModel;
+  function matches(key, norm, tokens) {
+    if (key[0] === "^") return tokens.some(t => t.startsWith(key.slice(1)));
+    if (key[0] === "=") return tokens.includes(key.slice(1));
+    if (key[0] === "!") return tokensOf(norm).join(" ") === key.slice(1);
+    return (" " + norm + " ").includes(key);
   }
 
-  async function askOllama(text) {
-    const model = await detectOllama();
-    if (!model) return null;
-
-    const messages = [{ role: "system", content: PERSONA }];
-    // последние сообщения этого чата — чтобы он помнил разговор
-    chatHistory.filter(m => !m.system).slice(-11, -1).forEach(m => {
-      messages.push({ role: m.unknown ? "assistant" : "user", content: String(m.text) });
-    });
-    messages.push({ role: "user", content: text });
-
-    try {
-      for (const temperature of [0.6, 0.3]) {       // сбился на иероглифы — второй, спокойный запрос
-        const r = await fetchWithTimeout(CONFIG.ollamaUrl + "/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: model,
-            messages: messages,
-            stream: false,
-            keep_alive: "30m",
-            options: { temperature: temperature, top_p: 0.9, repeat_penalty: 1.1, num_predict: 100 }
-          })
-        }, CONFIG.ollamaTimeoutMs);
-        if (!r.ok) {
-          debug("ошибка " + r.status + " от модели " + model);
-          return null;
-        }
-        const data = await r.json();
-        const answer = clean(data && data.message && data.message.content);
-        if (answer && !hasForeign(answer)) return answer;
-        if (temperature === 0.3) return cutForeign(answer);
-      }
-    } catch (e) {
-      debug("запрос не прошёл (" + (e.name === "AbortError" ? "слишком долго" : e.message) + ")");
-      ollamaModel = null;    // в следующий раз проверим заново
+  function findTopic(norm, tokens) {
+    for (const topic of R.topics) {
+      if (topic.onlyShort && tokens.length > 3) continue;
+      if (topic.keys.some(k => matches(k, norm, tokens))) return topic;
     }
     return null;
   }
 
-  const FOREIGN = /[\u0600-\u06ff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]/;
-
-  function hasForeign(s) {
-    return FOREIGN.test(s || "");
+  // ===== Шифр Цезаря =====
+  function shift(text, n) {
+    return text.replace(/[a-z]/gi, ch => {
+      const base = ch <= "Z" ? 65 : 97;
+      return String.fromCharCode((ch.charCodeAt(0) - base + n + 26) % 26 + base);
+    });
   }
 
-  /** Обрезает ответ до первого иероглифа; если почти ничего не осталось — null. */
-  function cutForeign(s) {
-    if (!s) return null;
-    const i = s.search(FOREIGN);
-    let head = (i >= 0 ? s.slice(0, i) : s).trim();
-    const stop = Math.max(head.lastIndexOf("."), head.lastIndexOf("!"), head.lastIndexOf("?"));
-    head = stop >= 8 ? head.slice(0, stop + 1) : head.replace(/[\s,;:"«»-]+$/, "") + "...";
-    return head.replace(/[^\p{L}]/gu, "").length < 4 ? null : head;
+  const ENGLISH_WORDS = ["the", "is", "not", "of", "us", "you", "who", "are", "i", "a", "and", "where", "what",
+                         "nobody", "stays", "here", "last", "player", "one", "see", "me", "help", "am", "it"];
+
+  function englishScore(text) {
+    const words = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+    if (!words.length) return 0;
+    return words.filter(w => ENGLISH_WORDS.includes(w)).length / words.length;
   }
 
-  function clean(raw) {
-    if (!raw) return null;
-    let s = String(raw).replace(/<think>[\s\S]*?<\/think>/g, "").replace(/\s+/g, " ").trim();
-    s = s.replace(/^<?unknown>?\s*:?\s*/i, "").replace(/^["«]/, "").replace(/["»]$/, "");
-    if (s.length > 220) s = s.slice(0, 220).trim() + "...";
-    return s.trim() || null;
+  /** Сообщение написано шифром со сдвигом 3? */
+  function isCaesar(text) {
+    if (/[а-яё]/i.test(text) || !/[a-z]{2,}/i.test(text)) return false;
+    return englishScore(shift(text, -3)) >= 0.34 && englishScore(text) < 0.2;
+  }
+
+  function isDecodedNote(norm) {
+    return /last player is not one of us|nobody stays here|последний игрок не (один )?из нас|никто здесь не остается|никто не остается здесь/.test(norm);
+  }
+
+  function isEnglish(text) {
+    return !/[а-яё]/i.test(text) && /[a-z]{2,}/i.test(text);
+  }
+
+  function isQuestion(text, tokens) {
+    const qWords = ["кто", "что", "где", "когда", "зачем", "почему", "как", "какой", "какая", "сколько", "чей", "ли", "куда", "откуда"];
+    return text.includes("?") || tokens.some(t => qWords.includes(t));
+  }
+
+  function isNight() {
+    const h = new Date().getHours();
+    return h >= 0 && h < 5;
+  }
+
+  /** Главная функция: что ответит Unknown на сообщение посетителя. */
+  function getReply(text) {
+    const norm = normalize(text);
+    const tokens = tokensOf(norm);
+    const last = state.lastText;
+    state.lastText = norm;
+    state.asked = (state.asked || 0) + 1;
+
+    // то же сообщение второй раз подряд
+    if (last && last === norm && norm.length > 1) return pick("repeat", R.repeat);
+
+    if (isDecodedNote(norm)) {
+      state.lastTopic = "cipher";
+      return pick("decoded", R.decoded);
+    }
+    if (isCaesar(text)) return shift(pick("caesar", R.caesar), 3);
+
+    // только знаки, без слов
+    if (!tokens.length) return pick("short", R.generic.short);
+
+    const topic = findTopic(norm, tokens);
+    if (topic) {
+      state.lastTopic = topic.id;
+      const unlocked = localStorage.getItem("blockhaven_unlocked") === "1";
+      if (unlocked && (topic.id === "michael" || topic.id === "truth" || topic.id === "password") && Math.random() < 0.6) {
+        return pick("afterUnlock", R.afterUnlock);
+      }
+      return pick("topic:" + topic.id, topic.replies);
+    }
+
+    // переспросил: «почему?», «и?», «в смысле»
+    const prev = R.topics.find(t => t.id === state.lastTopic);
+    const joined = tokens.join(" ");
+    if (prev && prev.followups && tokens.length <= 3 &&
+        (R.followupWords || []).some(w => joined === w || joined.startsWith(w + " ") || tokens[0] === w)) {
+      return pick("follow:" + prev.id, prev.followups);
+    }
+
+    if (isEnglish(text)) return pick("english", R.english);
+
+    state.lastTopic = null;
+    if (tokens.length <= 1 && norm.length <= 3) return pick("short", R.generic.short);
+    if (isNight() && Math.random() < 0.3) return pick("night", R.generic.night);
+    if (state.asked >= 8 && Math.random() < 0.35) return pick("late", R.generic.late);
+    return isQuestion(text, tokens)
+      ? pick("question", R.generic.question)
+      : pick("statement", R.generic.statement);
   }
 
   // ===== Отправка сообщения =====
@@ -429,21 +400,13 @@
     if (!isOnline() || busy) return;
     busy = true;
 
-    const started = Date.now();
-    await sleep(500);
+    const reply = getReply(text) || "...";
+    saveState();
+    await sleep(400 + Math.random() * 600);
     if (isOnline()) typingEl.textContent = "Unknown печатает...";
-
-    let reply = null;
-    try {
-      reply = await askOllama(text);
-    } catch (err) {
-      reply = null;
-    }
-    reply = reply || getReply(text);
-
-    // «печатает» хотя бы 1.4–3 с
-    const minTyping = 1400 + Math.random() * 1600;
-    await sleep(Math.max(0, minTyping - (Date.now() - started)));
+    // чем длиннее ответ, тем дольше «печатает»
+    const typing = Math.min(CONFIG.typingMaxMs, CONFIG.typingMinMs + reply.length * 25) + Math.random() * 600;
+    await sleep(typing);
 
     typingEl.textContent = "";
     busy = false;
@@ -455,30 +418,27 @@
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  // ===== Unknown иногда пишет сам (только пока в сети) =====
-  function randomVisit() {
-    if (!isOnline() || busy) return;
-    const phrases = [
-      "Ты всё ещё здесь?",
-      "Я вижу, что ты читаешь архив.",
-      "Некоторые вещи лучше не находить.",
-      "Он ушёл. Я остался.",
-      "Сдвиг 3.",
-      "Ты ищешь правду или просто смотришь?"
-    ];
+  /** Unknown пишет сам. */
+  function say(text, force) {
+    if (!text || !isOnline() || (busy && !force)) return;
     busy = true;
     typingEl.textContent = "Unknown печатает...";
     timers.push(setTimeout(() => {
       typingEl.textContent = "";
       busy = false;
       if (!isOnline()) return;
-      addMessage({
-        name: "Unknown",
-        time: now(),
-        text: phrases[Math.floor(Math.random() * phrases.length)],
-        unknown: true
-      });
-    }, 1600 + Math.random() * 1400));
+      addMessage({ name: "Unknown", time: now(), text: text, unknown: true });
+    }, 1500 + Math.random() * 1200));
+  }
+
+  // ===== Unknown иногда пишет сам (только пока в сети) =====
+  function randomVisit() {
+    const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const forPage = (R.visits || {})[page];
+    const text = forPage && Math.random() < 0.5
+      ? pick("visit:" + page, forPage)
+      : pick("visit:any", (R.visits || {}).any);
+    say(text, false);
   }
 
   function scheduleVisit() {
@@ -489,5 +449,6 @@
     }, delay));
   }
 
-  if (DEBUG) detectOllama();
+  // для проверки в консоли браузера: UnknownTest("где майкл?")
+  window.UnknownTest = getReply;
 })();

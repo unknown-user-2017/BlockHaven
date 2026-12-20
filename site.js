@@ -160,6 +160,7 @@
         box.append(title, document.createElement("br"), secret.text);
         result.after(box);
         form.remove();
+        try { localStorage.setItem("blockhaven_unlocked", "1"); } catch (err) { /* нет доступа */ }
       } else {
         attempts++;
         result.textContent = attempts >= 3

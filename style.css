@@ -463,7 +463,6 @@ body.has-chat { padding-right: var(--chat-w); }
 }
 .chat-status.online { color: var(--green); }
 .chat-status.online .dot { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
-.chat-debug { margin-top: 8px; font-size: 10.5px; color: var(--amber-dim); word-break: break-word; }
 .chat-close { display: none; }
 
 .chat-messages {
