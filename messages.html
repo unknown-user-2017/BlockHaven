@@ -3,9 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Messages — BlockHaven</title>
-  <meta name="description" content="Личные сообщения игроков BlockHaven.">
+  <title data-ru="Messages — BlockHaven" data-en="Messages — BlockHaven">Messages — BlockHaven</title>
+  <meta name="description" content="Личные сообщения игроков BlockHaven. / Private messages of BlockHaven players.">
   <meta name="theme-color" content="#0a0b0c">
+  <script>
+    // язык ставим сразу, чтобы страница не мигала другим языком
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("blockhaven_lang"); } catch (e) {}
+      if (l !== "ru" && l !== "en") l = /^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en";
+      document.documentElement.lang = l;
+      document.documentElement.setAttribute("data-lang", l);
+    })();
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,80 +26,85 @@
   <div class="wrapper">
 
     <header class="site-header">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ru">RU</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
       <div class="logo"><a href="index.html">BlockHaven</a></div>
-      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="subtitle"><span data-l="ru">Приватный сервер Minecraft · Архив 2017</span><span data-l="en">Private Minecraft server · Archive 2017</span></div>
       <div class="status-bar">
-        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
-        <span>Последнее обновление: <b>14.08.2017</b></span>
-        <span>Онлайн: <b data-online>0</b></span>
+        <span><span data-l="ru">Статус</span><span data-l="en">Status</span>: <b class="dead"><span data-l="ru">ДЕАКТИВИРОВАН</span><span data-l="en">DEACTIVATED</span></b></span>
+        <span><span data-l="ru">Последнее обновление</span><span data-l="en">Last update</span>: <b>14.08.2017</b></span>
+        <span><span data-l="ru">Онлайн</span><span data-l="en">Online</span>: <b data-online>0</b></span>
       </div>
     </header>
 
     <nav class="main-nav">
-      <a href="index.html">Главная</a>
-      <a href="discussion.html">Обсуждение</a>
-      <a href="notes.html">Заметки</a>
+      <a href="index.html"><span data-l="ru">Главная</span><span data-l="en">Home</span></a>
+      <a href="discussion.html"><span data-l="ru">Обсуждение</span><span data-l="en">Discussion</span></a>
+      <a href="notes.html"><span data-l="ru">Заметки</span><span data-l="en">Notes</span></a>
       <a href="news.html">News Archive</a>
       <a href="messages.html">Messages</a>
       <a href="restricted.html">Restricted Files</a>
     </nav>
 
     <section class="section">
-      <h2>Messages</h2>
+      <h2><span data-l="ru">Messages</span><span data-l="en">Messages</span></h2>
 
       <div class="post">
         <div class="post-header">
           <span class="username">Unknown<span class="dm-arrow">→</span>Daniel_77</span>
           <span class="date">14.03.2017 01:44</span>
         </div>
-        <div class="post-body">Вы всё ещё здесь?</div>
+        <div class="post-body"><span data-l="ru">Вы всё ещё здесь?</span><span data-l="en">Are you still here?</span></div>
       </div>
       <div class="post">
         <div class="post-header">
           <span class="username">Daniel_77<span class="dm-arrow">→</span>Unknown</span>
           <span class="date">14.03.2017 01:45</span>
         </div>
-        <div class="post-body">Кто ты?</div>
+        <div class="post-body"><span data-l="ru">Кто ты?</span><span data-l="en">Who are you?</span></div>
       </div>
       <div class="post">
         <div class="post-header">
           <span class="username">Unknown<span class="dm-arrow">→</span>Daniel_77</span>
           <span class="date">14.03.2017 01:46</span>
         </div>
-        <div class="post-body">Просто человек, который тоже иногда заходит сюда.</div>
+        <div class="post-body"><span data-l="ru">Просто человек, который тоже иногда заходит сюда.</span><span data-l="en">Just a person who sometimes comes here too.</span></div>
       </div>
       <div class="post">
         <div class="post-header">
           <span class="username">Unknown<span class="dm-arrow">→</span>Michael</span>
           <span class="date">15.03.2017 02:17</span>
         </div>
-        <div class="post-body">Ты сегодня долго строил.</div>
+        <div class="post-body"><span data-l="ru">Ты сегодня долго строил.</span><span data-l="en">You were building for a long time today.</span></div>
       </div>
       <div class="post">
         <div class="post-header">
           <span class="username">Unknown<span class="dm-arrow">→</span>Michael</span>
           <span class="date">15.03.2017 02:18</span>
         </div>
-        <div class="post-body">Кстати, у тебя неплохой дом. Я бы сделал крышу немного выше.</div>
+        <div class="post-body"><span data-l="ru">Кстати, у тебя неплохой дом. Я бы сделал крышу немного выше.</span><span data-l="en">Nice house, by the way. I'd make the roof a little higher.</span></div>
       </div>
       <div class="post locked">
         <div class="post-header">
           <span class="username">SYSTEM</span>
           <span class="date">14.08.2017</span>
         </div>
-        <div class="post-body">Архив сообщений повреждён. Часть данных недоступна.</div>
+        <div class="post-body"><span data-l="ru">Архив сообщений повреждён. Часть данных недоступна.</span><span data-l="en">The message archive is corrupted. Some data is unavailable.</span></div>
       </div>
     </section>
 
     <footer class="site-footer">
-      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-      <div>2017 · Все материалы вымышлены.</div>
+      <div><span data-l="ru">BlockHaven — архив сервера. Не является реальным сервером.</span><span data-l="en">BlockHaven is a server archive. It is not a real server.</span></div>
+      <div><span data-l="ru">2017 · Все материалы вымышлены.</span><span data-l="en">2017 · All content is fictional.</span></div>
     </footer>
 
   </div>
 
   <script src="site.js"></script>
   <script src="unknown-replies.js"></script>
+  <script src="unknown-replies-en.js"></script>
   <script src="chat.js"></script>
 </body>
 </html>

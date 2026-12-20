@@ -8,6 +8,40 @@
     if ((a.getAttribute("href") || "").toLowerCase() === page) a.classList.add("active");
   });
 
+
+  // ===== Язык сайта (RU / EN) =====
+  const LANG_KEY = "blockhaven_lang";
+
+  function lang() {
+    return document.documentElement.getAttribute("data-lang") === "en" ? "en" : "ru";
+  }
+
+  function applyLang(l) {
+    const root = document.documentElement;
+    root.setAttribute("data-lang", l);
+    root.lang = l;
+    const title = document.querySelector("title");
+    if (title && title.dataset[l]) document.title = title.dataset[l];
+    document.querySelectorAll("[data-ph-" + l + "]").forEach(el => {
+      el.placeholder = el.getAttribute("data-ph-" + l);
+      el.setAttribute("aria-label", el.placeholder);
+    });
+    document.querySelectorAll("[data-set-lang]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-set-lang") === l);
+    });
+    document.dispatchEvent(new CustomEvent("blockhaven:lang", { detail: l }));
+  }
+
+  document.querySelectorAll("[data-set-lang]").forEach(b => {
+    b.addEventListener("click", () => {
+      const l = b.getAttribute("data-set-lang");
+      try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* нет доступа */ }
+      applyLang(l);
+    });
+  });
+  window.BlockHavenLang = lang;
+  applyLang(lang());
+
   // ===== Пиксельные аватарки 8×8 =====
   function hash(str) {
     let h = 2166136261;
@@ -121,14 +155,14 @@
   // Текст зашифрован: пароль нельзя подсмотреть в коде страницы.
   const VAULT = [
     {
-      s: "NrFbL/swIhVtaF87T8AFPQ==",
-      i: "kNdxx1sfa+UsQPD4",
-      d: "30WLQoHN4Gr6O7ypYyPNv4VDu241uGK1JxCDw9jJsEt6M+NSn7fDVE7VWNhBsLEelBEMM09ceLsgf7tgpNFeTAV9khUzLGSd72DcpXkgEB19XpkpPx+OJc+q9/CojSpzc5AB1IG1/4dFrxWeiUhznznjVfoCmJ+69kRSPMd35Z/NHQGS4jb0NoHTznEfMPxEkRkc6ZWeXf0/eXt67Fs1Cshq0qTQDiyBpzA9bOg8d0Dyvm1flvYt+DKJw7uNVucbpDTEZ43iNTkCmqYfO4sKuV6Rhi1XdpyMruTv95jAIoybi6k6xIGq/Nk7TyfNGkc37Ev7yDWuM0l9SYV+V0buPmrWK2ZryDMt"
+      s: "aiAGtb6jBzz00tppFD3QYQ==",
+      i: "nsLCtpBlu8STC9yp",
+      d: "t8sZ3UliLdMfjP7ilVGVgB94i6VdeTRR/KqzzD9i4ZCRAgnMKb7oVR0NYp9f/zh0iXwkiD7JhovqQZeg8/DX+di0o5RorFG37tIWvCgRqB6onvsvQR4YDevTy1ohC0nWOEpCLRI5yVGs+JToCCqeuTvS+8bpQlfDsrbwMGZyFrNCB5/3zfvGRIRM2z/1fjFfZ8clpejkg7LxXiHAGRklTFUiv5oVJdY+F6MGWFG/r5NJxGDCLN6oV3UEH/GiOXCzhmWUlbmjpPjWN2zoPoz0yqeIISDB7a/66AlBpdHmSvnLy73qyP3jnTbnFLW5DGIQi6PJZCmeGsxSVmE0R9YbMZw5B9OOd5hUI2UAnR0lEgXF+48Ht3Bz7cOo3BWk0LYSo/XCIHupNe0OU4U0X5seNvUrCnGwwggW/9GW5sqEo45JjQnYfQXXF4VvxtOcyebwngoOmhxDsokGJyfoyInY8ZM2iFSnuGHgxbSmLGxa0JIHXN78BRoxQp/GkdmrTeuYoNUwV7RCVGXZ3wTf8XF5XrLsogfNWSA6d97pSWuritIWT9sAMbMR"
     },
     {
-      s: "qmMGZnUqPHxrOr3OmiXc3A==",
-      i: "LIFsI2DoBTBCQ4y5",
-      d: "uglxUGxn8Y9THl2NScc4bwATGj6XxDxYG27WZwfHA0nW8V7MJahthZZk7AiwioazfqiERC9WI6pj4lU9CeJwUe6LFJKC+TE7nu6IBNm316NMkWFCTd03L69AL+Ou1gd0UxggD7JljDOGYYsVA55t+cOZTuvBwnEJrFe/YHLVXuFK8nqudB6138bK9G8CmAUZoCIMKqeT2faVbxkLyKyCs3fRNaJ3uVSg6DlJ+gw/2syDIcD2F1kBye1vy+oj03vCexe7n8ZjV69KJQBHk8PCYoImIpPjXIYHzVilMt4amXAk/7vNnxFZ+HjR2QO1Usagv2wpNhQiM4QMruG5u2CAaLXoT81yDMR2"
+      s: "DWy4Oa+GV8hH6dIz3lZuhw==",
+      i: "xMf0LyORC62DcTQ/",
+      d: "Ph1pZ4/tkQBdriMrh56K+renW2/KofmnssIE5/Ou0XIg6CNdDHYAeQuc7BLZ2SW/E0MueAWQ6QnBoX3O0Kof3glrwWpPBP4PWoCYHC1EQik9B+CYdMarpAk8kb4VnY7Q9e5kc4YGKdRJflTXPr1RD9dWTe6FujEIKglsHmkBVjAhKwMnS0mAeL2lMG+tJ6VU31+8JJSLdfBgtjPs/8MJwuxn4gsnsXcZoi8M5kxEm9l/X+3E9yWZn24fgeHd3Yjkfo6VjVlzxQuuRGGCyRELuBgD3O2S3+2hgj7P8P4XhoJS9pl527kJXcygTg7m0g0BGTVQB0Aq/m1PWWiCbqc4ZmL+lBYY769mBM63x5dgLgMZr2rOi3b8hcRBqF96jSIsiHLlwe7xZeb2ff+0lMe9dF2Pr0RDWkNG1x0TwU3H8mivwhpTtaC1qwY4mfUMitvF0P6z+07h0Co5AoIRUkBbXPpVnl/Jj13LXulC3aUKoI85eZoYVOSQql6CqRyTphdRYtiIViechgGACykd7JFGwj36BLu/Ftk/hmcw3t9ghgPrNE4614p/"
     }
   ];
 
@@ -145,27 +179,33 @@
       if (!pass) return;
       button.disabled = true;
       result.className = "";
-      result.textContent = "Проверка...";
+      result.textContent = lang() === "en" ? "Checking..." : "Проверка...";
 
       const secret = await unlock(pass);
       button.disabled = false;
 
       if (secret) {
         result.className = "ok";
-        result.textContent = "Доступ разрешён.";
-        const box = document.createElement("div");
-        box.className = "secret";
-        const title = document.createElement("b");
-        title.textContent = secret.title;
-        box.append(title, document.createElement("br"), secret.text);
-        result.after(box);
+        result.textContent = lang() === "en" ? "Access granted." : "Доступ разрешён.";
+        // текст на обоих языках: показывается выбранный
+        [["ru", secret.title, secret.text], ["en", secret.title_en || secret.title, secret.text_en || secret.text]]
+          .forEach(([l, head, body]) => {
+            const box = document.createElement("div");
+            box.className = "secret";
+            box.setAttribute("data-l", l);
+            const title = document.createElement("b");
+            title.textContent = head;
+            box.append(title, document.createElement("br"), body);
+            result.after(box);
+          });
         form.remove();
         try { localStorage.setItem("blockhaven_unlocked", "1"); } catch (err) { /* нет доступа */ }
       } else {
         attempts++;
+        const en = lang() === "en";
         result.textContent = attempts >= 3
-          ? "Неверный пароль. Он видит, что ты пытаешься."
-          : "Неверный пароль.";
+          ? (en ? "Wrong password. He sees you trying." : "Неверный пароль. Он видит, что ты пытаешься.")
+          : (en ? "Wrong password." : "Неверный пароль.");
         form.classList.remove("shake");
         void form.offsetWidth;
         form.classList.add("shake");

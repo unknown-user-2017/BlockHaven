@@ -16,8 +16,47 @@
     typingMinMs: 1300,
     typingMaxMs: 3200
   };
-  // Все фразы Unknown лежат в файле unknown-replies.js
-  const R = window.UNKNOWN_REPLIES || { topics: [], generic: {}, visits: {} };
+  // Фразы Unknown: unknown-replies.js (русский) и unknown-replies-en.js (английский)
+  const EMPTY = { topics: [], generic: {}, visits: {} };
+  const REPLIES = {
+    ru: window.UNKNOWN_REPLIES || EMPTY,
+    en: window.UNKNOWN_REPLIES_EN || window.UNKNOWN_REPLIES || EMPTY
+  };
+
+  // Надписи чата на двух языках
+  const UI = {
+    ru: {
+      chat: "Приватный чат", sub: "Архив 2017 · Сообщения сохраняются",
+      online: "Unknown: в сети", offline: "Unknown: не в сети",
+      placeholder: "Написать сообщение...", send: "Отправить", close: "Закрыть чат", toggle: "Чат",
+      typing: "Unknown печатает...", you: "Вы",
+      connected: "Игрок Unknown подключился", disconnected: "Игрок Unknown отключился",
+      deactivated: "Сервер деактивирован"
+    },
+    en: {
+      chat: "Private chat", sub: "Archive 2017 · Messages are saved",
+      online: "Unknown: online", offline: "Unknown: offline",
+      placeholder: "Write a message...", send: "Send", close: "Close chat", toggle: "Chat",
+      typing: "Unknown is typing...", you: "You",
+      connected: "Player Unknown joined", disconnected: "Player Unknown left",
+      deactivated: "Server deactivated"
+    }
+  };
+
+  // Старые сообщения архивного чата (2017)
+  const ARCHIVE = [
+    { name: "Daniel_77", time: "12.03.2017 22:14", ru: "Сервер пустой сегодня.", en: "The server is empty today." },
+    { name: "xX_Shadow_Xx", time: "12.03.2017 22:31", ru: "Я видел кого-то у портала.", en: "I saw someone by the portal." },
+    { name: "StillHere", time: "12.03.2017 22:40", ru: "Конкурс на лучшую постройку до пятницы.", en: "Best build contest until Friday." },
+    { name: "PixelFox", time: "12.03.2017 23:01", ru: "Кто идёт в Энд?", en: "Who's going to the End?" },
+    { name: "NoName_77", time: "13.03.2017 00:12", ru: "Не ходите одни.", en: "Don't go alone." },
+    { name: "SYSTEM", time: "13.03.2017 01:02", sys: "connected" },
+    { name: "Unknown", time: "13.03.2017 01:04", ru: "Вы всё ещё здесь?", en: "Are you still here?", unknown: true },
+    { name: "Daniel_77", time: "13.03.2017 01:06", ru: "Кто ты?", en: "Who are you?" },
+    { name: "Unknown", time: "13.03.2017 01:08", ru: "Просто человек, который тоже иногда заходит сюда.", en: "Just a person who sometimes comes here too.", unknown: true },
+    { name: "SYSTEM", time: "14.08.2017 03:41", sys: "deactivated" },
+    { name: "Unknown", time: "14.08.2017 03:42", ru: "Я ещё здесь.", en: "I'm still here.", unknown: true }
+  ];
   // =====================================================
 
   const CHAT_KEY = "blockhaven_chat";
@@ -30,22 +69,28 @@
     [CHAT_KEY, STATE_KEY, USED_KEY, "blockhaven_unlocked"].forEach(k => localStorage.removeItem(k));
   }
 
+  function lang() {
+    return window.BlockHavenLang ? window.BlockHavenLang() :
+      (document.documentElement.getAttribute("data-lang") === "en" ? "en" : "ru");
+  }
+  function ui(key) { return UI[lang()][key]; }
+  function R() { return REPLIES[lang()]; }
+
   // ===== Разметка =====
   const chat = document.createElement("aside");
   chat.className = "side-chat";
-  chat.setAttribute("aria-label", "Приватный чат");
   chat.innerHTML = `
     <div class="chat-header">
-      <button class="chat-close" type="button" aria-label="Закрыть чат">✕</button>
-      <div class="chat-title">Приватный чат · <b>BlockHaven</b></div>
-      <div class="chat-sub">Архив 2017 · Сообщения сохраняются</div>
-      <div class="chat-status" id="unknownStatus"><span class="dot"></span><span class="label">Unknown: не в сети</span></div>
+      <button class="chat-close" type="button">✕</button>
+      <div class="chat-title"><span class="t-chat"></span> · <b>BlockHaven</b></div>
+      <div class="chat-sub"></div>
+      <div class="chat-status" id="unknownStatus"><span class="dot"></span><span class="label"></span></div>
     </div>
     <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
     <div class="chat-input-area">
       <form class="chat-form" id="chatForm" autocomplete="off">
-        <input type="text" id="chatInput" placeholder="Написать сообщение..." maxlength="300" aria-label="Сообщение">
-        <button type="submit" aria-label="Отправить">➤</button>
+        <input type="text" id="chatInput" maxlength="300">
+        <button type="submit">➤</button>
       </form>
       <div class="typing" id="typingIndicator"></div>
     </div>
@@ -56,7 +101,7 @@
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "chat-toggle";
-  toggle.innerHTML = `Чат<span class="badge">1</span>`;
+  toggle.innerHTML = `<span class="t-toggle"></span><span class="badge">1</span>`;
   document.body.appendChild(toggle);
 
   const messagesEl = document.getElementById("chatMessages");
@@ -64,6 +109,21 @@
   const inputEl = document.getElementById("chatInput");
   const formEl = document.getElementById("chatForm");
   const statusEl = document.getElementById("unknownStatus");
+  const closeEl = chat.querySelector(".chat-close");
+  const sendEl = formEl.querySelector("button");
+
+  function applyUi() {
+    chat.setAttribute("aria-label", ui("chat"));
+    chat.querySelector(".t-chat").textContent = ui("chat");
+    chat.querySelector(".chat-sub").textContent = ui("sub");
+    closeEl.setAttribute("aria-label", ui("close"));
+    sendEl.setAttribute("aria-label", ui("send"));
+    inputEl.placeholder = ui("placeholder");
+    inputEl.setAttribute("aria-label", ui("placeholder"));
+    toggle.querySelector(".t-toggle").textContent = ui("toggle");
+    if (typingEl.textContent) typingEl.textContent = ui("typing");
+  }
+  applyUi();
 
   // На телефоне чат открывается кнопкой
   toggle.addEventListener("click", () => {
@@ -72,7 +132,7 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
     inputEl.focus();
   });
-  chat.querySelector(".chat-close").addEventListener("click", () => {
+  closeEl.addEventListener("click", () => {
     document.body.classList.remove("chat-open");
   });
 
@@ -100,7 +160,7 @@
 
   let chatHistory = readJson(CHAT_KEY, []);
   if (!Array.isArray(chatHistory)) chatHistory = [];
-  // { onlineUntil: время ухода (мс), gone: ушёл навсегда, lastTopic, asked: сколько написал посетитель }
+  // { onlineUntil: время ухода (мс), gone: ушёл навсегда, lastTopic, lastText, asked }
   let state = readJson(STATE_KEY, {});
   if (!state || typeof state !== "object") state = {};
   let used = readJson(USED_KEY, {});
@@ -111,60 +171,67 @@
   }
 
   function now() {
-    return new Date().toLocaleString("ru-RU", {
+    return new Date().toLocaleString(lang() === "en" ? "en-GB" : "ru-RU", {
       day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
-    }).replace(",", "");
+    }).replace(",", "").replace(/\//g, ".");
   }
 
-  function addMessage(msg, store = true) {
+  /** Сообщения архива и системные пишутся на текущем языке сайта. */
+  function view(msg) {
+    if (msg.arch != null && ARCHIVE[msg.arch]) {
+      const a = ARCHIVE[msg.arch];
+      return { name: a.name, time: a.time, text: a.sys ? UI[lang()][a.sys] : a[lang()], system: !!a.sys, unknown: !!a.unknown };
+    }
+    return {
+      name: msg.you ? ui("you") : msg.name,
+      time: msg.time,
+      text: msg.sys ? UI[lang()][msg.sys] : msg.text,
+      system: !!msg.system || !!msg.sys,
+      unknown: !!msg.unknown,
+      you: !!msg.you
+    };
+  }
+
+  function render(msg) {
+    const v = view(msg);
     const div = document.createElement("div");
-    div.className = "chat-msg" +
-      (msg.system ? " system" : "") +
-      (msg.unknown ? " unknown" : "") +
-      (msg.you ? " you" : "");
+    div.className = "chat-msg" + (v.system ? " system" : "") + (v.unknown ? " unknown" : "") + (v.you ? " you" : "");
 
     // textContent, а не innerHTML: текст из чата не может стать кодом на странице
     const name = document.createElement("span");
     name.className = "name";
-    name.textContent = msg.name;
+    name.textContent = v.name;
     const time = document.createElement("span");
     time.className = "time";
-    time.textContent = msg.time;
+    time.textContent = v.time;
     const text = document.createElement("span");
     text.className = "text";
-    text.textContent = String(msg.text);
+    text.textContent = String(v.text);
     div.append(name, time, text);
 
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
-
-    if (store) {
-      chatHistory.push(msg);
-      if (chatHistory.length > 80) chatHistory.shift();   // храним последние 80
-      save(CHAT_KEY, chatHistory);
-      if (msg.unknown && !chatVisible()) toggle.classList.add("unread");
-    }
   }
 
-  // Если есть сохранённые — показываем их, иначе архив
-  if (chatHistory.length > 0) {
-    chatHistory.forEach(msg => addMessage(msg, false));
-  } else {
-    [
-      { name: "Daniel_77", time: "12.03.2017 22:14", text: "Сервер пустой сегодня." },
-      { name: "xX_Shadow_Xx", time: "12.03.2017 22:31", text: "Я видел кого-то у портала." },
-      { name: "StillHere", time: "12.03.2017 22:40", text: "Конкурс на лучшую постройку до пятницы." },
-      { name: "PixelFox", time: "12.03.2017 23:01", text: "Кто идёт в Энд?" },
-      { name: "NoName_77", time: "13.03.2017 00:12", text: "Не ходите одни." },
-      { name: "SYSTEM", time: "13.03.2017 01:02", text: "Игрок Unknown подключился", system: true },
-      { name: "Unknown", time: "13.03.2017 01:04", text: "Вы всё ещё здесь?", unknown: true },
-      { name: "Daniel_77", time: "13.03.2017 01:06", text: "Кто ты?" },
-      { name: "Unknown", time: "13.03.2017 01:08", text: "Просто человек, который тоже иногда заходит сюда.", unknown: true },
-      { name: "SYSTEM", time: "14.08.2017 03:41", text: "Сервер деактивирован", system: true },
-      { name: "Unknown", time: "14.08.2017 03:42", text: "Я ещё здесь.", unknown: true }
-    ].forEach(msg => addMessage(msg, true));
-    toggle.classList.remove("unread");
+  function addMessage(msg) {
+    render(msg);
+    chatHistory.push(msg);
+    if (chatHistory.length > 80) chatHistory.shift();   // храним последние 80
+    save(CHAT_KEY, chatHistory);
+    if (msg.unknown && !chatVisible()) toggle.classList.add("unread");
   }
+
+  function renderAll() {
+    messagesEl.textContent = "";
+    chatHistory.forEach(render);
+  }
+
+  // Новый посетитель видит старый архивный чат
+  if (chatHistory.length === 0) {
+    chatHistory = ARCHIVE.map((_, i) => ({ arch: i }));
+    save(CHAT_KEY, chatHistory);
+  }
+  renderAll();
 
   // ===================================================================
   //  В сети / не в сети
@@ -179,7 +246,7 @@
 
   function setStatus(online) {
     statusEl.classList.toggle("online", online);
-    statusEl.querySelector(".label").textContent = online ? "Unknown: в сети" : "Unknown: не в сети";
+    statusEl.querySelector(".label").textContent = online ? ui("online") : ui("offline");
     // «Онлайн: 0» в шапке превращается в 1, пока он здесь
     document.querySelectorAll("[data-online]").forEach(el => {
       el.textContent = online ? "1" : "0";
@@ -192,7 +259,7 @@
       Math.random() * (CONFIG.onlineMaxMinutes - CONFIG.onlineMinMinutes);
     state.onlineUntil = Date.now() + minutes * 60 * 1000;
     saveState();
-    addMessage({ name: "SYSTEM", time: now(), text: "Игрок Unknown подключился", system: true });
+    addMessage({ name: "SYSTEM", time: now(), sys: "connected" });
     startOnline();
   }
 
@@ -201,7 +268,7 @@
     const left = Math.max(0, state.onlineUntil - Date.now());
     // иногда прощается за несколько секунд до ухода
     if (left > 12000 && Math.random() < 0.5) {
-      timers.push(setTimeout(() => say(pick("farewell", R.farewell), true), left - 7000));
+      timers.push(setTimeout(() => say(() => pick("farewell", R().farewell), true), left - 7000));
     }
     timers.push(setTimeout(goOffline, left));
     timers.push(setTimeout(randomVisit, CONFIG.firstVisitMs));
@@ -215,7 +282,7 @@
     timers.forEach(clearTimeout);
     typingEl.textContent = "";
     setStatus(false);
-    addMessage({ name: "SYSTEM", time: now(), text: "Игрок Unknown отключился", system: true });
+    addMessage({ name: "SYSTEM", time: now(), sys: "disconnected" });
     if (chatVisible()) {
       chat.classList.add("glitch");
       setTimeout(() => chat.classList.remove("glitch"), 1300);
@@ -232,6 +299,13 @@
       typingEl.textContent = "";
       setStatus(false);
     }
+  });
+
+  // Переключили язык — перерисовываем чат
+  document.addEventListener("blockhaven:lang", () => {
+    applyUi();
+    renderAll();
+    setStatus(isOnline());
   });
 
   // При загрузке страницы
@@ -260,6 +334,7 @@
   /** Случайная фраза из списка, без повторов, пока список не кончится. */
   function pick(key, list) {
     if (!list || !list.length) return null;
+    key = lang() + ":" + key;
     let seen = Array.isArray(used[key]) ? used[key].filter(i => i < list.length) : [];
     if (seen.length >= list.length) seen = [];
     const free = list.map((_, i) => i).filter(i => !seen.includes(i));
@@ -272,10 +347,11 @@
 
   function normalize(text) {
     return String(text).toLowerCase().replace(/ё/g, "е")
-      .replace(/\){2,}|\(\(+/g, " хаха ")                // ))) — смех
-      .replace(/(\d)[.:\/](\d)/g, "$1.$2")                 // 14.03, 03:41
+      .replace(/['’`]/g, "")                                // don't → dont
+      .replace(/\){2,}|\(\(+/g, " хаха ")                   // ))) — смех
+      .replace(/(\d)[.:\/](\d)/g, "$1.$2")                  // 14.03, 03:41
       .replace(/[^\p{L}\p{N}.\s]/gu, " ")
-      .replace(/\.(?!\d)|(?<!\d)\./g, " ")                // точки оставляем только в датах
+      .replace(/\.(?!\d)|(?<!\d)\./g, " ")                  // точки оставляем только в датах
       .replace(/\s+/g, " ").trim();
   }
 
@@ -284,18 +360,28 @@
   }
 
   function matches(key, norm, tokens) {
-    if (key[0] === "^") return tokens.some(t => t.startsWith(key.slice(1)));
-    if (key[0] === "=") return tokens.includes(key.slice(1));
-    if (key[0] === "!") return tokensOf(norm).join(" ") === key.slice(1);
-    return (" " + norm + " ").includes(key);
+    const k = key.replace(/['’`]/g, "").toLowerCase();
+    if (k[0] === "^") return tokens.some(t => t.startsWith(k.slice(1)));
+    if (k[0] === "=") return tokens.includes(k.slice(1));
+    if (k[0] === "!") return tokens.join(" ") === k.slice(1);
+    return (" " + norm + " ").includes(k);
   }
 
-  function findTopic(norm, tokens) {
-    for (const topic of R.topics) {
+  function findIn(set, norm, tokens) {
+    for (const topic of set.topics) {
       if (topic.onlyShort && tokens.length > 3) continue;
       if (topic.keys.some(k => matches(k, norm, tokens))) return topic;
     }
     return null;
+  }
+
+  /** Ищем тему сначала по словам выбранного языка, потом второго; отвечаем всегда на выбранном. */
+  function findTopic(norm, tokens) {
+    const mine = R();
+    const other = lang() === "en" ? REPLIES.ru : REPLIES.en;
+    const found = findIn(mine, norm, tokens) || findIn(other, norm, tokens);
+    if (!found) return null;
+    return mine.topics.find(t => t.id === found.id) || found;
   }
 
   // ===== Шифр Цезаря =====
@@ -329,9 +415,13 @@
     return !/[а-яё]/i.test(text) && /[a-z]{2,}/i.test(text);
   }
 
+  // слова-вопросы: где угодно в сообщении / только в начале (английские is, do, can...)
+  const Q_ANY = ["кто", "что", "где", "когда", "зачем", "почему", "как", "какой", "какая", "сколько", "чей", "ли",
+                 "куда", "откуда", "who", "what", "where", "when", "why", "how", "which", "whose"];
+  const Q_START = ["is", "are", "do", "does", "did", "can", "will", "would", "could", "have", "was", "were"];
+
   function isQuestion(text, tokens) {
-    const qWords = ["кто", "что", "где", "когда", "зачем", "почему", "как", "какой", "какая", "сколько", "чей", "ли", "куда", "откуда"];
-    return text.includes("?") || tokens.some(t => qWords.includes(t));
+    return text.includes("?") || Q_START.includes(tokens[0]) || tokens.some(t => Q_ANY.includes(t));
   }
 
   function isNight() {
@@ -341,6 +431,7 @@
 
   /** Главная функция: что ответит Unknown на сообщение посетителя. */
   function getReply(text) {
+    const set = R();
     const norm = normalize(text);
     const tokens = tokensOf(norm);
     const last = state.lastText;
@@ -348,44 +439,46 @@
     state.asked = (state.asked || 0) + 1;
 
     // то же сообщение второй раз подряд
-    if (last && last === norm && norm.length > 1) return pick("repeat", R.repeat);
+    if (last && last === norm && norm.length > 1) return pick("repeat", set.repeat);
 
     if (isDecodedNote(norm)) {
       state.lastTopic = "cipher";
-      return pick("decoded", R.decoded);
+      return pick("decoded", set.decoded);
     }
-    if (isCaesar(text)) return shift(pick("caesar", R.caesar), 3);
+    if (isCaesar(text)) return shift(pick("caesar", set.caesar), 3);
 
     // только знаки, без слов
-    if (!tokens.length) return pick("short", R.generic.short);
+    if (!tokens.length) return pick("short", set.generic.short);
 
     const topic = findTopic(norm, tokens);
     if (topic) {
       state.lastTopic = topic.id;
       const unlocked = localStorage.getItem("blockhaven_unlocked") === "1";
       if (unlocked && (topic.id === "michael" || topic.id === "truth" || topic.id === "password") && Math.random() < 0.6) {
-        return pick("afterUnlock", R.afterUnlock);
+        return pick("afterUnlock", set.afterUnlock);
       }
       return pick("topic:" + topic.id, topic.replies);
     }
 
-    // переспросил: «почему?», «и?», «в смысле»
-    const prev = R.topics.find(t => t.id === state.lastTopic);
+    // переспросил: «почему?», «и?», «в смысле», "why?"
+    const prev = set.topics.find(t => t.id === state.lastTopic);
     const joined = tokens.join(" ");
+    const followWords = (REPLIES.ru.followupWords || []).concat(REPLIES.en.followupWords || []);
     if (prev && prev.followups && tokens.length <= 3 &&
-        (R.followupWords || []).some(w => joined === w || joined.startsWith(w + " ") || tokens[0] === w)) {
+        followWords.some(w => joined === w || joined.startsWith(w + " ") || tokens[0] === w)) {
       return pick("follow:" + prev.id, prev.followups);
     }
 
-    if (isEnglish(text)) return pick("english", R.english);
+    // на русской версии английский текст — особые ответы
+    if (lang() === "ru" && isEnglish(text) && set.english) return pick("english", set.english);
 
     state.lastTopic = null;
-    if (tokens.length <= 1 && norm.length <= 3) return pick("short", R.generic.short);
-    if (isNight() && Math.random() < 0.3) return pick("night", R.generic.night);
-    if (state.asked >= 8 && Math.random() < 0.35) return pick("late", R.generic.late);
+    if (tokens.length <= 1 && norm.length <= 3) return pick("short", set.generic.short);
+    if (isNight() && Math.random() < 0.3) return pick("night", set.generic.night);
+    if (state.asked >= 8 && Math.random() < 0.35) return pick("late", set.generic.late);
     return isQuestion(text, tokens)
-      ? pick("question", R.generic.question)
-      : pick("statement", R.generic.statement);
+      ? pick("question", set.generic.question)
+      : pick("statement", set.generic.statement);
   }
 
   // ===== Отправка сообщения =====
@@ -393,7 +486,7 @@
     e.preventDefault();
     const text = inputEl.value.trim().slice(0, 300);
     if (!text) return;
-    addMessage({ name: "Вы", time: now(), text: text, you: true });
+    addMessage({ name: "", time: now(), text: text, you: true });
     inputEl.value = "";
 
     // Ушёл — больше не отвечает. Никогда.
@@ -403,7 +496,7 @@
     const reply = getReply(text) || "...";
     saveState();
     await sleep(400 + Math.random() * 600);
-    if (isOnline()) typingEl.textContent = "Unknown печатает...";
+    if (isOnline()) typingEl.textContent = ui("typing");
     // чем длиннее ответ, тем дольше «печатает»
     const typing = Math.min(CONFIG.typingMaxMs, CONFIG.typingMinMs + reply.length * 25) + Math.random() * 600;
     await sleep(typing);
@@ -418,27 +511,29 @@
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  /** Unknown пишет сам. */
-  function say(text, force) {
-    if (!text || !isOnline() || (busy && !force)) return;
+  /** Unknown пишет сам. Фраза выбирается в момент отправки — на том языке, что выбран тогда. */
+  function say(getText, force) {
+    if (!isOnline() || (busy && !force)) return;
     busy = true;
-    typingEl.textContent = "Unknown печатает...";
+    typingEl.textContent = ui("typing");
     timers.push(setTimeout(() => {
       typingEl.textContent = "";
       busy = false;
-      if (!isOnline()) return;
+      const text = getText();
+      if (!text || !isOnline()) return;
       addMessage({ name: "Unknown", time: now(), text: text, unknown: true });
     }, 1500 + Math.random() * 1200));
   }
 
   // ===== Unknown иногда пишет сам (только пока в сети) =====
   function randomVisit() {
-    const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-    const forPage = (R.visits || {})[page];
-    const text = forPage && Math.random() < 0.5
-      ? pick("visit:" + page, forPage)
-      : pick("visit:any", (R.visits || {}).any);
-    say(text, false);
+    say(() => {
+      const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+      const visits = R().visits || {};
+      return visits[page] && Math.random() < 0.5
+        ? pick("visit:" + page, visits[page])
+        : pick("visit:any", visits.any);
+    }, false);
   }
 
   function scheduleVisit() {

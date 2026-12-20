@@ -3,9 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BlockHaven — Архив сервера (2017)</title>
-  <meta name="description" content="Архив приватного сервера Minecraft BlockHaven, закрытого 14 августа 2017 года.">
+  <title data-ru="BlockHaven — Архив сервера (2017)" data-en="BlockHaven — Server archive (2017)">BlockHaven — Архив сервера (2017)</title>
+  <meta name="description" content="Архив приватного сервера Minecraft BlockHaven, закрытого 14 августа 2017 года. / Archive of the private Minecraft server BlockHaven, closed on August 14, 2017.">
   <meta name="theme-color" content="#0a0b0c">
+  <script>
+    // язык ставим сразу, чтобы страница не мигала другим языком
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("blockhaven_lang"); } catch (e) {}
+      if (l !== "ru" && l !== "en") l = /^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en";
+      document.documentElement.lang = l;
+      document.documentElement.setAttribute("data-lang", l);
+    })();
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,73 +26,80 @@
   <div class="wrapper">
 
     <header class="site-header">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ru">RU</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
       <div class="logo"><a href="index.html">BlockHaven</a></div>
-      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="subtitle"><span data-l="ru">Приватный сервер Minecraft · Архив 2017</span><span data-l="en">Private Minecraft server · Archive 2017</span></div>
       <div class="status-bar">
-        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
-        <span>Последнее обновление: <b>14.08.2017</b></span>
-        <span>Онлайн: <b data-online>0</b></span>
+        <span><span data-l="ru">Статус</span><span data-l="en">Status</span>: <b class="dead"><span data-l="ru">ДЕАКТИВИРОВАН</span><span data-l="en">DEACTIVATED</span></b></span>
+        <span><span data-l="ru">Последнее обновление</span><span data-l="en">Last update</span>: <b>14.08.2017</b></span>
+        <span><span data-l="ru">Онлайн</span><span data-l="en">Online</span>: <b data-online>0</b></span>
       </div>
     </header>
 
     <div class="notice">
-      ⚠ Сайт сервера деактивирован. Архив сохранён для истории. Новые сообщения запрещены.
+      ⚠ <span data-l="ru">Сайт сервера деактивирован. Архив сохранён для истории. Новые сообщения запрещены.</span><span data-l="en">The server website has been deactivated. The archive is kept for history. New messages are not allowed.</span>
     </div>
 
     <nav class="main-nav">
-      <a href="index.html">Главная</a>
-      <a href="discussion.html">Обсуждение</a>
-      <a href="notes.html">Заметки</a>
+      <a href="index.html"><span data-l="ru">Главная</span><span data-l="en">Home</span></a>
+      <a href="discussion.html"><span data-l="ru">Обсуждение</span><span data-l="en">Discussion</span></a>
+      <a href="notes.html"><span data-l="ru">Заметки</span><span data-l="en">Notes</span></a>
       <a href="news.html">News Archive</a>
       <a href="messages.html">Messages</a>
       <a href="restricted.html">Restricted Files</a>
     </nav>
 
     <section class="section">
-      <h2>Архив сервера</h2>
-      <p>Сервер BlockHaven был закрыт 14 августа 2017 года. Все материалы сохранены. Новые сообщения запрещены.</p>
+      <h2><span data-l="ru">Архив сервера</span><span data-l="en">Server archive</span></h2>
+
+      <p><span data-l="ru">Сервер BlockHaven был закрыт 14 августа 2017 года. Все материалы сохранены. Новые сообщения запрещены.</span><span data-l="en">The BlockHaven server was closed on August 14, 2017. All materials are preserved. New messages are not allowed.</span></p>
 
       <div class="terminal">
-        <div>Последнее сообщение: <span class="msg">14.08.2017 03:41</span></div>
-        <div>UNKNOWN: <span class="msg">Ты ищешь?</span> <span class="cursor"></span></div>
+        <div><span data-l="ru">Последнее сообщение</span><span data-l="en">Last message</span>: <span class="msg">14.08.2017 03:41</span></div>
+        <div>UNKNOWN: <span class="msg"><span data-l="ru">Ты ищешь?</span><span data-l="en">Are you searching?</span></span> <span class="cursor"></span></div>
       </div>
     </section>
 
     <section class="section">
-      <h2>Разделы архива</h2>
+      <h2><span data-l="ru">Разделы архива</span><span data-l="en">Archive sections</span></h2>
+
       <div class="cards">
         <a class="card" href="discussion.html">
-          <div class="card-title">Обсуждение</div>
-          <div class="card-meta">Форум игроков · тема закрыта</div>
+          <div class="card-title"><span data-l="ru">Обсуждение</span><span data-l="en">Discussion</span></div>
+          <div class="card-meta"><span data-l="ru">Форум игроков · тема закрыта</span><span data-l="en">Player forum · thread closed</span></div>
         </a>
         <a class="card" href="notes.html">
-          <div class="card-title">Заметки</div>
-          <div class="card-meta">3 файла · один зашифрован</div>
+          <div class="card-title"><span data-l="ru">Заметки</span><span data-l="en">Notes</span></div>
+          <div class="card-meta"><span data-l="ru">3 файла · один зашифрован</span><span data-l="en">3 files · one encrypted</span></div>
         </a>
         <a class="card" href="news.html">
           <div class="card-title">News Archive</div>
-          <div class="card-meta">Вырезки из новостей · 2017</div>
+          <div class="card-meta"><span data-l="ru">Вырезки из новостей · 2017</span><span data-l="en">Newspaper clippings · 2017</span></div>
         </a>
         <a class="card" href="messages.html">
           <div class="card-title">Messages</div>
-          <div class="card-meta">Личные сообщения · архив повреждён</div>
+          <div class="card-meta"><span data-l="ru">Личные сообщения · архив повреждён</span><span data-l="en">Private messages · archive corrupted</span></div>
         </a>
         <a class="card warn" href="restricted.html">
           <div class="card-title">Restricted Files</div>
-          <div class="card-meta">🔒 Требуется пароль</div>
+          <div class="card-meta"><span data-l="ru">🔒 Требуется пароль</span><span data-l="en">🔒 Password required</span></div>
         </a>
       </div>
     </section>
 
     <footer class="site-footer">
-      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-      <div>2017 · Все материалы вымышлены.</div>
+      <div><span data-l="ru">BlockHaven — архив сервера. Не является реальным сервером.</span><span data-l="en">BlockHaven is a server archive. It is not a real server.</span></div>
+      <div><span data-l="ru">2017 · Все материалы вымышлены.</span><span data-l="en">2017 · All content is fictional.</span></div>
     </footer>
 
   </div>
 
   <script src="site.js"></script>
   <script src="unknown-replies.js"></script>
+  <script src="unknown-replies-en.js"></script>
   <script src="chat.js"></script>
 </body>
 </html>

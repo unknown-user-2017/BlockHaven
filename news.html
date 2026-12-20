@@ -3,9 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>News Archive — BlockHaven</title>
-  <meta name="description" content="Новости о сервере BlockHaven, 2017.">
+  <title data-ru="News Archive — BlockHaven" data-en="News Archive — BlockHaven">News Archive — BlockHaven</title>
+  <meta name="description" content="Новости о сервере BlockHaven, 2017. / News about the BlockHaven server, 2017.">
   <meta name="theme-color" content="#0a0b0c">
+  <script>
+    // язык ставим сразу, чтобы страница не мигала другим языком
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("blockhaven_lang"); } catch (e) {}
+      if (l !== "ru" && l !== "en") l = /^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en";
+      document.documentElement.lang = l;
+      document.documentElement.setAttribute("data-lang", l);
+    })();
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,55 +26,61 @@
   <div class="wrapper">
 
     <header class="site-header">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ru">RU</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
       <div class="logo"><a href="index.html">BlockHaven</a></div>
-      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="subtitle"><span data-l="ru">Приватный сервер Minecraft · Архив 2017</span><span data-l="en">Private Minecraft server · Archive 2017</span></div>
       <div class="status-bar">
-        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
-        <span>Последнее обновление: <b>14.08.2017</b></span>
-        <span>Онлайн: <b data-online>0</b></span>
+        <span><span data-l="ru">Статус</span><span data-l="en">Status</span>: <b class="dead"><span data-l="ru">ДЕАКТИВИРОВАН</span><span data-l="en">DEACTIVATED</span></b></span>
+        <span><span data-l="ru">Последнее обновление</span><span data-l="en">Last update</span>: <b>14.08.2017</b></span>
+        <span><span data-l="ru">Онлайн</span><span data-l="en">Online</span>: <b data-online>0</b></span>
       </div>
     </header>
 
     <nav class="main-nav">
-      <a href="index.html">Главная</a>
-      <a href="discussion.html">Обсуждение</a>
-      <a href="notes.html">Заметки</a>
+      <a href="index.html"><span data-l="ru">Главная</span><span data-l="en">Home</span></a>
+      <a href="discussion.html"><span data-l="ru">Обсуждение</span><span data-l="en">Discussion</span></a>
+      <a href="notes.html"><span data-l="ru">Заметки</span><span data-l="en">Notes</span></a>
       <a href="news.html">News Archive</a>
       <a href="messages.html">Messages</a>
       <a href="restricted.html">Restricted Files</a>
     </nav>
 
     <section class="section">
-      <h2>News Archive</h2>
+      <h2><span data-l="ru">News Archive</span><span data-l="en">News Archive</span></h2>
 
       <article class="clip">
         <div class="clip-source"><span>The Local Chronicle</span><span>15.03.2017</span></div>
-        <h3>Закрытие небольшого игрового сообщества после загадочного инцидента.</h3>
-        <p>Администрация приватного сервера объявила о временном закрытии после серии странных событий. Игроки жалуются на неизвестного пользователя, который появляется только в одиночных сессиях.</p>
+        <h3><span data-l="ru">Закрытие небольшого игрового сообщества после загадочного инцидента.</span><span data-l="en">Small gaming community shuts down after a mysterious incident.</span></h3>
+        <p><span data-l="ru">Администрация приватного сервера объявила о временном закрытии после серии странных событий. Игроки жалуются на неизвестного пользователя, который появляется только в одиночных сессиях.</span><span data-l="en">The administration of a private server has announced a temporary shutdown after a series of strange events. Players complain about an unknown user who appears only in solo sessions.</span></p>
       </article>
 
       <article class="clip">
         <div class="clip-source"><span>Archive Record</span><span>02.04.2017</span></div>
-        <h3>Пропал без вести.</h3>
-        <p>Игрок под ником Daniel_77 перестал выходить на связь. Последнее сообщение было отправлено 14 марта 2017 года. Родственники просят откликнуться всех, кто видел его в сети.</p>
+        <h3><span data-l="ru">Пропал без вести.</span><span data-l="en">Missing.</span></h3>
+        <p><span data-l="ru">Игрок под ником Daniel_77 перестал выходить на связь. Последнее сообщение было отправлено 14 марта 2017 года. Родственники просят откликнуться всех, кто видел его в сети.</span><span data-l="en">A player known as Daniel_77 has stopped responding. His last message was sent on March 14, 2017. His family asks anyone who saw him online to come forward.</span></p>
       </article>
 
       <article class="clip torn">
         <div class="clip-source"><span>Unknown Source</span><span class="corrupt">??.??.2017</span></div>
-        <h3>[дата повреждена]</h3>
-        <p>Тот, кто наблюдает, не является частью сервера. Он был здесь до нас. Он будет здесь после нас.</p>
+        <h3><span data-l="ru">[дата повреждена]</span><span data-l="en">[date corrupted]</span></h3>
+        <p><span data-l="ru">Тот, кто наблюдает, не является частью сервера. Он был здесь до нас. Он будет здесь после нас.</span><span data-l="en">The one who watches is not part of the server. He was here before us. He will be here after us.</span></p>
       </article>
+
     </section>
 
     <footer class="site-footer">
-      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-      <div>2017 · Все материалы вымышлены.</div>
+      <div><span data-l="ru">BlockHaven — архив сервера. Не является реальным сервером.</span><span data-l="en">BlockHaven is a server archive. It is not a real server.</span></div>
+      <div><span data-l="ru">2017 · Все материалы вымышлены.</span><span data-l="en">2017 · All content is fictional.</span></div>
     </footer>
 
   </div>
 
   <script src="site.js"></script>
   <script src="unknown-replies.js"></script>
+  <script src="unknown-replies-en.js"></script>
   <script src="chat.js"></script>
 </body>
 </html>

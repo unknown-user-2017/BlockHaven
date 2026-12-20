@@ -3,9 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Restricted Files — BlockHaven</title>
-  <meta name="description" content="Закрытые файлы сервера BlockHaven.">
+  <title data-ru="Restricted Files — BlockHaven" data-en="Restricted Files — BlockHaven">Restricted Files — BlockHaven</title>
+  <meta name="description" content="Закрытые файлы сервера BlockHaven. / Restricted files of the BlockHaven server.">
   <meta name="theme-color" content="#0a0b0c">
+  <script>
+    // язык ставим сразу, чтобы страница не мигала другим языком
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("blockhaven_lang"); } catch (e) {}
+      if (l !== "ru" && l !== "en") l = /^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en";
+      document.documentElement.lang = l;
+      document.documentElement.setAttribute("data-lang", l);
+    })();
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,48 +26,53 @@
   <div class="wrapper">
 
     <header class="site-header">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ru">RU</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
       <div class="logo"><a href="index.html">BlockHaven</a></div>
-      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="subtitle"><span data-l="ru">Приватный сервер Minecraft · Архив 2017</span><span data-l="en">Private Minecraft server · Archive 2017</span></div>
       <div class="status-bar">
-        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
-        <span>Последнее обновление: <b>14.08.2017</b></span>
-        <span>Онлайн: <b data-online>0</b></span>
+        <span><span data-l="ru">Статус</span><span data-l="en">Status</span>: <b class="dead"><span data-l="ru">ДЕАКТИВИРОВАН</span><span data-l="en">DEACTIVATED</span></b></span>
+        <span><span data-l="ru">Последнее обновление</span><span data-l="en">Last update</span>: <b>14.08.2017</b></span>
+        <span><span data-l="ru">Онлайн</span><span data-l="en">Online</span>: <b data-online>0</b></span>
       </div>
     </header>
 
     <nav class="main-nav">
-      <a href="index.html">Главная</a>
-      <a href="discussion.html">Обсуждение</a>
-      <a href="notes.html">Заметки</a>
+      <a href="index.html"><span data-l="ru">Главная</span><span data-l="en">Home</span></a>
+      <a href="discussion.html"><span data-l="ru">Обсуждение</span><span data-l="en">Discussion</span></a>
+      <a href="notes.html"><span data-l="ru">Заметки</span><span data-l="en">Notes</span></a>
       <a href="news.html">News Archive</a>
       <a href="messages.html">Messages</a>
       <a href="restricted.html">Restricted Files</a>
     </nav>
 
     <section class="section">
-      <h2>Restricted Files</h2>
+      <h2><span data-l="ru">Restricted Files</span><span data-l="en">Restricted Files</span></h2>
 
       <div class="locked-box">
-        <p class="lock-title">🔒 Доступ запрещён. Введите пароль.</p>
+        <p class="lock-title">🔒 <span data-l="ru">Доступ запрещён. Введите пароль.</span><span data-l="en">Access denied. Enter the password.</span></p>
         <form class="login" id="loginForm" autocomplete="off">
-          <input type="password" id="pass" placeholder="Пароль" aria-label="Пароль">
-          <button type="submit">Войти</button>
+          <input type="password" id="pass" data-ph-ru="Пароль" data-ph-en="Password" placeholder="Пароль" aria-label="Пароль">
+          <button type="submit"><span data-l="ru">Войти</span><span data-l="en">Log in</span></button>
         </form>
         <p id="result" role="status"></p>
       </div>
 
-      <p class="hint">Подсказка: ответ на вопрос, который задаёт тот, кто наблюдает.</p>
+      <p class="hint"><span data-l="ru">Подсказка: ответ на вопрос, который задаёт тот, кто наблюдает.</span><span data-l="en">Hint: the answer to the question asked by the one who watches.</span></p>
     </section>
 
     <footer class="site-footer">
-      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-      <div>2017 · Все материалы вымышлены.</div>
+      <div><span data-l="ru">BlockHaven — архив сервера. Не является реальным сервером.</span><span data-l="en">BlockHaven is a server archive. It is not a real server.</span></div>
+      <div><span data-l="ru">2017 · Все материалы вымышлены.</span><span data-l="en">2017 · All content is fictional.</span></div>
     </footer>
 
   </div>
 
   <script src="site.js"></script>
   <script src="unknown-replies.js"></script>
+  <script src="unknown-replies-en.js"></script>
   <script src="chat.js"></script>
 </body>
 </html>

@@ -3,9 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Заметки — BlockHaven</title>
-  <meta name="description" content="Заметки и логи сервера BlockHaven.">
+  <title data-ru="Заметки — BlockHaven" data-en="Notes — BlockHaven">Заметки — BlockHaven</title>
+  <meta name="description" content="Заметки и логи сервера BlockHaven. / BlockHaven server notes and logs.">
   <meta name="theme-color" content="#0a0b0c">
+  <script>
+    // язык ставим сразу, чтобы страница не мигала другим языком
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("blockhaven_lang"); } catch (e) {}
+      if (l !== "ru" && l !== "en") l = /^(ru|uk|be|kk)/i.test(navigator.language || "") ? "ru" : "en";
+      document.documentElement.lang = l;
+      document.documentElement.setAttribute("data-lang", l);
+    })();
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,62 +26,78 @@
   <div class="wrapper">
 
     <header class="site-header">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ru">RU</button>
+        <button type="button" data-set-lang="en">EN</button>
+      </div>
       <div class="logo"><a href="index.html">BlockHaven</a></div>
-      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="subtitle"><span data-l="ru">Приватный сервер Minecraft · Архив 2017</span><span data-l="en">Private Minecraft server · Archive 2017</span></div>
       <div class="status-bar">
-        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
-        <span>Последнее обновление: <b>14.08.2017</b></span>
-        <span>Онлайн: <b data-online>0</b></span>
+        <span><span data-l="ru">Статус</span><span data-l="en">Status</span>: <b class="dead"><span data-l="ru">ДЕАКТИВИРОВАН</span><span data-l="en">DEACTIVATED</span></b></span>
+        <span><span data-l="ru">Последнее обновление</span><span data-l="en">Last update</span>: <b>14.08.2017</b></span>
+        <span><span data-l="ru">Онлайн</span><span data-l="en">Online</span>: <b data-online>0</b></span>
       </div>
     </header>
 
     <nav class="main-nav">
-      <a href="index.html">Главная</a>
-      <a href="discussion.html">Обсуждение</a>
-      <a href="notes.html">Заметки</a>
+      <a href="index.html"><span data-l="ru">Главная</span><span data-l="en">Home</span></a>
+      <a href="discussion.html"><span data-l="ru">Обсуждение</span><span data-l="en">Discussion</span></a>
+      <a href="notes.html"><span data-l="ru">Заметки</span><span data-l="en">Notes</span></a>
       <a href="news.html">News Archive</a>
       <a href="messages.html">Messages</a>
       <a href="restricted.html">Restricted Files</a>
     </nav>
 
     <section class="section">
-      <h2>Заметки</h2>
+      <h2><span data-l="ru">Заметки</span><span data-l="en">Notes</span></h2>
 
       <div class="note">
         <div class="note-header">log_2017-03-12.txt</div>
-        <pre class="note-body">23:41 — игрок xX_Shadow_Xx подключился
+        <pre class="note-body" data-l="ru">23:41 — игрок xX_Shadow_Xx подключился
 23:42 — игрок Daniel_77 подключился
 23:43 — UNKNOWN игрок подключился
 23:44 — UNKNOWN игрок отключился
 23:45 — игрок xX_Shadow_Xx отключился</pre>
+        <pre class="note-body" data-l="en">23:41 — player xX_Shadow_Xx joined
+23:42 — player Daniel_77 joined
+23:43 — UNKNOWN player joined
+23:44 — UNKNOWN player left
+23:45 — player xX_Shadow_Xx left</pre>
       </div>
 
       <div class="note">
         <div class="note-header">note_from_admin.txt</div>
-        <pre class="note-body">Если ты это читаешь — значит, архив ещё жив.
+        <pre class="note-body" data-l="ru">Если ты это читаешь — значит, архив ещё жив.
 Не ищи меня в лесу. Ищи там, где хранят чужие воспоминания.</pre>
+        <pre class="note-body" data-l="en">If you're reading this, the archive is still alive.
+Don't look for me in the forest. Look where other people's memories are kept.</pre>
       </div>
 
       <div class="note">
         <div class="note-header">encrypted_note.txt</div>
-        <pre class="note-body">Wkh odvw sodbhu lv qrw rqh ri xv.
+        <pre class="note-body" data-l="ru">Wkh odvw sodbhu lv qrw rqh ri xv.
 Qrergb vwdbv khuh.
 
 (сдвиг 3)</pre>
+        <pre class="note-body" data-l="en">Wkh odvw sodbhu lv qrw rqh ri xv.
+Qrergb vwdbv khuh.
+
+(shift 3)</pre>
       </div>
 
-      <p class="hint">Одна из заметок зашифрована. Ключ — сдвиг 3 (шифр Цезаря).</p>
+      <p class="hint"><span data-l="ru">Одна из заметок зашифрована. Ключ — сдвиг 3 (шифр Цезаря).</span><span data-l="en">One of the notes is encrypted. The key is a shift of 3 (Caesar cipher).</span></p>
     </section>
 
     <footer class="site-footer">
-      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-      <div>2017 · Все материалы вымышлены.</div>
+      <div><span data-l="ru">BlockHaven — архив сервера. Не является реальным сервером.</span><span data-l="en">BlockHaven is a server archive. It is not a real server.</span></div>
+      <div><span data-l="ru">2017 · Все материалы вымышлены.</span><span data-l="en">2017 · All content is fictional.</span></div>
     </footer>
 
   </div>
 
   <script src="site.js"></script>
   <script src="unknown-replies.js"></script>
+  <script src="unknown-replies-en.js"></script>
   <script src="chat.js"></script>
 </body>
 </html>

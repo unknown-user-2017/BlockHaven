@@ -613,3 +613,28 @@ body.has-chat { padding-right: var(--chat-w); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== Языки: показываем только выбранный ===== */
+html:not([data-lang="en"]) [data-l="en"],
+html[data-lang="en"] [data-l="ru"] { display: none !important; }
+
+.lang-switch {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  border: 1px solid var(--line-2);
+  z-index: 1;
+}
+.lang-switch button {
+  background: transparent;
+  border: 0;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.lang-switch button + button { border-left: 1px solid var(--line-2); }
+.lang-switch button:hover { color: var(--accent-hi); }
+.lang-switch button.active { color: #000; background: var(--accent); }
