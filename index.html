@@ -2,19 +2,26 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BlockHaven — Архив сервера (2017)</title>
+  <meta name="description" content="Архив приватного сервера Minecraft BlockHaven, закрытого 14 августа 2017 года.">
+  <meta name="theme-color" content="#0a0b0c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Press+Start+2P&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="wrapper">
 
     <header class="site-header">
-      <div class="logo">BlockHaven</div>
+      <div class="logo"><a href="index.html">BlockHaven</a></div>
       <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
       <div class="status-bar">
-        <span>Статус: <b>ДЕАКТИВИРОВАН</b></span>
-        <span>Последнее обновление: 14.08.2017</span>
-        <span>Онлайн: 0</span>
+        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
+        <span>Последнее обновление: <b>14.08.2017</b></span>
+        <span>Онлайн: <b data-online>0</b></span>
       </div>
     </header>
 
@@ -23,6 +30,7 @@
     </div>
 
     <nav class="main-nav">
+      <a href="index.html">Главная</a>
       <a href="discussion.html">Обсуждение</a>
       <a href="notes.html">Заметки</a>
       <a href="news.html">News Archive</a>
@@ -32,7 +40,38 @@
 
     <section class="section">
       <h2>Архив сервера</h2>
-      <p class="hint">Сервер BlockHaven был закрыт 14 августа 2017 года. Все материалы сохранены. Новые сообщения запрещены.</p>
+      <p>Сервер BlockHaven был закрыт 14 августа 2017 года. Все материалы сохранены. Новые сообщения запрещены.</p>
+
+      <div class="terminal">
+        <div>Последнее сообщение: <span class="msg">14.08.2017 03:41</span></div>
+        <div>UNKNOWN: <span class="msg">Ты ищешь?</span> <span class="cursor"></span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Разделы архива</h2>
+      <div class="cards">
+        <a class="card" href="discussion.html">
+          <div class="card-title">Обсуждение</div>
+          <div class="card-meta">Форум игроков · тема закрыта</div>
+        </a>
+        <a class="card" href="notes.html">
+          <div class="card-title">Заметки</div>
+          <div class="card-meta">3 файла · один зашифрован</div>
+        </a>
+        <a class="card" href="news.html">
+          <div class="card-title">News Archive</div>
+          <div class="card-meta">Вырезки из новостей · 2017</div>
+        </a>
+        <a class="card" href="messages.html">
+          <div class="card-title">Messages</div>
+          <div class="card-meta">Личные сообщения · архив повреждён</div>
+        </a>
+        <a class="card warn" href="restricted.html">
+          <div class="card-title">Restricted Files</div>
+          <div class="card-meta">🔒 Требуется пароль</div>
+        </a>
+      </div>
     </section>
 
     <footer class="site-footer">
@@ -42,6 +81,7 @@
 
   </div>
 
+  <script src="site.js"></script>
   <script src="chat.js"></script>
 </body>
 </html>

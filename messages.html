@@ -1,91 +1,94 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<title>Messages — BlockHaven</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Messages — BlockHaven</title>
+  <meta name="description" content="Личные сообщения игроков BlockHaven.">
+  <meta name="theme-color" content="#0a0b0c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrapper">
+  <div class="wrapper">
 
-  <header class="site-header">
-    <div class="logo">BlockHaven</div>
-    <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
-    <div class="status-bar">
-      <span>Статус: <b>ДЕАКТИВИРОВАН</b></span>
-      <span>Последнее обновление: 14.08.2017</span>
-      <span>Онлайн: 0</span>
-    </div>
-  </header>
-
-  <nav class="main-nav">
-    <a href="index.html">Главная</a>
-    <a href="discussion.html">Обсуждение</a>
-    <a href="notes.html">Заметки</a>
-    <a href="news.html">News Archive</a>
-    <a href="messages.html">Messages</a>
-    <a href="restricted.html">Restricted Files</a>
-  </nav>
-
-  <section class="section">
-    <h2>Messages</h2>
-
-    <div class="post">
-      <div class="post-header">
-        <span class="username">Unknown → Daniel_77</span>
-        <span class="date">14.03.2017 01:44</span>
+    <header class="site-header">
+      <div class="logo"><a href="index.html">BlockHaven</a></div>
+      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="status-bar">
+        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
+        <span>Последнее обновление: <b>14.08.2017</b></span>
+        <span>Онлайн: <b data-online>0</b></span>
       </div>
-      <div class="post-body">Вы всё ещё здесь?</div>
-    </div>
+    </header>
 
-    <div class="post">
-      <div class="post-header">
-        <span class="username">Daniel_77 → Unknown</span>
-        <span class="date">14.03.2017 01:45</span>
+    <nav class="main-nav">
+      <a href="index.html">Главная</a>
+      <a href="discussion.html">Обсуждение</a>
+      <a href="notes.html">Заметки</a>
+      <a href="news.html">News Archive</a>
+      <a href="messages.html">Messages</a>
+      <a href="restricted.html">Restricted Files</a>
+    </nav>
+
+    <section class="section">
+      <h2>Messages</h2>
+
+      <div class="post">
+        <div class="post-header">
+          <span class="username">Unknown<span class="dm-arrow">→</span>Daniel_77</span>
+          <span class="date">14.03.2017 01:44</span>
+        </div>
+        <div class="post-body">Вы всё ещё здесь?</div>
       </div>
-      <div class="post-body">Кто ты?</div>
-    </div>
-
-    <div class="post">
-      <div class="post-header">
-        <span class="username">Unknown → Daniel_77</span>
-        <span class="date">14.03.2017 01:46</span>
+      <div class="post">
+        <div class="post-header">
+          <span class="username">Daniel_77<span class="dm-arrow">→</span>Unknown</span>
+          <span class="date">14.03.2017 01:45</span>
+        </div>
+        <div class="post-body">Кто ты?</div>
       </div>
-      <div class="post-body">Просто человек, который тоже иногда заходит сюда.</div>
-    </div>
-
-    <div class="post">
-      <div class="post-header">
-        <span class="username">Unknown → Michael</span>
-        <span class="date">15.03.2017 02:17</span>
+      <div class="post">
+        <div class="post-header">
+          <span class="username">Unknown<span class="dm-arrow">→</span>Daniel_77</span>
+          <span class="date">14.03.2017 01:46</span>
+        </div>
+        <div class="post-body">Просто человек, который тоже иногда заходит сюда.</div>
       </div>
-      <div class="post-body">Ты сегодня долго строил.</div>
-    </div>
-
-    <div class="post">
-      <div class="post-header">
-        <span class="username">Unknown → Michael</span>
-        <span class="date">15.03.2017 02:18</span>
+      <div class="post">
+        <div class="post-header">
+          <span class="username">Unknown<span class="dm-arrow">→</span>Michael</span>
+          <span class="date">15.03.2017 02:17</span>
+        </div>
+        <div class="post-body">Ты сегодня долго строил.</div>
       </div>
-      <div class="post-body">Кстати, у тебя неплохой дом. Я бы сделал крышу немного выше.</div>
-    </div>
-
-    <div class="post locked">
-      <div class="post-header">
-        <span class="username">SYSTEM</span>
-        <span class="date">14.08.2017</span>
+      <div class="post">
+        <div class="post-header">
+          <span class="username">Unknown<span class="dm-arrow">→</span>Michael</span>
+          <span class="date">15.03.2017 02:18</span>
+        </div>
+        <div class="post-body">Кстати, у тебя неплохой дом. Я бы сделал крышу немного выше.</div>
       </div>
-      <div class="post-body">Архив сообщений повреждён. Часть данных недоступна.</div>
-    </div>
-  </section>
+      <div class="post locked">
+        <div class="post-header">
+          <span class="username">SYSTEM</span>
+          <span class="date">14.08.2017</span>
+        </div>
+        <div class="post-body">Архив сообщений повреждён. Часть данных недоступна.</div>
+      </div>
+    </section>
 
-  <footer class="site-footer">
-    <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-    <div>2017 · Все материалы вымышлены.</div>
-  </footer>
+    <footer class="site-footer">
+      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
+      <div>2017 · Все материалы вымышлены.</div>
+    </footer>
 
-</div>
+  </div>
 
-<script src="chat.js"></script>
+  <script src="site.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>

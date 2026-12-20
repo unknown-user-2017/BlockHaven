@@ -1,68 +1,76 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<title>Заметки — BlockHaven</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заметки — BlockHaven</title>
+  <meta name="description" content="Заметки и логи сервера BlockHaven.">
+  <meta name="theme-color" content="#0a0b0c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrapper">
+  <div class="wrapper">
 
-  <header class="site-header">
-    <div class="logo">BlockHaven</div>
-    <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
-    <div class="status-bar">
-      <span>Статус: <b>ДЕАКТИВИРОВАН</b></span>
-      <span>Последнее обновление: 14.08.2017</span>
-      <span>Онлайн: 0</span>
-    </div>
-  </header>
+    <header class="site-header">
+      <div class="logo"><a href="index.html">BlockHaven</a></div>
+      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="status-bar">
+        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
+        <span>Последнее обновление: <b>14.08.2017</b></span>
+        <span>Онлайн: <b data-online>0</b></span>
+      </div>
+    </header>
 
-  <nav class="main-nav">
-    <a href="index.html">Главная</a>
-    <a href="discussion.html">Обсуждение</a>
-    <a href="notes.html">Заметки</a>
-    <a href="news.html">News Archive</a>
-    <a href="messages.html">Messages</a>
-    <a href="restricted.html">Restricted Files</a>
-  </nav>
+    <nav class="main-nav">
+      <a href="index.html">Главная</a>
+      <a href="discussion.html">Обсуждение</a>
+      <a href="notes.html">Заметки</a>
+      <a href="news.html">News Archive</a>
+      <a href="messages.html">Messages</a>
+      <a href="restricted.html">Restricted Files</a>
+    </nav>
 
-  <section class="section">
-    <h2>Заметки</h2>
+    <section class="section">
+      <h2>Заметки</h2>
 
-    <div class="note">
-      <div class="note-header">log_2017-03-12.txt</div>
-      <pre class="note-body">23:41 — игрок xX_Shadow_Xx подключился
+      <div class="note">
+        <div class="note-header">log_2017-03-12.txt</div>
+        <pre class="note-body">23:41 — игрок xX_Shadow_Xx подключился
 23:42 — игрок Daniel_77 подключился
 23:43 — UNKNOWN игрок подключился
 23:44 — UNKNOWN игрок отключился
 23:45 — игрок xX_Shadow_Xx отключился</pre>
-    </div>
+      </div>
 
-    <div class="note">
-      <div class="note-header">note_from_admin.txt</div>
-      <pre class="note-body">Если ты это читаешь — значит, архив ещё жив.
+      <div class="note">
+        <div class="note-header">note_from_admin.txt</div>
+        <pre class="note-body">Если ты это читаешь — значит, архив ещё жив.
 Не ищи меня в лесу. Ищи там, где хранят чужие воспоминания.</pre>
-    </div>
+      </div>
 
-    <div class="note">
-      <div class="note-header">encrypted_note.txt</div>
-      <pre class="note-body">Wkh odvw sodbhu lv qrw rqh ri xv.
+      <div class="note">
+        <div class="note-header">encrypted_note.txt</div>
+        <pre class="note-body">Wkh odvw sodbhu lv qrw rqh ri xv.
 Qrergb vwdbv khuh.
 
 (сдвиг 3)</pre>
-    </div>
+      </div>
 
-    <p class="hint">Одна из заметок зашифрована. Ключ — сдвиг 3 (шифр Цезаря).</p>
-  </section>
+      <p class="hint">Одна из заметок зашифрована. Ключ — сдвиг 3 (шифр Цезаря).</p>
+    </section>
 
-  <footer class="site-footer">
-    <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-    <div>2017 · Все материалы вымышлены.</div>
-  </footer>
+    <footer class="site-footer">
+      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
+      <div>2017 · Все материалы вымышлены.</div>
+    </footer>
 
-</div>
+  </div>
 
-<script src="chat.js"></script>
+  <script src="site.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>

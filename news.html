@@ -1,68 +1,69 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<title>News Archive — BlockHaven</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>News Archive — BlockHaven</title>
+  <meta name="description" content="Новости о сервере BlockHaven, 2017.">
+  <meta name="theme-color" content="#0a0b0c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrapper">
+  <div class="wrapper">
 
-  <header class="site-header">
-    <div class="logo">BlockHaven</div>
-    <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
-    <div class="status-bar">
-      <span>Статус: <b>ДЕАКТИВИРОВАН</b></span>
-      <span>Последнее обновление: 14.08.2017</span>
-      <span>Онлайн: 0</span>
-    </div>
-  </header>
-
-  <nav class="main-nav">
-    <a href="index.html">Главная</a>
-    <a href="discussion.html">Обсуждение</a>
-    <a href="notes.html">Заметки</a>
-    <a href="news.html">News Archive</a>
-    <a href="messages.html">Messages</a>
-    <a href="restricted.html">Restricted Files</a>
-  </nav>
-
-  <section class="section">
-    <h2>News Archive</h2>
-
-    <div class="post">
-      <div class="post-header">
-        <span class="username">The Local Chronicle</span>
-        <span class="date">15.03.2017</span>
+    <header class="site-header">
+      <div class="logo"><a href="index.html">BlockHaven</a></div>
+      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="status-bar">
+        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
+        <span>Последнее обновление: <b>14.08.2017</b></span>
+        <span>Онлайн: <b data-online>0</b></span>
       </div>
-      <div class="post-body"><b>Закрытие небольшого игрового сообщества после загадочного инцидента.</b><br><br>Администрация приватного сервера объявила о временном закрытии после серии странных событий. Игроки жалуются на неизвестного пользователя, который появляется только в одиночных сессиях.</div>
-    </div>
+    </header>
 
-    <div class="post">
-      <div class="post-header">
-        <span class="username">Archive Record</span>
-        <span class="date">02.04.2017</span>
-      </div>
-      <div class="post-body"><b>Пропал без вести.</b><br><br>Игрок под ником Daniel_77 перестал выходить на связь. Последнее сообщение было отправлено 14 марта 2017 года. Родственники просят откликнуться всех, кто видел его в сети.</div>
-    </div>
+    <nav class="main-nav">
+      <a href="index.html">Главная</a>
+      <a href="discussion.html">Обсуждение</a>
+      <a href="notes.html">Заметки</a>
+      <a href="news.html">News Archive</a>
+      <a href="messages.html">Messages</a>
+      <a href="restricted.html">Restricted Files</a>
+    </nav>
 
-    <div class="post">
-      <div class="post-header">
-        <span class="username">Unknown Source</span>
-        <span class="date">??.??.2017</span>
-      </div>
-      <div class="post-body"><b>[дата повреждена]</b><br><br>Тот, кто наблюдает, не является частью сервера. Он был здесь до нас. Он будет здесь после нас.</div>
-    </div>
+    <section class="section">
+      <h2>News Archive</h2>
 
-  </section>
+      <article class="clip">
+        <div class="clip-source"><span>The Local Chronicle</span><span>15.03.2017</span></div>
+        <h3>Закрытие небольшого игрового сообщества после загадочного инцидента.</h3>
+        <p>Администрация приватного сервера объявила о временном закрытии после серии странных событий. Игроки жалуются на неизвестного пользователя, который появляется только в одиночных сессиях.</p>
+      </article>
 
-  <footer class="site-footer">
-    <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-    <div>2017 · Все материалы вымышлены.</div>
-  </footer>
+      <article class="clip">
+        <div class="clip-source"><span>Archive Record</span><span>02.04.2017</span></div>
+        <h3>Пропал без вести.</h3>
+        <p>Игрок под ником Daniel_77 перестал выходить на связь. Последнее сообщение было отправлено 14 марта 2017 года. Родственники просят откликнуться всех, кто видел его в сети.</p>
+      </article>
 
-</div>
+      <article class="clip torn">
+        <div class="clip-source"><span>Unknown Source</span><span class="corrupt">??.??.2017</span></div>
+        <h3>[дата повреждена]</h3>
+        <p>Тот, кто наблюдает, не является частью сервера. Он был здесь до нас. Он будет здесь после нас.</p>
+      </article>
+    </section>
 
-<script src="chat.js"></script>
+    <footer class="site-footer">
+      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
+      <div>2017 · Все материалы вымышлены.</div>
+    </footer>
+
+  </div>
+
+  <script src="site.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>

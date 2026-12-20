@@ -1,14 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlockHaven</title>
 <style>
-body { margin:0; background:#111; color:#999; font-family:"Courier New",monospace; padding:10px; }
-.msg { color:#8a6d3b; }
+  body { margin: 0; background: #070808; color: #6b747a; font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 13px; padding: 12px 14px; line-height: 1.6; }
+  .msg { color: #8a6d3b; }
+  .cursor { display: inline-block; width: 8px; height: 14px; background: #8a6d3b; vertical-align: -2px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
 </style>
 </head>
 <body>
 <div>Последнее сообщение: <span class="msg">14.08.2017 03:41</span></div>
-<div>UNKNOWN: <span class="msg">Ты ищешь?</span></div>
+<div>UNKNOWN: <span class="msg">Ты ищешь?</span> <span class="cursor"></span></div>
 </body>
 </html>

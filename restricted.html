@@ -1,66 +1,62 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<title>Restricted Files — BlockHaven</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restricted Files — BlockHaven</title>
+  <meta name="description" content="Закрытые файлы сервера BlockHaven.">
+  <meta name="theme-color" content="#0a0b0c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Press+Start+2P&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrapper">
+  <div class="wrapper">
 
-  <header class="site-header">
-    <div class="logo">BlockHaven</div>
-    <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
-    <div class="status-bar">
-      <span>Статус: <b>ДЕАКТИВИРОВАН</b></span>
-      <span>Последнее обновление: 14.08.2017</span>
-      <span>Онлайн: 0</span>
-    </div>
-  </header>
+    <header class="site-header">
+      <div class="logo"><a href="index.html">BlockHaven</a></div>
+      <div class="subtitle">Приватный сервер Minecraft · Архив 2017</div>
+      <div class="status-bar">
+        <span>Статус: <b class="dead">ДЕАКТИВИРОВАН</b></span>
+        <span>Последнее обновление: <b>14.08.2017</b></span>
+        <span>Онлайн: <b data-online>0</b></span>
+      </div>
+    </header>
 
-  <nav class="main-nav">
-    <a href="index.html">Главная</a>
-    <a href="discussion.html">Обсуждение</a>
-    <a href="notes.html">Заметки</a>
-    <a href="news.html">News Archive</a>
-    <a href="messages.html">Messages</a>
-    <a href="restricted.html">Restricted Files</a>
-  </nav>
+    <nav class="main-nav">
+      <a href="index.html">Главная</a>
+      <a href="discussion.html">Обсуждение</a>
+      <a href="notes.html">Заметки</a>
+      <a href="news.html">News Archive</a>
+      <a href="messages.html">Messages</a>
+      <a href="restricted.html">Restricted Files</a>
+    </nav>
 
-  <section class="section">
-    <h2>Restricted Files</h2>
+    <section class="section">
+      <h2>Restricted Files</h2>
 
-    <div class="locked-box">
-      <p>🔒 Доступ запрещён. Введите пароль.</p>
-      <input type="password" id="pass" placeholder="Пароль" style="padding:6px;background:#111;color:#ccc;border:1px solid #555;font-family:inherit;">
-      <button onclick="check()" style="padding:6px 12px;background:#2a2a2a;color:#7aa7c7;border:1px solid #444;cursor:pointer;">Войти</button>
-      <p id="result" style="color:#8a6d3b;margin-top:10px;"></p>
-    </div>
+      <div class="locked-box">
+        <p class="lock-title">🔒 Доступ запрещён. Введите пароль.</p>
+        <form class="login" id="loginForm" autocomplete="off">
+          <input type="password" id="pass" placeholder="Пароль" aria-label="Пароль">
+          <button type="submit">Войти</button>
+        </form>
+        <p id="result" role="status"></p>
+      </div>
 
-    <p class="hint">Подсказка: ответ на вопрос, который задаёт тот, кто наблюдает.</p>
+      <p class="hint">Подсказка: ответ на вопрос, который задаёт тот, кто наблюдает.</p>
+    </section>
 
-    <script>
-      function check() {
-        var p = document.getElementById('pass').value.trim().toUpperCase();
-        var r = document.getElementById('result');
-        if (p === 'ПРАВДУ' || p === 'TRUTH') {
-          r.style.color = '#7aa7c7';
-          r.innerHTML = 'Доступ разрешён.<br><br><b>Последнее сообщение Майкла:</b><br>«Я ушёл сам. Не ищи меня. Я не хочу, чтобы он снова нашёл кого-то похожего на меня. Прости, Дэниел.»';
-        } else {
-          r.style.color = '#8a6d3b';
-          r.innerHTML = 'Неверный пароль.';
-        }
-      }
-    </script>
-  </section>
+    <footer class="site-footer">
+      <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
+      <div>2017 · Все материалы вымышлены.</div>
+    </footer>
 
-  <footer class="site-footer">
-    <div>BlockHaven — архив сервера. Не является реальным сервером.</div>
-    <div>2017 · Все материалы вымышлены.</div>
-  </footer>
+  </div>
 
-</div>
-
-<script src="chat.js"></script>
+  <script src="site.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>
