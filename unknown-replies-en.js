@@ -757,6 +757,11 @@ window.UNKNOWN_REPLIES_EN = {
     "You found the truth. What will you do with it.",
     "He didn't want me to find someone like him. You're like him."
   ],
+  code: [
+    "You came from the game. I know.",
+    "When you get back, write to me there: lighthouse remembers. I'll know you were here."
+  ],
+
 
   visits: {
     any: [

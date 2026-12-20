@@ -291,7 +291,7 @@
       timers.push(setTimeout(() => say(() => pick("farewell", R().farewell), true), left - 7000));
     }
     timers.push(setTimeout(goOffline, left));
-    timers.push(setTimeout(randomVisit, CONFIG.firstVisitMs));
+    timers.push(setTimeout(firstVisit, CONFIG.firstVisitMs));
     scheduleVisit();
   }
 
@@ -557,6 +557,17 @@
       if (!text || !isOnline()) return;
       addMessage({ name: "Unknown", time: now(), text: text, unknown: true });
     }, 1500 + Math.random() * 1200));
+  }
+
+  // ===== Первое, что он пишет: слово для игры =====
+  // Мод не видит, что игрок был на сайте (сайт ничего не отправляет). Поэтому Unknown даёт слово:
+  // игрок пишет его в чат Minecraft, и Мартин в игре понимает, что игрок «был там».
+  function firstVisit() {
+    const code = R().code;
+    if (state.codeGiven || !code || !code.length) { randomVisit(); return; }
+    state.codeGiven = true;
+    saveState();
+    code.forEach((line, i) => timers.push(setTimeout(() => say(() => line, true), i * 5000)));
   }
 
   // ===== Unknown иногда пишет сам (только пока в сети) =====
