@@ -33,7 +33,20 @@ public final class OllamaClient {
 
     /** Список установленных моделей (ollama list). */
     public static CompletableFuture<List<String>> listModels() {
-        HttpRequest req = HttpRequest.newBuilder(URI.create(base() + "/api/tags"))
+        return listModels(base());
+    }
+
+    /** То же, но по указанному адресу (для кнопки «Проверить» в меню). */
+    public static CompletableFuture<List<String>> listModels(String baseUrl) {
+        String b = baseUrl.trim();
+        if (b.endsWith("/")) b = b.substring(0, b.length() - 1);
+        URI uri;
+        try {
+            uri = URI.create(b + "/api/tags");
+        } catch (IllegalArgumentException e) {
+            return CompletableFuture.failedFuture(e);
+        }
+        HttpRequest req = HttpRequest.newBuilder(uri)
                 .timeout(Duration.ofSeconds(10)).GET().build();
         return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).thenApply(resp -> {
             if (resp.statusCode() != 200) throw new IllegalStateException("HTTP " + resp.statusCode());

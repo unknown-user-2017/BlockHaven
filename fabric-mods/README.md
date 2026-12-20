@@ -9,11 +9,37 @@
 У всех трёх модов общая вселенная: небесный город **Астерия** раскололся, его осколки падают звёздами,
 а вместе с ними упали «звёздные дети» Лира и Кай. Моды работают и по отдельности.
 
+## Скачать
+
+- Все три мода одним архивом: [surprise-mods.zip](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/surprise-mods.zip)
+- По отдельности: [heartbound-1.0.0.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-1.0.0.jar) ·
+  [survival-buddy-1.0.0.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/survival-buddy-1.0.0.jar) ·
+  [starfall-1.0.0.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/starfall-1.0.0.jar)
+
+## Меню
+
+| Где | Что |
+|---|---|
+| **Главный экран** | слева от «Одиночной игры» кнопки «♥ Спутники и Ollama», «✧ Помощник выживания», «✦ Звездопад» (на маленьком окне — короче: «♥ Ollama», «✧ Помощник», «✦ Звёзды») |
+| **Меню паузы (Esc)** | те же кнопки; «♥ Спутники» в игре открывает меню спутников |
+| **Клавиша J** | меню спутников: привязанность, «Подозвать», «Жди тут/Идём», воспоминания, подарки, настройки Ollama |
+| **Клавиша B** | меню помощника выживания |
+| **Клавиша H** | показать/скрыть экран координат |
+| **Mod Menu** | если установлен мод Mod Menu, у каждого мода есть кнопка «Настройки» |
+
+Настройки сохраняются в `config/heartbound.json`, `config/survivalbuddy.json`, `config/starfall.json`.
+Скриншоты меню и игры — в папке `screenshots/`.
+
+![Главный экран](screenshots/01_title.png)
+![Настройки Ollama](screenshots/02_ollama_settings.png)
+![Спутники](screenshots/05_companions_day.png)
+![Меню спутников](screenshots/07_companion_menu_J.png)
+
 ## Установка
 
 1. Minecraft **1.21.1** + **Fabric Loader 0.16 или новее** (проверено на 0.17.2).
 2. Скачай **Fabric API для 1.21.1** (Modrinth / CurseForge) и положи в `.minecraft/mods`.
-3. Положи туда же нужные `.jar` из папки `jars/`.
+3. Положи туда же нужные `.jar` (из архива или по ссылкам выше).
 4. Запусти игру через профиль Fabric.
 
 Моды нужны и на клиенте, и на сервере (в одиночной игре это одно и то же).
@@ -65,7 +91,8 @@
    ollama pull qwen2.5:7b
    ```
    (слабый компьютер: `qwen2.5:3b`; мощный: `qwen2.5:14b`; подойдёт и `llama3.1`)
-3. В игре: `/companion ollama status`. Должно быть «✓ Ollama работает».
+3. На главном экране нажми **«♥ Спутники и Ollama»** → «Проверить подключение» → «Выбрать ▾» модель → «Сохранить».
+   (Или в игре: `/companion ollama status` — должно быть «✓ Ollama работает».)
 4. Пиши `@Лира ...`. Спутник знает свой характер, ваш уровень отношений, свои воспоминания, время суток,
    погоду, биом и твоё здоровье.
 
@@ -149,5 +176,6 @@
 ```
 gradle build                     # все моды → */build/libs/
 gradle :testharness:runServer    # автотест: сервер + «виртуальный игрок», 62 проверки
+xvfb-run gradle :testharness:runClient   # клиент сам проходит по меню и делает скриншоты в testharness/run/screenshots
 ```
 `testharness` — тестовый модуль, в игру его ставить не нужно.

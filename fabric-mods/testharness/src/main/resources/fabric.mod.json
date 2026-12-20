@@ -3,7 +3,18 @@
   "id": "testharness",
   "version": "${version}",
   "name": "Test harness",
-  "environment": "server",
-  "entrypoints": { "main": ["com.blockhaven.testharness.TestHarness"] },
-  "depends": { "heartbound": "*", "survivalbuddy": "*", "starfall": "*" }
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.blockhaven.testharness.TestHarness"
+    ],
+    "client": [
+      "com.blockhaven.testharness.ClientShots"
+    ]
+  },
+  "depends": {
+    "heartbound": "*",
+    "survivalbuddy": "*",
+    "starfall": "*"
+  }
 }

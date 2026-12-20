@@ -39,10 +39,14 @@ public final class CompanionCommands {
                         .then(argument("who", StringArgumentType.word()).suggests(PERSONAS).executes(ctx -> info(ctx, StringArgumentType.getString(ctx, "who")))))
                 .then(literal("list").executes(CompanionCommands::list))
                 .then(literal("talk").then(argument("text", StringArgumentType.greedyString()).executes(CompanionCommands::talk)))
-                .then(literal("follow").executes(ctx -> sit(ctx, false)))
-                .then(literal("stay").executes(ctx -> sit(ctx, true)))
-                .then(literal("story").executes(CompanionCommands::story))
-                .then(literal("gifts").executes(CompanionCommands::gifts))
+                .then(literal("follow").executes(ctx -> sit(ctx, false, null))
+                        .then(argument("who", StringArgumentType.word()).suggests(PERSONAS).executes(ctx -> sit(ctx, false, who(ctx)))))
+                .then(literal("stay").executes(ctx -> sit(ctx, true, null))
+                        .then(argument("who", StringArgumentType.word()).suggests(PERSONAS).executes(ctx -> sit(ctx, true, who(ctx)))))
+                .then(literal("story").executes(ctx -> story(ctx, null))
+                        .then(argument("who", StringArgumentType.word()).suggests(PERSONAS).executes(ctx -> story(ctx, who(ctx)))))
+                .then(literal("gifts").executes(ctx -> gifts(ctx, null))
+                        .then(argument("who", StringArgumentType.word()).suggests(PERSONAS).executes(ctx -> gifts(ctx, who(ctx)))))
                 .then(literal("forget").executes(CompanionCommands::forget))
                 .then(literal("dismiss").executes(CompanionCommands::dismiss))
                 .then(literal("affection").requires(s -> s.hasPermissionLevel(2))
@@ -55,6 +59,10 @@ public final class CompanionCommands {
                         .then(literal("model").then(argument("name", StringArgumentType.greedyString()).executes(CompanionCommands::ollamaModel)))
                         .then(literal("url").then(argument("url", StringArgumentType.greedyString()).executes(CompanionCommands::ollamaUrl)))));
         d.register(literal("cmp").redirect(root));
+    }
+
+    private static Persona who(CommandContext<ServerCommandSource> ctx) {
+        return Persona.byId(StringArgumentType.getString(ctx, "who"));
     }
 
     private static void msg(CommandContext<ServerCommandSource> ctx, Text t) {
@@ -72,7 +80,7 @@ public final class CompanionCommands {
         msg(ctx, line("/companion info [lira|kai]", "привязанность, уровень отношений, здоровье"));
         msg(ctx, line("/companion talk <текст>", "сказать ближайшему спутнику"));
         msg(ctx, line("@Лира текст / «Кай, ...»", "то же самое прямо в чате"));
-        msg(ctx, line("/companion follow | stay", "идти за тобой / ждать на месте (или Shift+ПКМ)"));
+        msg(ctx, line("/companion follow | stay [lira|kai]", "идти за тобой / ждать на месте (или Shift+ПКМ)"));
         msg(ctx, line("/companion gifts", "что любит ближайший спутник"));
         msg(ctx, line("/companion story", "открытые воспоминания"));
         msg(ctx, line("/companion list", "все твои спутники"));
@@ -81,6 +89,7 @@ public final class CompanionCommands {
         msg(ctx, line("/companion ollama [status|on|off|model <имя>|url <адрес>]", "настройка ИИ-разговоров"));
         msg(ctx, line("/companion affection <0-100>", "(для тестов, нужен op) задать привязанность"));
         msg(ctx, Text.literal("ПКМ пустой рукой — поздороваться. ПКМ с предметом — подарить. Короткая команда: /cmp").formatted(Formatting.DARK_GRAY));
+        msg(ctx, Text.literal("Клавиша J — меню спутников. Настройки Ollama — кнопка «♥ Спутники и Ollama» на главном экране.").formatted(Formatting.DARK_GRAY));
         return 1;
     }
 
@@ -185,8 +194,8 @@ public final class CompanionCommands {
         return 1;
     }
 
-    private static int sit(CommandContext<ServerCommandSource> ctx, boolean sit) throws CommandSyntaxException {
-        Optional<CompanionEntity> oc = nearest(ctx, null);
+    private static int sit(CommandContext<ServerCommandSource> ctx, boolean sit, Persona p) throws CommandSyntaxException {
+        Optional<CompanionEntity> oc = nearest(ctx, p);
         if (oc.isEmpty()) return 0;
         CompanionEntity c = oc.get();
         c.setSitting(sit);
@@ -196,8 +205,8 @@ public final class CompanionCommands {
         return 1;
     }
 
-    private static int story(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
-        Optional<CompanionEntity> oc = nearest(ctx, null);
+    private static int story(CommandContext<ServerCommandSource> ctx, Persona who) throws CommandSyntaxException {
+        Optional<CompanionEntity> oc = nearest(ctx, who);
         if (oc.isEmpty()) return 0;
         CompanionEntity c = oc.get();
         msg(ctx, Text.literal("✦ Воспоминания: " + c.getPersona().displayName + " ✦").formatted(Formatting.GOLD));
@@ -211,8 +220,8 @@ public final class CompanionCommands {
         return 1;
     }
 
-    private static int gifts(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
-        Optional<CompanionEntity> oc = nearest(ctx, null);
+    private static int gifts(CommandContext<ServerCommandSource> ctx, Persona who) throws CommandSyntaxException {
+        Optional<CompanionEntity> oc = nearest(ctx, who);
         if (oc.isEmpty()) return 0;
         Persona p = oc.get().getPersona();
         msg(ctx, Text.literal("✦ Что любит " + p.displayName + " ✦").formatted(Formatting.GOLD));

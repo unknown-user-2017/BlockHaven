@@ -1,4 +1,6 @@
 {
   "entity.heartbound.lira": "Lira",
-  "entity.heartbound.kai": "Kai"
+  "entity.heartbound.kai": "Kai",
+  "key.heartbound.menu": "Companions menu",
+  "category.heartbound": "Heartbound"
 }

@@ -23,6 +23,10 @@ subprojects {
         filesMatching('fabric.mod.json') { expand 'version': project.version }
     }
 
+    if (project.name in ['heartbound', 'survival-buddy', 'starfall']) {
+        dependencies { compileOnly project(path: ':modmenu-stub', configuration: 'namedElements') }
+    }
+
     tasks.withType(JavaCompile).configureEach {
         it.options.release = 21
         it.options.encoding = 'UTF-8'

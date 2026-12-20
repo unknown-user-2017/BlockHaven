@@ -82,6 +82,7 @@ public class TestHarness implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() != net.fabricmc.api.EnvType.SERVER) return;
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s;
             world = s.getOverworld();

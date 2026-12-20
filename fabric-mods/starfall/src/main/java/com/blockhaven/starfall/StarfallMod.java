@@ -16,6 +16,7 @@ public class StarfallMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        StarfallConfig.load();
         ModContent.init();
         ServerTickEvents.END_SERVER_TICK.register(MeteorManager::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> MeteorManager.clear());
@@ -25,7 +26,7 @@ public class StarfallMod implements ModInitializer {
             var p = handler.getPlayer();
             StarfallState st = StarfallState.get(server);
             StarfallState.PlayerData d = st.of(p.getUuid());
-            if (!d.gotBook) {
+            if (!d.gotBook && StarfallConfig.get().giveBookOnJoin) {
                 d.gotBook = true;
                 st.markDirty();
                 var book = StoryBook.create();

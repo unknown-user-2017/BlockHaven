@@ -29,7 +29,7 @@ public final class Warnings {
 
     public static void tick(MinecraftServer server) {
         long now = server.getTicks();
-        if (now % 20 != 0) return;
+        if (now % 20 != 0 || !BuddyConfig.get().warnings) return;
         BuddyState state = BuddyState.get(server);
         for (ServerPlayerEntity p : players(server)) {
             if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;

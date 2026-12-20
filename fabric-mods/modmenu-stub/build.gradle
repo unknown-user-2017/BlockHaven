@@ -1,0 +1,4 @@
+// Заглушка API Mod Menu (только compileOnly). Нужна, потому что maven Mod Menu недоступен при сборке;
+// имена и сигнатуры совпадают с настоящим API, поэтому интеграция работает, если Mod Menu установлен.
+dependencies {}
+tasks.named('remapJar') { enabled = false }

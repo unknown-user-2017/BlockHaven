@@ -1,4 +1,5 @@
 {
   "key.survivalbuddy.hud": "Toggle Survival Buddy HUD",
-  "category.survivalbuddy": "Survival Buddy"
+  "category.survivalbuddy": "Survival Buddy",
+  "key.survivalbuddy.menu": "Survival Buddy menu"
 }

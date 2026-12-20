@@ -111,7 +111,7 @@ public final class BuddyCommands {
         msg(ctx, line("/sb tip", "случайный совет"));
         msg(ctx, line("/sb toggle tree|vein|harvest|warnings", "включить/выключить функцию"));
         msg(ctx, line("/sb settings", "что сейчас включено"));
-        msg(ctx, Text.literal("  Клавиша H — HUD с координатами, направлением и временем (меняется в Настройки → Управление).").formatted(Formatting.DARK_GRAY));
+        msg(ctx, Text.literal("  Клавиша H — HUD с координатами, B — меню помощника (или кнопка в меню паузы).").formatted(Formatting.DARK_GRAY));
         return 1;
     }
 

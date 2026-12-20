@@ -21,6 +21,7 @@ public class SurvivalBuddyMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        BuddyConfig.load();
         PlayerBlockBreakEvents.AFTER.register(Gathering::afterBreak);
         UseBlockCallback.EVENT.register(Gathering::onUseBlock);
         ServerTickEvents.END_SERVER_TICK.register(Warnings::tick);

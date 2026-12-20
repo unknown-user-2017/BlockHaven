@@ -21,8 +21,6 @@ import java.util.*;
 
 /** Рубка дерева целиком, добыча жилы руды и сбор урожая с пересадкой. */
 public final class Gathering {
-    private static final int MAX_LOGS = 200;
-    private static final int MAX_ORES = 48;
 
     private Gathering() {}
 
@@ -33,11 +31,12 @@ public final class Gathering {
         ItemStack tool = player.getMainHandStack();
         BuddyState.PlayerData data = BuddyState.get(world.getServer()).of(player.getUuid());
 
-        if (data.treeFelling && state.isIn(BlockTags.LOGS) && tool.isIn(ItemTags.AXES)) {
-            List<BlockPos> logs = collect(world, pos, state.getBlock(), MAX_LOGS, true);
+        BuddyConfig cfg = BuddyConfig.get();
+        if (cfg.treeFelling && data.treeFelling && state.isIn(BlockTags.LOGS) && tool.isIn(ItemTags.AXES)) {
+            List<BlockPos> logs = collect(world, pos, state.getBlock(), Math.max(1, cfg.maxTreeLogs), true);
             if (looksLikeTree(world, logs, pos)) breakAll((ServerWorld) world, player, logs);
-        } else if (data.veinMining && state.isIn(ConventionalBlockTags.ORES) && tool.isIn(ItemTags.PICKAXES)) {
-            List<BlockPos> ores = collect(world, pos, state.getBlock(), MAX_ORES, false);
+        } else if (cfg.veinMining && data.veinMining && state.isIn(ConventionalBlockTags.ORES) && tool.isIn(ItemTags.PICKAXES)) {
+            List<BlockPos> ores = collect(world, pos, state.getBlock(), Math.max(1, cfg.maxVeinOres), false);
             breakAll((ServerWorld) world, player, ores);
         }
     }
@@ -121,7 +120,7 @@ public final class Gathering {
         if (replanted == null) return ActionResult.PASS;
         if (world.isClient) return ActionResult.SUCCESS;
 
-        if (!BuddyState.get(world.getServer()).of(player.getUuid()).harvest) return ActionResult.PASS;
+        if (!BuddyConfig.get().harvest || !BuddyState.get(world.getServer()).of(player.getUuid()).harvest) return ActionResult.PASS;
         ServerWorld sw = (ServerWorld) world;
         ItemStack seed = state.getBlock().getPickStack(world, pos, state);
         boolean seedTaken = false;

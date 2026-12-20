@@ -4,18 +4,30 @@
   "version": "${version}",
   "name": "Survival Buddy: Помощник выживания",
   "description": "Маленький помощник: рубка дерева целиком, жилы руды, сбор урожая с пересадкой, точка смерти, метки, подсказки и HUD с координатами.",
-  "authors": ["Claude для BlockHaven"],
+  "authors": [
+    "Claude для BlockHaven"
+  ],
   "license": "MIT",
   "icon": "assets/survivalbuddy/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.blockhaven.survivalbuddy.SurvivalBuddyMod"],
-    "client": ["com.blockhaven.survivalbuddy.client.SurvivalBuddyClient"]
+    "main": [
+      "com.blockhaven.survivalbuddy.SurvivalBuddyMod"
+    ],
+    "client": [
+      "com.blockhaven.survivalbuddy.client.SurvivalBuddyClient"
+    ],
+    "modmenu": [
+      "com.blockhaven.survivalbuddy.client.ModMenuIntegration"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }

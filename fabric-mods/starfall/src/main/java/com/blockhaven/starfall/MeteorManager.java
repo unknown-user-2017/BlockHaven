@@ -29,9 +29,6 @@ import java.util.List;
 /** Падающие звёзды: анимация, место падения, звездопадные ночи и эффекты амулета. */
 public final class MeteorManager {
     private static final int FLIGHT_TICKS = 50;
-    /** Шанс падения звезды рядом с игроком каждую секунду ночью (1 из N). */
-    private static final int CHANCE_NORMAL = 420;
-    private static final int CHANCE_SHOWER = 70;
 
     private record Meteor(ServerWorld world, Vec3d from, BlockPos target, ServerPlayerEntity witness, int[] age) {}
 
@@ -69,18 +66,19 @@ public final class MeteorManager {
         long day = time / 24000L;
         boolean night = t >= 13000 && t <= 23000;
 
+        StarfallConfig cfg = StarfallConfig.get();
         // Начало ночи: решаем, будет ли звездопад
-        if (t >= 13000 && t < 13020 && st.showerDay != day && overworld.getRandom().nextInt(4) == 0) {
+        if (cfg.meteorsEnabled && t >= 13000 && t < 13020 && st.showerDay != day && overworld.getRandom().nextInt(100) < cfg.showerChance) {
             startShower(server, day);
         }
         boolean shower = st.showerDay == day && night;
 
         for (ServerPlayerEntity p : overworld.getPlayers()) {
-            if (night && !overworld.isRaining()) {
+            if (night && !overworld.isRaining() && cfg.meteorsEnabled) {
                 // Красивые «пролётные» звёзды на небе
-                if (overworld.getRandom().nextInt(shower ? 1 : 4) == 0) skyStreak(overworld, p);
+                if (cfg.skyStreaks && overworld.getRandom().nextInt(shower ? 1 : 4) == 0) skyStreak(overworld, p);
                 // Настоящая падающая звезда
-                if (overworld.getRandom().nextInt(shower ? CHANCE_SHOWER : CHANCE_NORMAL) == 0) spawnNear(p);
+                if (overworld.getRandom().nextInt(cfg.meteorChance(shower)) == 0) spawnNear(p);
             }
         }
 
@@ -170,7 +168,7 @@ public final class MeteorManager {
 
         // Опалённая земля вокруг
         Random r = world.getRandom();
-        for (BlockPos p : BlockPos.iterate(pos.add(-2, -2, -2), pos.add(2, 0, 2))) {
+        if (StarfallConfig.get().scorchedGround) for (BlockPos p : BlockPos.iterate(pos.add(-2, -2, -2), pos.add(2, 0, 2))) {
             BlockState s = world.getBlockState(p);
             if (r.nextInt(3) == 0 && world.getBlockState(p.up()).isAir()
                     && (s.isIn(BlockTags.DIRT) || s.isIn(BlockTags.SAND) || s.isOf(Blocks.GRAVEL))) {

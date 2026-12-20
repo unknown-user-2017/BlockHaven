@@ -1,4 +1,5 @@
 {
   "key.survivalbuddy.hud": "Показать/скрыть HUD помощника",
-  "category.survivalbuddy": "Survival Buddy"
+  "category.survivalbuddy": "Survival Buddy",
+  "key.survivalbuddy.menu": "Меню помощника"
 }

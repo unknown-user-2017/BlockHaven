@@ -4,18 +4,30 @@
   "version": "${version}",
   "name": "Heartbound: Звёздные спутники",
   "description": "Компаньоны Лира и Кай — звёздные дети, упавшие с неба. Дари подарки, разговаривай (через Ollama), открывай их воспоминания и, может быть, влюбись.",
-  "authors": ["Claude для BlockHaven"],
+  "authors": [
+    "Claude для BlockHaven"
+  ],
   "license": "MIT",
   "icon": "assets/heartbound/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.blockhaven.heartbound.HeartboundMod"],
-    "client": ["com.blockhaven.heartbound.client.HeartboundClient"]
+    "main": [
+      "com.blockhaven.heartbound.HeartboundMod"
+    ],
+    "client": [
+      "com.blockhaven.heartbound.client.HeartboundClient"
+    ],
+    "modmenu": [
+      "com.blockhaven.heartbound.client.ModMenuIntegration"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }
