@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "testharness",
+  "version": "${version}",
+  "name": "Test harness",
+  "environment": "server",
+  "entrypoints": { "main": ["com.blockhaven.testharness.TestHarness"] },
+  "depends": { "heartbound": "*", "survivalbuddy": "*", "starfall": "*" }
+}

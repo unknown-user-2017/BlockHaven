@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "starfall",
+  "version": "${version}",
+  "name": "Starfall: Звездопад",
+  "description": "По ночам с неба падают звёзды. Собирай звёздную пыль, строй Звёздный алтарь и зажги семь погасших созвездий Астерии. Загадывай желания!",
+  "authors": ["Claude для BlockHaven"],
+  "license": "MIT",
+  "icon": "assets/starfall/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.blockhaven.starfall.StarfallMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

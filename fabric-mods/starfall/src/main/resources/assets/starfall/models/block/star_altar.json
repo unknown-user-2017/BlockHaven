@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starfall:block/star_altar_top",
+    "side": "starfall:block/star_altar_side",
+    "bottom": "minecraft:block/stone_bricks"
+  }
+}

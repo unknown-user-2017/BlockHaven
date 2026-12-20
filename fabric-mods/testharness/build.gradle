@@ -1,0 +1,16 @@
+// Тестовый модуль: запускает сервер со всеми тремя модами и «виртуальным игроком».
+// Не для игры — только для проверки. Запуск: gradle :testharness:runServer
+dependencies {
+    implementation project(path: ':heartbound', configuration: 'namedElements')
+    implementation project(path: ':survival-buddy', configuration: 'namedElements')
+    implementation project(path: ':starfall', configuration: 'namedElements')
+}
+
+loom {
+    mods {
+        testharness { sourceSet sourceSets.main }
+        heartbound { sourceSet("main", project(":heartbound")) }
+        survivalbuddy { sourceSet("main", project(":survival-buddy")) }
+        starfall { sourceSet("main", project(":starfall")) }
+    }
+}
