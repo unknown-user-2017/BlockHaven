@@ -70,6 +70,10 @@ public final class OllamaClient {
 
     /** То же, но по указанному адресу (для кнопки «Проверить» в меню). */
     public static CompletableFuture<List<String>> listModels(String baseUrl) {
+        return reach(baseUrl, OllamaClient::rawList);
+    }
+
+    private static CompletableFuture<List<String>> rawList(String baseUrl) {
         URI uri;
         try {
             uri = URI.create(normalize(baseUrl) + "/api/tags");
@@ -143,6 +147,10 @@ public final class OllamaClient {
     }
 
     private static CompletableFuture<String> send(String baseUrl, String model, List<Message> messages, int timeoutSeconds, boolean noThink) {
+        return reach(baseUrl, b -> rawSend(b, model, messages, timeoutSeconds, noThink));
+    }
+
+    private static CompletableFuture<String> rawSend(String baseUrl, String model, List<Message> messages, int timeoutSeconds, boolean noThink) {
         HeartboundConfig cfg = HeartboundConfig.get();
         String b = normalize(baseUrl);
         JsonObject body = new JsonObject();
@@ -198,6 +206,79 @@ public final class OllamaClient {
         }).exceptionally(err -> { throw wrap(err, b, timeoutSeconds); });
     }
 
+    // ---------- как достучаться до Ollama ----------
+
+    /** Какой адрес на самом деле сработал (например, [::1] вместо 127.0.0.1). */
+    private static final java.util.Map<String, String> WORKING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static boolean isConnectError(Throwable t) {
+        return unwrap(t) instanceof OllamaException oe && oe.key.equals("ollama.err.connect");
+    }
+
+    private static boolean isLocal(String b) {
+        String l = b.toLowerCase(Locale.ROOT);
+        return l.contains("://127.0.0.1") || l.contains("://localhost") || l.contains("://[::1]");
+    }
+
+    /** Тот же адрес с другим «локальным» хостом: 127.0.0.1 → localhost → [::1]. */
+    private static List<String> localVariants(String b) {
+        String rest = b.replaceFirst("^https?://(\\[::1\\]|[^/:]+)", "");
+        String scheme = b.startsWith("https://") ? "https://" : "http://";
+        List<String> out = new ArrayList<>();
+        for (String h : new String[]{"127.0.0.1", "localhost", "[::1]"}) {
+            String v = scheme + h + rest;
+            if (!v.equals(b)) out.add(v);
+        }
+        return out;
+    }
+
+    /**
+     * Делает запрос; если Ollama «не отвечает» на своём компьютере — пробует другие локальные адреса,
+     * а если и так никак — сама запускает Ollama и повторяет.
+     */
+    private static <T> CompletableFuture<T> reach(String configured, java.util.function.Function<String, CompletableFuture<T>> call) {
+        String norm = normalize(configured);
+        String first = WORKING.getOrDefault(norm, norm);
+        return call.apply(first).handle((r, e) -> {
+            if (e == null) return CompletableFuture.completedFuture(r);
+            if (!isConnectError(e) || !isLocal(first)) return CompletableFuture.<T>failedFuture(unwrap(e));
+            return tryVariants(norm, localVariants(first), 0, call, unwrap(e)).handle((r2, e2) -> {
+                if (e2 == null) return CompletableFuture.completedFuture(r2);
+                if (!isConnectError(e2) || !OllamaLauncher.tryStart()) return CompletableFuture.<T>failedFuture(unwrap(e2));
+                // Ollama запущена нами — ждём, пока проснётся, и пробуем снова.
+                return waitUntilUp(first, 25).thenCompose(up -> call.apply(first));
+            }).thenCompose(f -> f);
+        }).thenCompose(f -> f);
+    }
+
+    private static <T> CompletableFuture<T> tryVariants(String norm, List<String> variants, int i,
+                                                        java.util.function.Function<String, CompletableFuture<T>> call, Throwable last) {
+        if (i >= variants.size()) return CompletableFuture.failedFuture(last);
+        String v = variants.get(i);
+        return call.apply(v).handle((r, e) -> {
+            if (e == null) {
+                WORKING.put(norm, v);
+                HeartboundMod.LOGGER.info("Ollama отвечает по адресу {}", v);
+                return CompletableFuture.completedFuture(r);
+            }
+            if (!isConnectError(e)) {
+                WORKING.put(norm, v);
+                return CompletableFuture.<T>failedFuture(unwrap(e));
+            }
+            return tryVariants(norm, variants, i + 1, call, last);
+        }).thenCompose(f -> f);
+    }
+
+    /** Раз в секунду спрашивает /api/version, пока Ollama не ответит (не дольше seconds). */
+    private static CompletableFuture<Boolean> waitUntilUp(String b, int seconds) {
+        if (seconds <= 0) return CompletableFuture.completedFuture(false);
+        HttpRequest req = HttpRequest.newBuilder(URI.create(b + "/api/version")).timeout(Duration.ofSeconds(2)).GET().build();
+        return CompletableFuture.supplyAsync(() -> null, CompletableFuture.delayedExecutor(1, java.util.concurrent.TimeUnit.SECONDS))
+                .thenCompose(x -> HTTP.sendAsync(req, HttpResponse.BodyHandlers.discarding()))
+                .handle((resp, e) -> e == null && resp.statusCode() == 200)
+                .thenCompose(ok -> ok ? CompletableFuture.completedFuture(true) : waitUntilUp(b, seconds - 1));
+    }
+
     /** Загружает модель в память заранее (при входе в мир), чтобы первый ответ пришёл быстрее. */
     public static void warmup() {
         HeartboundConfig cfg = HeartboundConfig.get();
@@ -206,12 +287,16 @@ public final class OllamaClient {
             JsonObject body = new JsonObject();
             body.addProperty("model", cfg.model);
             body.addProperty("keep_alive", "30m");
-            HttpRequest req = HttpRequest.newBuilder(URI.create(base() + "/api/generate"))
-                    .timeout(Duration.ofSeconds(120))
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
-                    .build();
-            HTTP.sendAsync(req, HttpResponse.BodyHandlers.discarding());
+            reach(cfg.ollamaUrl, b -> {
+                HttpRequest req = HttpRequest.newBuilder(URI.create(b + "/api/generate"))
+                        .timeout(Duration.ofSeconds(120))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8))
+                        .build();
+                return HTTP.sendAsync(req, HttpResponse.BodyHandlers.discarding())
+                        .<Integer>thenApply(HttpResponse::statusCode)
+                        .exceptionally(err -> { throw wrap(err, b, 120); });
+            });
         } catch (Exception ignored) {
         }
     }

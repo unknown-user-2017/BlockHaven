@@ -52,6 +52,7 @@ public class TestHarness implements ModInitializer {
     private BlockPos base;
     private BlockPos starPos;
     private BlockPos O;
+    private int mark;
 
     private void step(int delay, String name, Runnable r) { steps.add(new Step(delay, name, r)); }
 
@@ -245,11 +246,19 @@ public class TestHarness implements ModInitializer {
         step(1, "heartbound: ollama test", () -> cmd("companion ollama test"));
         step(30, "heartbound: ollama test ответ", () -> {
             check("/companion ollama test отвечает", p.saw("Ollama отвечает"));
+            // Ollama «установлена, но не запущена»: мод должен запустить её сам
+            com.blockhaven.heartbound.HeartboundConfig.get().ollamaUrl = "http://localhost:11437";
+            mark = p.messages.size();
+            cmd("companion ollama test");
+        });
+        step(200, "heartbound: автозапуск Ollama", () -> {
+            check("мод сам запустил выключенную Ollama и получил ответ",
+                    p.messages.subList(mark, p.messages.size()).stream().anyMatch(m -> m.contains("Ollama отвечает")));
             com.blockhaven.heartbound.HeartboundConfig.get().ollamaUrl = "http://localhost:11999";
             CompanionTalk.onChat(p, "@Лира алло?");
         });
         step(40, "heartbound: понятная ошибка, если Ollama выключена", () -> {
-            check("понятная ошибка «Ollama не запущена»", p.saw("Ollama не запущена"));
+            check("понятная ошибка «Ollama не отвечает»", p.saw("Ollama не отвечает ("));
             check("при ошибке есть заготовленный ответ", !companion(Persona.LIRA).map(l -> l.isWaitingForReply()).orElse(true));
             com.blockhaven.heartbound.HeartboundConfig.get().ollamaUrl = "http://localhost:11434";
         });

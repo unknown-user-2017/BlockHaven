@@ -20,7 +20,7 @@ import java.util.List;
 
 /** Настройки Ollama: открывается с главного экрана, из меню паузы, из меню спутников и из Mod Menu. */
 public class OllamaSettingsScreen extends Screen {
-    private static final int Y_TOGGLES = 22, Y_URL = 54, Y_MODEL = 86, Y_CHECK = 110, Y_SLIDERS = 158;
+    private static final int Y_TOGGLES = 22, Y_URL = 54, Y_MODEL = 86, Y_CHECK = 110, Y_SLIDERS = 168;
 
     private final Screen parent;
     private final HeartboundConfig cfg = HeartboundConfig.get();
@@ -171,12 +171,12 @@ public class OllamaSettingsScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.url")).formatted(Formatting.GRAY), left, Y_URL - 10, 0xFFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.model")).formatted(Formatting.GRAY), left, Y_MODEL - 10, 0xFFFFFF);
         int sy = Y_CHECK + 25;
-        var lines = textRenderer.wrapLines(status, 330);
-        if (lines.size() == 1) sy += 5;
-        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+        var lines = textRenderer.wrapLines(status, Math.min(width - 10, 380));
+        if (lines.size() == 1) sy += 10; else if (lines.size() == 2) sy += 5;
+        for (int i = 0; i < Math.min(3, lines.size()); i++) {
             ctx.drawCenteredTextWithShadow(textRenderer, lines.get(i), cx, sy + i * 10, 0xFFFFFF);
         }
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.help1")).formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 26, 0xFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.help2")).formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 37, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.help1")).formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 24, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(Lang.ui("ui.ollama.help2")).formatted(Formatting.DARK_GRAY), cx, Y_SLIDERS + 34, 0xFFFFFF);
     }
 }

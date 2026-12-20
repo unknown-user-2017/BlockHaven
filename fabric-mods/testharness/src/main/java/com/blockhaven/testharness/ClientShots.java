@@ -163,6 +163,13 @@ public class ClientShots implements ClientModInitializer {
         step(1, () -> press(com.blockhaven.heartbound.Lang.ui("ui.ollama.test")));
         step(30, () -> shot("02c_ollama_test"));
         step(1, () -> {
+            HeartboundConfig.get().ollamaUrl = "http://localhost:11999";
+            mc.setScreen(new OllamaSettingsScreen(new TitleScreen()));
+        });
+        step(5, () -> press(com.blockhaven.heartbound.Lang.ui("ui.ollama.check")));
+        step(40, () -> shot("02d_ollama_error"));
+        step(1, () -> HeartboundConfig.get().ollamaUrl = "http://localhost:11434");
+        step(1, () -> {
             mc.setScreen(new TitleScreen());
             LevelInfo info = new LevelInfo("shots2", GameMode.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), DataConfiguration.SAFE_MODE);
             mc.createIntegratedServerLoader().createAndStart("shots2", info, new GeneratorOptions(20261220L, false, false),

@@ -2,7 +2,7 @@
 
 | Мод | Файл | Что это |
 |---|---|---|
-| **Heartbound: Звёздные спутники** | `jars/heartbound-2.0.2.jar` | Романтичный мод-компаньон: Лира (девушка) и Кай (парень). Выбор спутника, окно взаимодействий на **R (К)**, объятия/поцелуи/за руку, копают и строят, приносят вещи, разговоры через **Ollama**, русский/английский |
+| **Heartbound: Звёздные спутники** | `jars/heartbound-2.0.3.jar` | Романтичный мод-компаньон: Лира (девушка) и Кай (парень). Выбор спутника, окно взаимодействий на **R (К)**, объятия/поцелуи/за руку, копают и строят, приносят вещи, разговоры через **Ollama**, русский/английский |
 | **Survival Buddy: Помощник выживания** | `jars/survival-buddy-1.0.0.jar` | Помощник: дерево целиком, жила руды, сбор урожая с пересадкой, точка смерти, метки, подсказки, HUD |
 | **Starfall: Звездопад** | `jars/starfall-1.0.0.jar` | Сюжетный мод: ночью падают звёзды, собираешь пыль, строишь алтарь, зажигаешь 7 созвездий, загадываешь желания |
 
@@ -12,7 +12,7 @@
 ## Скачать
 
 - Все три мода одним архивом: [surprise-mods.zip](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/surprise-mods.zip)
-- По отдельности: [heartbound-2.0.2.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-2.0.2.jar) ·
+- По отдельности: [heartbound-2.0.3.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-2.0.3.jar) ·
   [survival-buddy-1.0.0.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/survival-buddy-1.0.0.jar) ·
   [starfall-1.0.0.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/starfall-1.0.0.jar)
 
@@ -122,7 +122,10 @@
 заготовленными фразами. Настройки лежат в `config/heartbound.json`.
 
 **Если не работает** — смотри красную строку «ИИ не ответил: …» в чате или результат «Теста разговора»:
-- *Ollama не запущена* — открой приложение Ollama (значок ламы возле часов), подожди пару секунд.
+- Если Ollama установлена, но выключена, мод **сам запускает её** (`ollama serve`, без окна) и повторяет запрос.
+- *Ollama не отвечает … сама запустить не вышло* — открой Ollama через «Пуск» и зайди в браузере на
+  `http://127.0.0.1:11434`: должно быть написано «Ollama is running». Если там пусто — Ollama не работает
+  (переустанови с ollama.com); если надпись есть, а мод не видит — проверь антивирус/брандмауэр для Java.
 - *Модель не установлена* — `ollama pull qwen2.5:7b`, потом «Проверить» → «Сохранить».
 - *Модель думала дольше … сек.* — компьютеру тяжело, возьми `qwen2.5:3b`.
 - «Думающие» модели (qwen3, deepseek-r1) мод просит отвечать сразу, без размышлений.
@@ -203,7 +206,7 @@
 
 ```
 gradle build                     # все моды → */build/libs/
-gradle :testharness:runServer    # автотест: сервер + «виртуальный игрок», 114 проверок
+gradle :testharness:runServer    # автотест: сервер + «виртуальный игрок», 115 проверок
 xvfb-run gradle :testharness:runClient   # клиент сам проходит по меню и делает скриншоты в testharness/run/screenshots
 ```
 `testharness` — тестовый модуль, в игру его ставить не нужно.
