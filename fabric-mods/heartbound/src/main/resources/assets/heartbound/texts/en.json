@@ -1574,5 +1574,6 @@
     "At night, go where a star fell and break it — Star Dust is inside.",
     "4 dust → a shard. At night, right-click the altar with a shard to light a constellation (7 total).",
     "Lit constellations shine in the night sky. All seven open the Star Bridge."
-  ]
+  ],
+  "ui.voice.dlkaifallback": "Lira's voice is ready ✔ Kai's male voice didn't download (huggingface.co is needed) — for now Kai uses her voice, pitched lower. Press \"Download voices\" to try again."
 }

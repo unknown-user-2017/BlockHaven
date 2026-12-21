@@ -260,18 +260,18 @@ public class JournalScreen extends Screen {
             if (d) ctx.drawText(textRenderer, "✔", x + 1, y, 0xFF2E8B57, false);
             String t = i == 3 ? Lang.ui(keys[i], lit) : Lang.ui(keys[i]);
             ctx.drawText(textRenderer, t, x + 13, y + 1, d ? FADED : INK, false);
-            y += 14;
+            y += 12;
         }
         // небольшая полоска неба с горящими созвездиями
         y += 2;
-        nightBox(ctx, x, y, TW, 34);
+        nightBox(ctx, x, y, TW, 28);
         for (int i = 0; i < 7; i++) {
             var c = Constellations.ALL.get(i);
-            drawConstellation(ctx, x + 11 + i * (TW - 22) / 6, y + 17, 8, c, i < lit);
+            drawConstellation(ctx, x + 11 + i * (TW - 22) / 6, y + 14, 7, c, i < lit);
         }
-        y += 40;
+        y += 32;
         ctx.drawText(textRenderer, Lang.ui("sfj.stats", found, StarfallClient.wishes), x, y, FADED, false);
-        y += 14;
+        y += 12;
         ctx.drawText(textRenderer, Lang.ui("sfj.nextstep"), x, y, TITLE, false);
         y += 11;
         para(ctx, x, y, Lang.ui("sf.progress.step." + step).replaceFirst("^[^:]*:\\s*", ""), INK, top + PAGE_H - 24);

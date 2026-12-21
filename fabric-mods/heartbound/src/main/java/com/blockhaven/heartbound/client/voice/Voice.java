@@ -414,7 +414,9 @@ public final class Voice {
                         status = Lang.ui("ui.voice.dlfail", p.name(lang) + ": " + shortError(last));
                     }
                 }
-                if (model(Persona.LIRA, lang) != null) status = Lang.ui("ui.voice.dldone");
+                if (model(Persona.LIRA, lang) != null) {
+                    status = model(Persona.KAI, lang) != null ? Lang.ui("ui.voice.dldone") : Lang.ui("ui.voice.dlkaifallback");
+                }
             } finally {
                 downloading = false;
                 progress = -1;

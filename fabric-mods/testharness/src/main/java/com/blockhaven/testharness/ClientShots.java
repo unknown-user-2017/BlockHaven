@@ -161,6 +161,13 @@ public class ClientShots implements ClientModInitializer {
 
     private void plan() {
         MinecraftClient mc = MinecraftClient.getInstance();
+        if ("voice".equals(System.getenv("SHOTS"))) {
+            step(1, () -> com.blockhaven.heartbound.client.voice.Voice.test(com.blockhaven.heartbound.Persona.LIRA));
+            step(200, () -> com.blockhaven.heartbound.client.voice.Voice.test(com.blockhaven.heartbound.Persona.KAI));
+            step(200, () -> TestHarness.LOG.info("VOICE STATUS: {}", com.blockhaven.heartbound.client.voice.Voice.status()));
+            step(5, mc::scheduleStop);
+            return;
+        }
         if (QUICK) {
             var cfg0 = HeartboundConfig.get();
             cfg0.language = "ru"; cfg0.startCompanion = "ask"; cfg0.gender = "f"; cfg0.chatLines = "important";
