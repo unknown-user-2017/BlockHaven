@@ -157,14 +157,37 @@ public class ClientShots implements ClientModInitializer {
         mc.player.setPitch(12f);
     }
 
+    private static final boolean QUICK = "sf".equals(System.getenv("SHOTS"));
+
     private void plan() {
         MinecraftClient mc = MinecraftClient.getInstance();
+        if (QUICK) {
+            var cfg0 = HeartboundConfig.get();
+            cfg0.language = "ru"; cfg0.startCompanion = "ask"; cfg0.gender = "f"; cfg0.chatLines = "important";
+            step(1, () -> mc.setScreen(new com.blockhaven.heartbound.client.MainMenuScreen(new TitleScreen())));
+            step(15, () -> shot("00_main_menu"));
+            step(1, () -> {
+                mc.setScreen(new TitleScreen());
+                LevelInfo info = new LevelInfo("shots3", GameMode.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), DataConfiguration.SAFE_MODE);
+                mc.createIntegratedServerLoader().createAndStart("shots3", info, new GeneratorOptions(20261221L, false, false),
+                        r -> r.get(net.minecraft.registry.RegistryKeys.WORLD_PRESET).entryOf(WorldPresets.FLAT).value().createDimensionsRegistryHolder(),
+                        new TitleScreen());
+            });
+            step(20, this::waitForWorld);
+            return;
+        }
         var cfg = HeartboundConfig.get();
         cfg.language = "ru";
         cfg.startCompanion = "ask";
         cfg.gender = "f";
         cfg.chatLines = "important";
         step(0, () -> shot("01_title"));
+        step(1, () -> mc.setScreen(new com.blockhaven.heartbound.client.MainMenuScreen(new TitleScreen())));
+        step(15, () -> shot("00_main_menu"));
+        step(1, () -> mc.setScreen(new com.blockhaven.heartbound.client.VoiceSettingsScreen(new TitleScreen())));
+        step(15, () -> shot("00b_voice_settings"));
+        step(1, () -> mc.setScreen(new StarfallScreen(new TitleScreen())));
+        step(15, () -> shot("00c_starfall_settings"));
         step(1, () -> mc.setScreen(new HubScreen(mc.currentScreen)));
         step(15, () -> shot("hb_01_hub"));
         step(1, () -> mc.setScreen(new SelectionScreen(new TitleScreen(), false)));
@@ -226,6 +249,7 @@ public class ClientShots implements ClientModInitializer {
             ClientPlayNetworking.send(new Net.ChoosePayload("both", "f"));
             mc.setScreen(null);
         });
+        if (QUICK) { quick(); return; }
         step(30, () -> {
             setAffection("lira", 30);
             placeInFront(1.1, -1.1, 3.2);
@@ -270,18 +294,9 @@ public class ClientShots implements ClientModInitializer {
         step(60, () -> { clearChat(); MinecraftClient.getInstance().getToastManager().clear(); });
         scene("hug", 80, 18, 40);
         scene("kiss", 90, 30, 52);
-        scene("cheek_kiss", 64, 26);
-        scene("hug_behind", 80, 30);
-        scene("slow_dance", 220, 50, 120);
-        scene("twirl", 76, 30);
-        scene("slap", 64, 22, 40);
-        scene("tickle", 70, 30);
-        scene("boop", 44, 20);
-        scene("high_five", 36, 14);
         scene("handshake", 54, 22);
-        scene("pat", 70, 30);
-        scene("sit_together", 240, 60);
-        scene("stargaze", 260, 70);
+        scene("slap", 64, 22, 40);
+        scene("slow_dance", 220, 50, 120);
         step(20, () -> perspective(Perspective.THIRD_PERSON_BACK));
         step(70, () -> { clearChat(); act("lira", "hold", ""); });
         step(10, () -> {
@@ -308,21 +323,90 @@ public class ClientShots implements ClientModInitializer {
             act("lira", "handshake", "");
         });
         step(14, () -> shot("hb_15_wave_handshake"));
-        // ---- домик ----
+        // ---- 3.0: мысли, поиск руды, меню построек ----
         step(60, () -> {
-            setAffection("lira", 100);
-            act("lira", "task", "house");
+            clearChat();
+            placeInFront(1.2, -1.2, 3.5);
+            var s = mc.getServer();
+            s.execute(() -> {
+                for (Entity e : s.getOverworld().iterateEntities())
+                    if (e instanceof CompanionEntity c && c.getPersona().id.equals("lira"))
+                        c.think(s.getPlayerManager().getPlayerList().get(0), "Интересно, о чём [он|она] сейчас думает…");
+            });
         });
-        step(900, () -> {
-            act("lira", "sit", "");
-            act("kai", "sit", "");
-            serverCmd("tp @e[type=heartbound:lira] ~-3 ~ ~2");
-            serverCmd("tp @e[type=heartbound:kai] ~-2 ~ ~2");
-            serverCmd("tp @s ~-9 ~5 ~-4 -35 22");
+        step(10, () -> shot("hb_20_thought"));
+        step(1, () -> {
+            serverCmd("setblock ~6 ~-4 ~9 iron_ore");
+            serverCmd("setblock ~7 ~-4 ~9 iron_ore");
+        });
+        step(5, () -> act("lira", "find", "iron"));
+        step(15, () -> shot("hb_21_find_iron"));
+        step(1, () -> { mc.player.setYaw(-150f); mc.player.setPitch(0f); });
+        step(5, () -> shot("hb_22_waypoint_offscreen"));
+        step(1, () -> { mc.player.setYaw(0f); mc.player.setPitch(12f); mc.setScreen(new InteractionScreen(find("lira"))); });
+        step(5, () -> ((InteractionScreen) mc.currentScreen).keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_2, 0, 0));
+        step(5, () -> press("⌂ " + com.blockhaven.heartbound.Lang.ui("ui.build.open") + " ▸"));
+        step(10, () -> shot("hb_23_build_menu"));
+        step(1, () -> press("◂ " + com.blockhaven.heartbound.Lang.ui("ui.back")));
+        step(5, () -> press("⌖ " + com.blockhaven.heartbound.Lang.ui("ui.find.open") + " ▸"));
+        step(10, () -> shot("hb_24_find_menu"));
+        step(1, () -> mc.setScreen(null));
+        // ---- 3.0: коттедж и башня одновременно ----
+        step(10, () -> {
+            serverCmd("fill ~-20 ~ ~-6 ~20 ~22 ~30 air");
+            serverCmd("fill ~-20 ~-1 ~-6 ~20 ~-1 ~30 grass_block");
+            act("kai", "follow", "");
+            act("lira", "follow", "");
+        });
+        step(10, () -> {
+            act("lira", "build", "cottage");
+            act("kai", "build", "tower");
+        });
+        step(1500, () -> {
+            serverCmd("tp @s ~-14 ~9 ~-8 -30 25");
             clearChat();
         });
-        step(30, () -> shot("hb_16_house"));
-        step(1, () -> serverCmd("tp @s ~6 ~-4 ~2 0 12"));
+        step(30, () -> shot("hb_25_cottage_tower"));
+        step(1, () -> serverCmd("tp @s ~14 ~-9 ~8 0 12"));
+        // ---- Звездопад: упавшая звезда, журнал, созвездия ----
+        step(20, () -> {
+            serverCmd("fill ~-3 ~ ~1 ~3 ~4 ~6 air");
+            serverCmd("setblock ~ ~ ~3 starfall:fallen_star");
+            mc.player.setPitch(25f);
+        });
+        step(20, () -> shot("sf_01_fallen_star"));
+        step(1, () -> serverCmd("time set 18000"));
+        step(30, () -> shot("sf_02_fallen_star_night"));
+        step(1, () -> serverCmd("starfall journal"));
+        step(15, () -> shot("sf_10_journal_1"));
+        for (int i = 2; i <= 8; i++) {
+            int n = i;
+            step(1, () -> mc.currentScreen.keyPressed(262, 0, 0));
+            step(8, () -> shot("sf_10_journal_" + n));
+        }
+        step(1, () -> {
+            var s = mc.getServer();
+            s.execute(() -> {
+                var sp = s.getPlayerManager().getPlayerList().get(0);
+                com.blockhaven.starfall.StarfallState.get(s).of(sp.getUuid()).constellations = 7;
+                com.blockhaven.starfall.SfNet.sync(sp, false);
+            });
+            mc.setScreen(null);
+        });
+        step(10, () -> { mc.player.setYaw(20f); mc.player.setPitch(-55f); });
+        step(20, () -> shot("sf_20_sky_lyra"));
+        step(1, () -> { mc.player.setYaw(125f); mc.player.setPitch(-35f); });
+        step(20, () -> shot("sf_21_sky_orion"));
+        step(1, () -> { mc.player.setYaw(-120f); mc.player.setPitch(-60f); });
+        step(20, () -> shot("sf_22_sky_cygnus"));
+        step(1, () -> serverCmd("starfall journal"));
+        step(10, () -> mc.currentScreen.keyPressed(262, 0, 0));
+        step(1, () -> mc.currentScreen.keyPressed(262, 0, 0));
+        step(1, () -> mc.currentScreen.keyPressed(262, 0, 0));
+        step(10, () -> shot("sf_11_journal_map_lit"));
+        step(1, () -> { for (int k = 0; k < 4; k++) mc.currentScreen.keyPressed(262, 0, 0); });
+        step(10, () -> shot("sf_12_journal_bridge"));
+        step(1, () -> { mc.setScreen(null); serverCmd("time set 6000"); mc.player.setPitch(12f); mc.player.setYaw(0f); });
         step(20, () -> {
             HeartboundConfig.get().language = "en";
             mc.setScreen(new InteractionScreen(find("lira")));
@@ -334,6 +418,67 @@ public class ClientShots implements ClientModInitializer {
             mc.setScreen(new GameMenuScreen(true));
         });
         step(15, () -> shot("08_pause_menu"));
+        step(5, mc::scheduleStop);
+    }
+
+    private void quick() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        step(30, () -> { setAffection("lira", 100); setAffection("kai", 100); placeInFront(1.2, -1.2, 4.0); });
+        // ---- поиск руды: метка над чатом ----
+        step(5, () -> { serverCmd("setblock ~-5 ~-3 ~8 iron_ore"); serverCmd("setblock ~-6 ~-3 ~8 iron_ore"); });
+        step(5, () -> act("lira", "find", "iron"));
+        step(15, () -> shot("hb_21_find_iron"));
+        // ---- постройки ----
+        step(5, () -> { act("lira", "build", "cottage"); act("kai", "build", "tower"); });
+        step(1600, () -> { clearChat(); serverCmd("execute at @e[type=heartbound:lira,limit=1] run tp @s ~-14 ~12 ~-14 -45 32"); });
+        step(40, () -> shot("hb_25_cottage_tower"));
+        step(1, () -> serverCmd("execute at @e[type=heartbound:lira,limit=1] run tp @s ~16 ~10 ~16 135 30"));
+        step(40, () -> shot("hb_26_cottage_tower_2"));
+        // ---- упавшая звезда на открытом месте ----
+        step(1, () -> {
+            serverCmd("tp @s 40 -60 40 0 20");
+            serverCmd("setblock 40 -60 43 starfall:fallen_star");
+            serverCmd("fill 39 -61 42 41 -61 44 coarse_dirt");
+        });
+        step(40, () -> shot("sf_01_fallen_star"));
+        step(1, () -> serverCmd("time set 18000"));
+        step(40, () -> shot("sf_02_fallen_star_night"));
+        // ---- журнал ----
+        step(1, () -> serverCmd("starfall journal"));
+        step(15, () -> shot("sf_10_journal_1"));
+        for (int i = 2; i <= 8; i++) {
+            int n = i;
+            step(1, () -> mc.currentScreen.keyPressed(262, 0, 0));
+            step(8, () -> shot("sf_10_journal_" + n));
+        }
+        // ---- все созвездия горят ----
+        step(1, () -> {
+            var s = mc.getServer();
+            s.execute(() -> {
+                var sp = s.getPlayerManager().getPlayerList().get(0);
+                com.blockhaven.starfall.StarfallState.get(s).of(sp.getUuid()).constellations = 7;
+                com.blockhaven.starfall.SfNet.sync(sp, false);
+            });
+            mc.setScreen(null);
+            clearChat();
+        });
+        float[][] views = {{-160, -62}, {-55, -40}, {5, -55}, {60, -66}, {-90, -45}};
+        String[] names = {"lyra", "orion", "ursa", "cygnus", "east_wide"};
+        for (int i = 0; i < views.length; i++) {
+            float[] v = views[i];
+            String n = names[i];
+            step(5, () -> { mc.player.setYaw(v[0]); mc.player.setPitch(v[1]); });
+            step(15, () -> shot("sf_2" + "_sky_" + n));
+        }
+        step(1, () -> serverCmd("starfall journal"));
+        step(10, () -> mc.currentScreen.keyPressed(263, 0, 0));
+        for (int i = 0; i < 8; i++) step(1, () -> mc.currentScreen.keyPressed(263, 0, 0));
+        step(1, () -> { for (int k = 0; k < 3; k++) mc.currentScreen.keyPressed(262, 0, 0); });
+        step(10, () -> shot("sf_11_journal_map_lit"));
+        step(1, () -> mc.currentScreen.keyPressed(262, 0, 0));
+        step(10, () -> shot("sf_13_journal_lyra_lit"));
+        step(1, () -> { for (int k = 0; k < 4; k++) mc.currentScreen.keyPressed(262, 0, 0); });
+        step(10, () -> shot("sf_12_journal_bridge"));
         step(5, mc::scheduleStop);
     }
 }

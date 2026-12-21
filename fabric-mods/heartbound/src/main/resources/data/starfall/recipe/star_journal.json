@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:book" },
+    { "item": "starfall:star_dust" }
+  ],
+  "result": { "id": "starfall:star_journal", "count": 1 }
+}

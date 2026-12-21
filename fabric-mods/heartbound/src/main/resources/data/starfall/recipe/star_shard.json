@@ -1,10 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": [" D ", "DAD", " D "],
-  "key": {
-    "D": { "item": "starfall:star_dust" },
-    "A": { "item": "minecraft:amethyst_shard" }
-  },
+  "pattern": ["DD", "DD"],
+  "key": { "D": { "item": "starfall:star_dust" } },
   "result": { "id": "starfall:star_shard", "count": 1 }
 }

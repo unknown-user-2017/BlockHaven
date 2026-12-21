@@ -1,5 +1,6 @@
 package com.blockhaven.starfall;
 
+import com.blockhaven.heartbound.Lang;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
@@ -41,16 +42,17 @@ public class StarAltarBlock extends Block {
         StarfallState.PlayerData data = st.of(sp.getUuid());
 
         if (data.constellations >= Constellations.ALL.size()) {
-            sp.sendMessage(Text.literal("Все семь созвездий уже горят. Небо целое ✦").formatted(Formatting.GOLD), true);
+            sp.sendMessage(Text.literal(Lang.tr(sp, "sf.altar.alldone")).formatted(Formatting.GOLD), true);
             return ItemActionResult.SUCCESS;
         }
         if (!isNight(world) || !world.isSkyVisible(pos.up())) {
-            sp.sendMessage(Text.literal("Созвездия откликаются только ночью и под открытым небом.").formatted(Formatting.GRAY), true);
+            sp.sendMessage(Text.literal(Lang.tr(sp, "sf.altar.night")).formatted(Formatting.GRAY), true);
             return ItemActionResult.SUCCESS;
         }
 
         if (!sp.isCreative()) stack.decrement(1);
-        Constellations.Constellation c = Constellations.ALL.get(data.constellations);
+        int index = data.constellations;
+        Constellations.Constellation c = Constellations.ALL.get(index);
         data.constellations++;
         st.markDirty();
 
@@ -64,35 +66,53 @@ public class StarAltarBlock extends Block {
         world.playSound(null, pos, SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.BLOCKS, 1.0f, 1.4f);
         world.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 1.5f, 0.8f);
 
-        sp.sendMessage(Text.literal("✦ Созвездие «" + c.name() + "» снова горит! (" + data.constellations + "/7)").formatted(Formatting.GOLD, Formatting.BOLD), false);
-        sp.sendMessage(Text.literal("  " + c.lore()).formatted(Formatting.LIGHT_PURPLE, Formatting.ITALIC), false);
-        sp.sendMessage(Text.literal("  Награда: " + c.rewardText()).formatted(Formatting.GRAY), false);
+        String name = Lang.tr(sp, "sf.const." + c.id() + ".name");
+        sp.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("✦ " + name + " ✦").formatted(Formatting.GOLD)));
+        sp.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal(Lang.tr(sp, "sf.altar.subtitle", data.constellations)).formatted(Formatting.LIGHT_PURPLE)));
+        sp.sendMessage(Text.literal(Lang.tr(sp, "sf.altar.lit", name, data.constellations)).formatted(Formatting.GOLD, Formatting.BOLD), false);
+        sp.sendMessage(Text.literal("  " + Lang.tr(sp, "sf.const." + c.id() + ".lore")).formatted(Formatting.LIGHT_PURPLE, Formatting.ITALIC), false);
+        sp.sendMessage(Text.literal("  " + Lang.tr(sp, "sf.altar.reward", Lang.tr(sp, "sf.const." + c.id() + ".reward"))).formatted(Formatting.GRAY), false);
         for (ItemStack r : c.reward().get()) {
             if (!sp.giveItemStack(r)) sp.dropItem(r, false);
         }
-
-        if (data.constellations >= Constellations.ALL.size()) finale(sp, sw, pos);
+        SfNet.sync(sp, false);
+        boolean last = data.constellations >= Constellations.ALL.size();
+        com.blockhaven.heartbound.StarfallBridge.onConstellation(sp, index, last);
+        if (last) finale(sp, sw, pos);
+        else sp.sendMessage(Text.literal(Lang.tr(sp, "sf.altar.next", Constellations.ALL.size() - data.constellations)).formatted(Formatting.DARK_AQUA), false);
         return ItemActionResult.SUCCESS;
     }
 
+    /** Все семь: открывается Звёздный мост — дуга света от алтаря в небо. */
     private static void finale(ServerPlayerEntity sp, ServerWorld sw, BlockPos pos) {
-        sp.networkHandler.sendPacket(new TitleS2CPacket(Text.literal("Небо снова целое").formatted(Formatting.GOLD)));
-        sp.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Все семь созвездий Астерии горят ✦").formatted(Formatting.LIGHT_PURPLE)));
+        sp.networkHandler.sendPacket(new TitleS2CPacket(Text.literal(Lang.tr(sp, "sf.finale.title")).formatted(Formatting.GOLD)));
+        sp.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal(Lang.tr(sp, "sf.finale.subtitle")).formatted(Formatting.LIGHT_PURPLE)));
+        float yaw = sp.getYaw();
+        double dx = -Math.sin(Math.toRadians(yaw)), dz = Math.cos(Math.toRadians(yaw));
+        for (int i = 0; i <= 160; i++) {
+            double t = i / 160.0;
+            double x = pos.getX() + 0.5 + dx * t * 120, z = pos.getZ() + 0.5 + dz * t * 120;
+            double y = pos.getY() + 1.5 + Math.sin(t * Math.PI * 0.5) * 110;
+            for (ServerPlayerEntity viewer : sw.getPlayers()) {
+                sw.spawnParticles(viewer, ParticleTypes.END_ROD, true, x, y, z, 4, 0.6, 0.2, 0.6, 0.0);
+                if (i % 4 == 0) sw.spawnParticles(viewer, ParticleTypes.FIREWORK, true, x, y, z, 2, 0.8, 0.3, 0.8, 0.02);
+            }
+        }
         sw.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.getX() + 0.5, pos.getY() + 2, pos.getZ() + 0.5, 200, 2, 2, 2, 0.5);
         sw.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1.0f, 1.0f);
+        sw.playSound(null, pos, SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.0f, 0.7f);
         sp.sendMessage(Text.literal(""), false);
-        sp.sendMessage(Text.literal("«Ты сделал(а) то, чего не смогла я. Астерия не вернётся — города не возвращаются. "
-                + "Но её свет снова над миром, и теперь его хранишь ты. Звёздные дети, упавшие вниз, больше не одиноки. "
-                + "Посмотри наверх. Они машут тебе.»").formatted(Formatting.WHITE, Formatting.ITALIC), false);
-        sp.sendMessage(Text.literal("                                        — последняя запись Эльвы").formatted(Formatting.DARK_GRAY), false);
-        sp.sendMessage(Text.literal("Небесный амулет в инвентаре: ночное зрение в темноте и мягкое падение. Спасибо, что играл(а)! ♥").formatted(Formatting.GREEN), false);
+        sp.sendMessage(Text.literal(Lang.tr(sp, "sf.finale.elva")).formatted(Formatting.WHITE, Formatting.ITALIC), false);
+        sp.sendMessage(Text.literal("                                        " + Lang.tr(sp, "sf.finale.sign")).formatted(Formatting.DARK_GRAY), false);
+        sp.sendMessage(Text.literal(Lang.tr(sp, "sf.finale.thanks")).formatted(Formatting.GREEN), false);
     }
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient) return ActionResult.SUCCESS;
-        StarfallCommands.showProgress((ServerPlayerEntity) player);
-        if (!isNight(world)) player.sendMessage(Text.literal("Приходи ночью со Звёздным осколком.").formatted(Formatting.GRAY), false);
+        ServerPlayerEntity sp = (ServerPlayerEntity) player;
+        StarfallCommands.showProgress(sp);
+        if (!isNight(world)) sp.sendMessage(Text.literal(Lang.tr(sp, "sf.altar.comeatnight")).formatted(Formatting.GRAY), false);
         return ActionResult.SUCCESS;
     }
 

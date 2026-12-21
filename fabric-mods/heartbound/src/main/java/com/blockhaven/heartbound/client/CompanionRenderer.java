@@ -75,6 +75,8 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
         if (speech.isEmpty()) return;
         float age = entity.age - entity.clientSpeechStart + tickDelta;
         boolean thinking = "…".equals(speech);
+        boolean thought = CompanionEntity.isThought(speech);
+        speech = CompanionEntity.speechText(speech);
         float duration = thinking ? Float.MAX_VALUE : MathHelper.clamp(70 + speech.length() * 2.6f, 90, 300);
         if (age > duration || age < 0) return;
         if (this.dispatcher.getSquaredDistanceToCamera(entity) > 24 * 24) return;
@@ -83,7 +85,9 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
 
         TextRenderer tr = getTextRenderer();
         String shown = thinking ? ".".repeat(1 + (entity.age / 6) % 3) : speech;
-        List<OrderedText> lines = tr.wrapLines(StringVisitable.plain(shown), 170);
+        List<OrderedText> lines = thought
+                ? tr.wrapLines(net.minecraft.text.Text.literal(shown).formatted(net.minecraft.util.Formatting.ITALIC), 170)
+                : tr.wrapLines(StringVisitable.plain(shown), 170);
         if (lines.size() > 8) lines = lines.subList(0, 8);
 
         matrices.push();
@@ -93,7 +97,7 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
         Matrix4f m = matrices.peek().getPositionMatrix();
         int bg = ((int) (alpha * 0.7f * 255) << 24) | 0x1A0F2A;
         int a = Math.max(5, (int) (alpha * 255));
-        int color = (a << 24) | 0xFFFFFF;
+        int color = (a << 24) | (thought ? 0xC8C0DC : 0xFFFFFF);
         int accent = (a << 24) | persona.rgb;
         int n = lines.size();
         for (int i = 0; i < n; i++) {
@@ -105,9 +109,10 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
             tr.draw(line, x, y, thinking ? accent : color, false, m, vcp, TextRenderer.TextLayerType.NORMAL, 0, light);
         }
         // маленький «хвостик» облачка
-        float tx = -tr.getWidth("▼") / 2f;
-        tr.draw("▼", tx, 0f, (Math.min(a, 0x30) << 24) | (persona.rgb & 0xFFFFFF), false, m, vcp, TextRenderer.TextLayerType.SEE_THROUGH, 0, light);
-        tr.draw("▼", tx, 0f, accent, false, m, vcp, TextRenderer.TextLayerType.NORMAL, 0, light);
+        String tail = thought ? "°" : "▼"; // у мысли — пузырьки
+        float tx = -tr.getWidth(tail) / 2f;
+        tr.draw(tail, tx, 0f, (Math.min(a, 0x30) << 24) | (persona.rgb & 0xFFFFFF), false, m, vcp, TextRenderer.TextLayerType.SEE_THROUGH, 0, light);
+        tr.draw(tail, tx, 0f, accent, false, m, vcp, TextRenderer.TextLayerType.NORMAL, 0, light);
         matrices.pop();
     }
 

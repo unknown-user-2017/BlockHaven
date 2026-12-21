@@ -25,6 +25,8 @@ import java.util.List;
 /** Окно взаимодействий (клавиша R / К): нежности, помощь, просьбы, разговор, воспоминания. */
 public class InteractionScreen extends Screen {
     private static int tenderPage = 0;
+    /** Вкладка «Помощь»: 0 — дела, 1 — постройки, 2 — найти. */
+    private static int helpPage = 0;
     private static final String[] TABS = {"tender", "help", "fetch", "talk", "about"};
     private static int lastTab = 0;
 
@@ -109,24 +111,59 @@ public class InteractionScreen extends Screen {
                 }
             }
             case "help" -> {
-                String[] tasks = {"tunnel", "stairs", "chop", "torches", "house"};
+                if (helpPage == 1 || helpPage == 2) {
+                    List<String> items = new ArrayList<>();
+                    if (helpPage == 1) items.addAll(com.blockhaven.heartbound.Builds.KINDS);
+                    else { items.add("village"); items.add("guide"); items.addAll(com.blockhaven.heartbound.Locator.ORES); }
+                    for (int i = 0; i < items.size(); i++) {
+                        String it = items.get(i);
+                        ButtonWidget b;
+                        if (helpPage == 1) {
+                            int need = com.blockhaven.heartbound.Builds.min(it);
+                            boolean locked = companion.getAffection() < need;
+                            Text label = Text.literal(Lang.ui("ui.build." + it) + (locked ? " ♥" + need : ""));
+                            if (locked) label = label.copy().formatted(Formatting.GRAY);
+                            b = ButtonWidget.builder(label, btn -> act("build", it)).build();
+                            b.setTooltip(Tooltip.of(Text.literal(Lang.ui("ui.build." + it + ".tip"))));
+                            b.active = companion.getTaskKind().isEmpty();
+                        } else {
+                            b = ButtonWidget.builder(Text.literal(Lang.ui("ui.find." + it)),
+                                    btn -> act(it.equals("guide") ? "guide" : "find", it)).build();
+                            b.setTooltip(Tooltip.of(Text.literal(Lang.ui(it.equals("guide") ? "ui.find.guide.tip" : "ui.find.tip"))));
+                        }
+                        b.setDimensionsAndPosition(bw, 20, rx + (i % 2) * (bw + 4), cy + (i / 2) * 24);
+                        addDrawableChild(b);
+                    }
+                    addDrawableChild(ButtonWidget.builder(Text.literal("◂ " + Lang.ui("ui.back")), b -> { helpPage = 0; clearAndInit(); })
+                            .dimensions(rx, py + ph - 26, 72, 20).build());
+                    break;
+                }
+                String[] tasks = {"tunnel", "stairs", "chop", "torches"};
                 for (int i = 0; i < tasks.length; i++) {
                     String t = tasks[i];
-                    boolean locked = t.equals("house") && companion.getAffection() < Tasks.HOUSE_MIN;
-                    Text label = locked ? Text.literal(Lang.ui("ui.task." + t + ".btn") + " ♥" + Tasks.HOUSE_MIN).formatted(Formatting.GRAY)
-                            : Text.literal(Lang.ui("ui.task." + t + ".btn"));
-                    ButtonWidget b = ButtonWidget.builder(label, btn -> act("task", t))
+                    ButtonWidget b = ButtonWidget.builder(Text.literal(Lang.ui("ui.task." + t + ".btn")), btn -> act("task", t))
                             .dimensions(rx + (i % 2) * (bw + 4), cy + (i / 2) * 24, bw, 20).build();
                     b.setTooltip(Tooltip.of(Text.literal(Lang.ui("ui.task." + t + ".tip"))));
                     b.active = companion.getTaskKind().isEmpty();
                     addDrawableChild(b);
                 }
+                addDrawableChild(ButtonWidget.builder(Text.literal("⌂ " + Lang.ui("ui.build.open") + " ▸"), b -> { helpPage = 1; clearAndInit(); })
+                        .dimensions(rx, cy + 48, bw, 20).tooltip(Tooltip.of(Text.literal(Lang.ui("ui.build.open.tip")))).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("⌖ " + Lang.ui("ui.find.open") + " ▸"), b -> { helpPage = 2; clearAndInit(); })
+                        .dimensions(rx + bw + 4, cy + 48, bw, 20).tooltip(Tooltip.of(Text.literal(Lang.ui("ui.find.open.tip")))).build());
                 boolean sitting = companion.isInSittingPose();
                 addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui(sitting ? "ui.follow" : "ui.sit")), b -> act(sitting ? "follow" : "sit", ""))
-                        .dimensions(rx + bw + 4, cy + 48, bw, 20).build());
-                ButtonWidget stop = addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.stop")).formatted(Formatting.RED), b -> act("stop", ""))
                         .dimensions(rx, cy + 72, bw, 20).build());
+                ButtonWidget stop = addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.stop")).formatted(Formatting.RED), b -> act("stop", ""))
+                        .dimensions(rx + bw + 4, cy + 72, bw, 20).build());
                 stop.active = !companion.getTaskKind().isEmpty();
+                // задание
+                String[] q = companion.getQuestInfo().split("\\|");
+                if (q.length >= 2) {
+                    String op = q[1].equals("active") ? "give" : q[1].equals("offered") ? "accept" : "ask";
+                    addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.quest." + op)), b -> act("quest", op))
+                            .dimensions(rx + rw - 76, cy + 100, 76, 20).build());
+                }
             }
             case "fetch" -> {
                 for (int i = 0; i < Tasks.FETCH.size(); i++) {
@@ -150,6 +187,10 @@ public class InteractionScreen extends Screen {
                 setInitialFocus(input);
             }
             default -> { }
+        }
+        if (TABS[tab].equals("about")) {
+            addDrawableChild(ButtonWidget.builder(Text.literal("✦ " + Lang.ui("ui.lore.tell")), b -> act("lore", ""))
+                    .dimensions(rx, py + ph - 26, 120, 20).tooltip(Tooltip.of(Text.literal(Lang.ui("ui.lore.tell.tip")))).build());
         }
         if (!TABS[tab].equals("talk")) {
             addDrawableChild(ButtonWidget.builder(Text.literal("⚙"), b -> client.setScreen(new HubScreen(this)))
@@ -286,12 +327,25 @@ public class InteractionScreen extends Screen {
         int cy = py + 34;
         switch (TABS[tab]) {
             case "tender" -> { }
-            case "help" -> Ui.wrapped(ctx, textRenderer, Lang.ui("ui.help.note"), rx, cy + 100, rw, 0xFF8F7FA0, 3);
+            case "help" -> {
+                if (helpPage == 0) renderQuest(ctx, rx, cy + 100, rw - 80);
+            }
             case "fetch" -> Ui.wrapped(ctx, textRenderer, Lang.ui("ui.fetch.note"), rx, cy + 100, rw, 0xFF8F7FA0, 3);
             case "talk" -> renderTalk(ctx, rx, cy, rw);
             case "about" -> renderAbout(ctx, rx, cy, rw, lang);
             default -> { }
         }
+    }
+
+    private void renderQuest(DrawContext ctx, int x, int y, int w) {
+        String[] q = companion.getQuestInfo().split("\\|");
+        if (q.length < 2) {
+            Ui.wrapped(ctx, textRenderer, Lang.ui("ui.help.note"), x, y, w + 80, 0xFF8F7FA0, 3);
+            return;
+        }
+        String state = q[1].isEmpty() ? Lang.ui("ui.quest.next") : Lang.ui("ui.quest." + q[1]);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("★ " + state).formatted(Formatting.GOLD), x, y, 0xFFFFFF);
+        Ui.wrapped(ctx, textRenderer, Lang.ui("quest." + q[0] + ".short"), x, y + 11, w, 0xFFE8DDF2, 3);
     }
 
     private void renderTalk(DrawContext ctx, int x, int y, int w) {

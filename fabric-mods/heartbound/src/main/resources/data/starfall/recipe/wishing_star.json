@@ -3,8 +3,7 @@
   "category": "misc",
   "ingredients": [
     { "item": "starfall:star_shard" },
-    { "item": "minecraft:gold_ingot" },
-    { "item": "minecraft:glowstone_dust" }
+    { "item": "minecraft:gold_nugget" }
   ],
   "result": { "id": "starfall:wishing_star", "count": 1 }
 }

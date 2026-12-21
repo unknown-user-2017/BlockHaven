@@ -213,7 +213,10 @@ public final class Cutscene {
             ctx.drawText(tr, hint, wd - tr.getWidth(hint) - 6, (bar - 8) / 2, 0xFF7A7A8A, false);
             String speech = active.getSpeech();
             if (!speech.isEmpty() && !"…".equals(speech)) {
-                var lines = tr.wrapLines(net.minecraft.text.Text.literal(speech), wd - 60);
+                boolean thought = CompanionEntity.isThought(speech);
+                var txt = net.minecraft.text.Text.literal(CompanionEntity.speechText(speech));
+                if (thought) txt = txt.formatted(net.minecraft.util.Formatting.ITALIC);
+                var lines = tr.wrapLines(txt, wd - 60);
                 int y = h - bar + (bar - lines.size() * 10) / 2;
                 for (var l : lines) {
                     ctx.drawCenteredTextWithShadow(tr, l, wd / 2, y, active.getPersona().rgb);

@@ -2,5 +2,7 @@
   "entity.heartbound.lira": "Лира",
   "entity.heartbound.kai": "Кай",
   "category.heartbound": "Heartbound: Звёздные спутники",
-  "key.heartbound.interact": "Окно спутника (взаимодействия)"
+  "key.heartbound.interact": "Окно спутника (взаимодействия)",
+  "item.heartbound.lira_spyglass": "Звёздная подзорная труба Лиры",
+  "item.heartbound.kai_shield": "Щит Кая"
 }

@@ -1,5 +1,8 @@
 package com.blockhaven.starfall;
 
+import com.blockhaven.heartbound.Lang;
+import com.blockhaven.heartbound.Locator;
+
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -78,7 +81,9 @@ public final class MeteorManager {
                 // Красивые «пролётные» звёзды на небе
                 if (cfg.skyStreaks && overworld.getRandom().nextInt(shower ? 1 : 4) == 0) skyStreak(overworld, p);
                 // Настоящая падающая звезда
-                if (overworld.getRandom().nextInt(cfg.meteorChance(shower)) == 0) spawnNear(p);
+                int chance = cfg.meteorChance(shower);
+                if (st.of(p.getUuid()).starsFound < 3) chance = Math.max(20, chance / 5); // первые звёзды — быстрее
+                if (overworld.getRandom().nextInt(chance) == 0) spawnNear(p);
             }
         }
 
@@ -112,7 +117,7 @@ public final class MeteorManager {
         st.showerDay = day;
         st.markDirty();
         for (ServerPlayerEntity p : server.getOverworld().getPlayers()) {
-            p.sendMessage(Text.literal("✦ ✦ ✦  Этой ночью — звездопад! Смотри на небо и загадывай желания  ✦ ✦ ✦").formatted(Formatting.GOLD, Formatting.BOLD), false);
+            p.sendMessage(Text.literal(Lang.tr(p, "sf.shower")).formatted(Formatting.GOLD, Formatting.BOLD), false);
             p.playSoundToPlayer(SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, 1.0f, 0.6f);
         }
     }
@@ -189,15 +194,12 @@ public final class MeteorManager {
             StarfallState st = StarfallState.get(world.getServer());
             st.of(w.getUuid()).starsFound++;
             st.markDirty();
-            w.sendMessage(Text.literal("✦ Звезда упала! ").formatted(Formatting.GOLD)
-                    .append(Text.literal(Math.round(Math.sqrt(dx * dx + dz * dz)) + " блоков, " + compass(dx, dz)
-                            + " (" + pos.getX() + " " + pos.getY() + " " + pos.getZ() + ")").formatted(Formatting.YELLOW)), false);
+            w.sendMessage(Text.literal(Lang.tr(w, "sf.fell")).formatted(Formatting.GOLD)
+                    .append(Text.literal(Locator.where(Lang.of(w), w.getBlockPos(), pos, false)).formatted(Formatting.YELLOW)), false);
+            Locator.mark(w, Lang.tr(w, "sf.fell.mark"), pos, "gold");
+            SfNet.sync(w, false);
+            if (st.of(w.getUuid()).starsFound == 1) w.sendMessage(Text.literal(Lang.tr(w, "sf.fell.first")).formatted(Formatting.LIGHT_PURPLE, Formatting.ITALIC), false);
         }
     }
 
-    static String compass(double dx, double dz) {
-        String[] names = {"на севере", "на северо-востоке", "на востоке", "на юго-востоке", "на юге", "на юго-западе", "на западе", "на северо-западе"};
-        double a = (Math.toDegrees(Math.atan2(dx, -dz)) + 360) % 360;
-        return names[(int) Math.round(a / 45.0) % 8];
-    }
 }

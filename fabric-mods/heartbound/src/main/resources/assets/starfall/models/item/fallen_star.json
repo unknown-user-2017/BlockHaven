@@ -1,3 +1,4 @@
 {
-  "parent": "starfall:block/fallen_star"
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "starfall:item/fallen_star" }
 }

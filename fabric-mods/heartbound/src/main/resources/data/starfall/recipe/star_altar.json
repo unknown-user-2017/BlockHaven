@@ -1,12 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "pattern": ["DDD", "AGA", "BBB"],
+  "pattern": ["DDD", "CTC", "CCC"],
   "key": {
     "D": { "item": "starfall:star_dust" },
-    "A": { "item": "minecraft:amethyst_shard" },
-    "G": { "item": "minecraft:gold_ingot" },
-    "B": { "item": "minecraft:stone_bricks" }
+    "T": { "item": "minecraft:torch" },
+    "C": { "tag": "minecraft:stone_crafting_materials" }
   },
   "result": { "id": "starfall:star_altar", "count": 1 }
 }

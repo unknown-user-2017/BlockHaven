@@ -32,7 +32,13 @@ public class HeartboundClient implements ClientModInitializer {
         EntityRendererRegistry.register(HeartboundMod.KAI, ctx -> new CompanionRenderer(ctx, Persona.KAI));
 
         // Кнопка на главном экране и в меню паузы
-        MenuButton.register(() -> Text.literal("♥ " + Lang.ui("ui.hub.button")), () -> Text.literal("♥ " + Lang.ui("ui.hub.short")), HubScreen::new);
+        MenuButton.register(() -> Text.literal("✦ " + Lang.ui("ui.main.button")), () -> Text.literal("✦ " + Lang.ui("ui.main.short")), MainMenuScreen::new);
+
+        Waypoints.register();
+        // Озвучка реплик
+        CompanionEntity.clientSpeechHook = com.blockhaven.heartbound.client.voice.Voice::onSpeech;
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> c.execute(() -> { com.blockhaven.heartbound.client.voice.Voice.stopAll(); Waypoints.clear(); }));
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> com.blockhaven.heartbound.client.voice.Voice.shutdown());
 
         interactKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.heartbound.interact", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.heartbound"));

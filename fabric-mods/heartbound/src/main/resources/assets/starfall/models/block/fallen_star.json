@@ -1,4 +1,3 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": { "all": "starfall:block/fallen_star" }
+  "textures": { "particle": "starfall:block/fallen_star" }
 }

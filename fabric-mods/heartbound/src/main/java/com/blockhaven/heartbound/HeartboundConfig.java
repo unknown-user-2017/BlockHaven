@@ -35,9 +35,33 @@ public class HeartboundConfig {
     public String startCompanion = "ask";
     /** Какие реплики дублировать в чат: all, important (разговоры и воспоминания), none (только облачка). */
     public String chatLines = "important";
-    /** Тонкие руки (как у Alex) у скина. */
     /** Кат-сцены (камера сбоку) для объятий, поцелуев и танцев. */
     public boolean cutscenes = true;
+    /** Писать спутнику в обычный чат (T) без имени, если он рядом. */
+    public boolean chatViaT = true;
+    /** Самостоятельность: подарки, походы за ресурсами, постройки (на высокой симпатии). */
+    public boolean autonomy = true;
+    /** Спутники иногда рассказывают о звёздах и прошлом (лор). */
+    public boolean loreStories = true;
+    /** Необязательные задания от спутников. */
+    public boolean quests = true;
+    /** Озвучка реплик: off, auto (Piper → голос системы), piper, system. */
+    public String voice = "auto";
+    /** Громкость озвучки, 0..1. */
+    public double voiceVolume = 1.0;
+    /** Скорость речи: 0.5..2. */
+    public double voiceSpeed = 1.0;
+    /** Разрешить скачать Piper и голоса (~60–120 МБ) при первом включении. */
+    public boolean voiceDownload = true;
+    /** Озвучивать и мысли спутника (курсивные реплики), а не только ответы. */
+    public boolean voiceThoughts = true;
+    /** Голоса Piper (файлы .onnx); пусто — по умолчанию для языка. */
+    public String liraVoice = "";
+    public String kaiVoice = "";
+    /** Адрес, откуда качать Piper и голоса. */
+    public String piperUrl = "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/";
+    public String voicesUrl = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/";
+    /** Тонкие руки (как у Alex) у скина. */
     public boolean liraSlim = false;
     public boolean kaiSlim = false;
     /** Версия встроенных скинов: при смене скинов в моде руки сбрасываются под них. */

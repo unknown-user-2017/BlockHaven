@@ -77,6 +77,10 @@ public final class CompanionTalk {
             target = findOwned(player, null, 24).orElse(null);
             body = text.substring(1).trim();
         }
+        // Чат через T: просто пишешь — отвечает спутник, который рядом. «!» в начале — мимо спутника.
+        if (target == null && HeartboundConfig.get().chatViaT && !text.startsWith("!")) {
+            target = findOwned(player, null, 16).orElse(null);
+        }
         if (target == null) return;
         if (body.isEmpty()) body = Lang.list(Lang.of(player), "kw.hello").get(0);
         final CompanionEntity companion = target;
@@ -93,6 +97,7 @@ public final class CompanionTalk {
         }
         c.onTalked();
         c.getLookControl().lookAt(player, 30f, 30f);
+        if (intent(player, c, message)) return;
         HeartboundConfig cfg = HeartboundConfig.get();
         if (!cfg.ollamaEnabled) {
             c.speak(player, scripted(player, c, message), true);
@@ -147,11 +152,19 @@ public final class CompanionTalk {
         for (int i = 0; i < c.getMemoriesUnlocked() && i < mem.size(); i++) memories.append("- ").append(Lang.gender(mem.get(i), g)).append('\n');
 
         String relation = Lang.list(lang, "prompt.relation").get(CompanionEntity.level(a));
+        List<String> lore = Lang.list(lang, p.key("lore"));
+        StringBuilder told = new StringBuilder();
+        for (int i = 0; i < c.loreIndex() && i < lore.size(); i++) {
+            String[] parts = Lang.gender(lore.get(i), g).split("\\s*\\|\\|\\s*");
+            told.append("- ").append(String.join(" ", java.util.Arrays.copyOfRange(parts, 1, parts.length))).append('\n');
+        }
         String task = c.getTaskKind();
 
         return Lang.get(lang, p.key("character")) + "\n\n"
                 + Lang.format(Lang.get(lang, "prompt.relationline"), CompanionEntity.levelName(lang, a), a, relation) + "\n"
                 + (memories.isEmpty() ? Lang.get(lang, "prompt.nomemories") + "\n" : Lang.get(lang, "prompt.memories") + "\n" + memories)
+                + (told.isEmpty() ? "" : Lang.get(lang, "prompt.lore") + "\n" + told)
+                + Lang.get(lang, "prompt.world") + "\n"
                 + Lang.format(Lang.get(lang, "prompt.now"), timeStr, dim, biome,
                         c.getWorld().isRaining() ? Lang.get(lang, "prompt.rain") : "",
                         Math.round(player.getHealth()), player.getHungerManager().getFoodLevel(),
@@ -159,6 +172,30 @@ public final class CompanionTalk {
                 + Lang.format(Lang.get(lang, "prompt.player"), player.getName().getString(), Lang.get(lang, "prompt.gender." + g))
                 + (task.isEmpty() ? "" : Lang.format(Lang.get(lang, "prompt.task"), task)) + "\n\n"
                 + Lang.format(Lang.get(lang, "prompt.rules"), p.name(lang));
+    }
+
+    /** Просьбы словами: «где деревня?», «проводи до деревни», «найди железо», «построй башню», «расскажи о звёздах». */
+    static boolean intent(ServerPlayerEntity player, CompanionEntity c, String message) {
+        String lang = Lang.of(player);
+        String m = " " + message.toLowerCase(Locale.ROOT).replace('ё', 'е') + " ";
+        boolean where = has(lang, "kw.where", m) || m.contains("?");
+        if (has(lang, "kw.village", m)) {
+            if (has(lang, "kw.guide", m)) { c.handleAction(player, "guide", ""); return true; }
+            if (where) { c.handleAction(player, "find", "village"); return true; }
+        }
+        if (where) {
+            for (String ore : Locator.ORES) {
+                if (has(lang, "kw.ore." + ore, m)) { c.handleAction(player, "find", ore); return true; }
+            }
+        }
+        if (has(lang, "kw.build", m)) {
+            for (String kind : List.of("cottage", "gazebo", "tower", "farm", "well", "garden", "house")) {
+                if (has(lang, "kw.build." + kind, m)) { c.handleAction(player, "build", kind); return true; }
+            }
+        }
+        if (has(lang, "kw.lore", m) && has(lang, "kw.lore2", m)) { c.handleAction(player, "lore", ""); return true; }
+        if (has(lang, "kw.quest", m)) { c.handleAction(player, "quest", "ask"); return true; }
+        return false;
     }
 
     private static boolean has(String lang, String key, String m) {

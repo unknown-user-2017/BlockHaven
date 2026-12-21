@@ -2,5 +2,7 @@
   "entity.heartbound.lira": "Lira",
   "entity.heartbound.kai": "Kai",
   "category.heartbound": "Heartbound",
-  "key.heartbound.interact": "Companion window (interactions)"
+  "key.heartbound.interact": "Companion window (interactions)",
+  "item.heartbound.lira_spyglass": "Lira's Starry Spyglass",
+  "item.heartbound.kai_shield": "Kai's Shield"
 }

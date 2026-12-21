@@ -18,6 +18,7 @@ public class StarfallMod implements ModInitializer {
     public void onInitialize() {
         StarfallConfig.load();
         ModContent.init();
+        SfNet.register();
         ServerTickEvents.END_SERVER_TICK.register(MeteorManager::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> MeteorManager.clear());
         CommandRegistrationCallback.EVENT.register((d, r, e) -> StarfallCommands.register(d));
@@ -29,10 +30,11 @@ public class StarfallMod implements ModInitializer {
             if (!d.gotBook && StarfallConfig.get().giveBookOnJoin) {
                 d.gotBook = true;
                 st.markDirty();
-                var book = StoryBook.create();
+                var book = new net.minecraft.item.ItemStack(ModContent.STAR_JOURNAL);
                 if (!p.giveItemStack(book)) p.dropItem(book, false);
-                p.sendMessage(Text.literal("✦ В твоём инвентаре появился «Дневник астронома». Прочитай его, когда стемнеет…").formatted(Formatting.LIGHT_PURPLE, Formatting.ITALIC), false);
+                p.sendMessage(Text.literal(com.blockhaven.heartbound.Lang.tr(p, "sf.join.journal")).formatted(Formatting.LIGHT_PURPLE, Formatting.ITALIC), false);
             }
+            SfNet.sync(p, false);
         }));
         LOGGER.info("Starfall: звёзды готовы падать ✦");
     }

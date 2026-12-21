@@ -40,7 +40,22 @@ public final class Net {
         @Override public Id<? extends CustomPayload> getId() { return ID; }
     }
 
+    /** Метка на экране: куда идти (руда, деревня). seconds — сколько держать. */
+    public record WaypointPayload(String label, int x, int y, int z, int color, int seconds) implements CustomPayload {
+        public static final Id<WaypointPayload> ID = new Id<>(Identifier.of(HeartboundMod.MOD_ID, "waypoint"));
+        public static final PacketCodec<RegistryByteBuf, WaypointPayload> CODEC = PacketCodec.tuple(
+                PacketCodecs.string(64), WaypointPayload::label,
+                PacketCodecs.VAR_INT, WaypointPayload::x,
+                PacketCodecs.VAR_INT, WaypointPayload::y,
+                PacketCodecs.VAR_INT, WaypointPayload::z,
+                PacketCodecs.INTEGER, WaypointPayload::color,
+                PacketCodecs.VAR_INT, WaypointPayload::seconds,
+                WaypointPayload::new);
+        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    }
+
     public static void register() {
+        PayloadTypeRegistry.playS2C().register(WaypointPayload.ID, WaypointPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ChoosePayload.ID, ChoosePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenChoicePayload.ID, OpenChoicePayload.CODEC);

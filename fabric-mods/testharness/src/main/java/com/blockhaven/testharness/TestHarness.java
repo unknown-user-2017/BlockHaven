@@ -370,6 +370,86 @@ public class TestHarness implements ModInitializer {
             p.refreshPositionAndAngles(base.getX() + 0.5, ground(0, 0).getY(), base.getZ() + 0.5, 0, 0);
         });
 
+
+        // ================= 3.0: поиск, стройки, квесты, лор, чат через T =================
+        step(1, "3.0: найди железо", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            BlockPos ore = p.getBlockPos().add(4, -5, 3);
+            world.setBlockState(ore, Blocks.IRON_ORE.getDefaultState());
+            world.setBlockState(ore.east(), Blocks.IRON_ORE.getDefaultState());
+            int before = p.messages.size();
+            Companions.action(p, l.getId(), "find", "iron");
+            String m = p.messages.subList(before, p.messages.size()).stream().filter(x -> x.contains("Железо")).findFirst().orElse(null);
+            check("Лира нашла железо: " + m, m != null && m.contains("бл. на"));
+        });
+        step(1, "3.0: найди деревню", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            int before = p.messages.size();
+            CompanionTalk.onChat(p, "где деревня?");
+            List<String> got = p.messages.subList(before, p.messages.size());
+            check("чат через T без обращения → ответ про деревню: " + got, got.stream().anyMatch(x -> x.contains("еревн")));
+        });
+        step(1, "3.0: стройки", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            p.changeGameMode(GameMode.CREATIVE);
+            Companions.action(p, l.getId(), "stop", "");
+            Companions.action(p, l.getId(), "build", "well");
+            check("колодец: стройка началась", "house".equals(l.getTaskKind()) && l.getTask() != null);
+            check("реплика про колодец", p.saw("Колодец!"));
+        });
+        step(400, "3.0: колодец готов", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("колодец: задание закончилось", l.getTask() == null);
+            boolean water = false;
+            for (BlockPos q : BlockPos.iterate(l.getBlockPos().add(-12, -4, -12), l.getBlockPos().add(12, 4, 12)))
+                if (world.getBlockState(q).isOf(Blocks.WATER) && world.getBlockState(q.up()).isAir() && world.getBlockState(q.north()).isOf(Blocks.COBBLESTONE)) { water = true; break; }
+            check("в колодце вода", water);
+            Companions.action(p, l.getId(), "build", "tower");
+            check("башня: стройка началась", l.getTask() != null);
+        });
+        step(900, "3.0: башня готова", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("башня: задание закончилось", l.getTask() == null);
+            boolean ladder = false;
+            for (BlockPos q : BlockPos.iterate(l.getBlockPos().add(-14, -2, -14), l.getBlockPos().add(14, 12, 14)))
+                if (world.getBlockState(q).isOf(Blocks.LADDER)) { ladder = true; break; }
+            check("в башне есть лестница", ladder);
+            Companions.action(p, l.getId(), "build", "cottage");
+            check("коттедж: стройка началась", l.getTask() != null);
+        });
+        step(1500, "3.0: коттедж готов", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("коттедж: задание закончилось", l.getTask() == null);
+            int beds = 0;
+            for (BlockPos q : BlockPos.iterate(l.getBlockPos().add(-16, -3, -16), l.getBlockPos().add(16, 8, 16)))
+                if (world.getBlockState(q).getBlock() instanceof net.minecraft.block.BedBlock) beds++;
+            check("в коттедже кровати (" + beds + " блоков)", beds >= 4);
+        });
+        step(1, "3.0: квест", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            Companions.action(p, l.getId(), "quest", "ask");
+            check("предложено задание с кнопкой", p.saw("Помогу") || p.messages.stream().anyMatch(x -> x.contains("✔")));
+            cmd("companion quest accept lira");
+            check("задание взято: " + l.getQuestInfo(), l.getQuestInfo().contains("|active"));
+            int aff = l.getAffection();
+            cmd("companion quest give lira");
+            check("задание выполнено (награда)", p.saw("Задание выполнено"));
+            check("следующее задание по очереди: " + l.getQuestInfo(), !l.getQuestInfo().contains("|active"));
+            p.changeGameMode(GameMode.SURVIVAL);
+        });
+        step(1, "3.0: лор", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            Companions.action(p, l.getId(), "lore", "");
+        });
+        step(300, "3.0: лор рассказан", () -> {
+            check("глава истории", p.saw("История:"));
+            check("текст главы", p.saw("Астерия висела над облаками"));
+        });
+        step(1, "3.0: команды find/guide", () -> {
+            cmd("companion find diamond");
+            check("поиск алмазов отвечает", p.saw("Алмазы") || p.saw("алмаз"));
+        });
+
         // ================= SURVIVAL BUDDY =================
         step(1, "buddy: команды", () -> {
             cmd("sb help");
@@ -448,16 +528,16 @@ public class TestHarness implements ModInitializer {
 
         // ================= STARFALL =================
         step(1, "starfall: рецепты и команды", () -> {
-            for (String r : List.of("star_shard", "star_altar", "wishing_star")) {
+            for (String r : List.of("star_shard", "star_altar", "wishing_star", "star_journal")) {
                 check("рецепт " + r + " загружен", server.getRecipeManager().get(Identifier.of("starfall", r)).isPresent());
             }
             cmd("starfall");
             check("starfall help", p.saw("Звёздный журнал"));
             cmd("starfall recipes");
-            cmd("starfall book");
+            cmd("starfall journal");
             boolean book = false;
-            for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i).isOf(Items.WRITTEN_BOOK)) book = true;
-            check("дневник выдан", book);
+            for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i).isOf(ModContent.STAR_JOURNAL)) book = true;
+            check("Звёздный журнал выдан", book);
             world.setTimeOfDay(14000);
             cmd("starfall meteor");
             check("звезда запущена", p.saw("Смотри на небо"));
@@ -466,8 +546,12 @@ public class TestHarness implements ModInitializer {
             String m = p.last("Звезда упала");
             check("сообщение о падении", m != null);
             if (m != null) {
-                Matcher mm = Pattern.compile("\\((-?\\d+) (-?\\d+) (-?\\d+)\\)").matcher(m);
-                if (mm.find()) starPos = new BlockPos(Integer.parseInt(mm.group(1)), Integer.parseInt(mm.group(2)), Integer.parseInt(mm.group(3)));
+                Matcher mm = Pattern.compile("(-?\\d+) ~ (-?\\d+)").matcher(m);
+                if (mm.find()) {
+                    int sx = Integer.parseInt(mm.group(1)), sz = Integer.parseInt(mm.group(2));
+                    for (int y = world.getTopY() - 1; y > world.getBottomY() && starPos == null; y--)
+                        if (world.getBlockState(new BlockPos(sx, y, sz)).isOf(ModContent.FALLEN_STAR)) starPos = new BlockPos(sx, y, sz);
+                }
             }
             check("блок Упавшей звезды на месте", starPos != null && world.getBlockState(starPos).isOf(ModContent.FALLEN_STAR));
             if (starPos != null) {
@@ -483,6 +567,7 @@ public class TestHarness implements ModInitializer {
             for (int i = 0; i < 7; i++) use(a, new ItemStack(ModContent.STAR_SHARD, 1));
             check("7 созвездий зажжено", StarfallState.get(server).of(p.getUuid()).constellations == 7);
             check("финал показан", p.saw("последняя запись Эльвы"));
+            check("Лира откликается на созвездия", p.saw("снова горит") || p.saw("моё созвездие"));
             boolean amulet = false;
             for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i).isOf(ModContent.CELESTIAL_AMULET)) amulet = true;
             check("Небесный амулет получен", amulet);

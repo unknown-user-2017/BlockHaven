@@ -51,6 +51,7 @@ public class CompanionEntity extends TameableEntity {
     private static final TrackedData<String> SPEECH = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<Integer> SPEECH_SEQ = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<String> TASK = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<String> QUEST = DataTracker.registerData(CompanionEntity.class, TrackedDataHandlerRegistry.STRING);
 
     /** Минимальная привязанность для нежностей. */
     /** С какой привязанности доступно действие. */
@@ -62,6 +63,8 @@ public class CompanionEntity extends TameableEntity {
             Map.entry("slow_dance", 60), Map.entry("slap", 60), Map.entry("kiss", 70));
 
     private final Persona persona;
+    /** Мысли, истории, самостоятельность, задания. */
+    final Life life = new Life(this);
     private int memoriesUnlocked;
     private long lastGiftTime = -10000;
     private long lastTalkBonusTime = -10000;
@@ -70,6 +73,7 @@ public class CompanionEntity extends TameableEntity {
     private long lastFetchTime = -100000;
     private long lastFoodTime = -100000;
     private long lastHouseDay = -1;
+    private long lastBuildTime = -100000;
     private long lastDailyGiftDay = -1;
     private int healCooldown;
     private int ambientCooldown = 2400;
@@ -95,6 +99,9 @@ public class CompanionEntity extends TameableEntity {
     /** Последние реплики (для вкладки «Разговор»). me = это сказал игрок. */
     public record ChatLine(boolean me, String text) {}
     public final List<ChatLine> clientLog = new ArrayList<>();
+    /** Клиент: озвучка новой реплики (ставит HeartboundClient). thought — мысль вслух. */
+    public static TriConsumer clientSpeechHook = (e, s, t) -> {};
+    public interface TriConsumer { void accept(CompanionEntity e, String text, boolean thought); }
 
     public CompanionEntity(EntityType<? extends TameableEntity> type, World world, Persona persona) {
         super(type, world);
@@ -124,6 +131,7 @@ public class CompanionEntity extends TameableEntity {
         builder.add(SPEECH, "");
         builder.add(SPEECH_SEQ, 0);
         builder.add(TASK, "");
+        builder.add(QUEST, "");
     }
 
     @Override
@@ -142,8 +150,11 @@ public class CompanionEntity extends TameableEntity {
                 clientSpeechStart = this.age;
                 String s = getSpeech();
                 if (!s.isEmpty() && !"…".equals(s)) {
-                    clientLog.add(new ChatLine(false, s));
+                    boolean thought = isThought(s);
+                    String shown = speechText(s);
+                    clientLog.add(new ChatLine(false, thought ? "(" + shown + ")" : shown));
                     while (clientLog.size() > 30) clientLog.remove(0);
+                    if (this.age > 5) clientSpeechHook.accept(this, shown, thought);
                 }
             }
         }
@@ -271,6 +282,11 @@ public class CompanionEntity extends TameableEntity {
 
     public String getSpeech() { return dataTracker.get(SPEECH); }
 
+    /** Мысли передаются с «~» в начале. */
+    public static boolean isThought(String speech) { return speech.startsWith("~"); }
+
+    public static String speechText(String speech) { return isThought(speech) ? speech.substring(1) : speech; }
+
     public int getSpeechSeq() { return dataTracker.get(SPEECH_SEQ); }
 
     public MutableText prefix(String lang) {
@@ -292,6 +308,20 @@ public class CompanionEntity extends TameableEntity {
             String lang = to instanceof ServerPlayerEntity sp ? Lang.of(sp) : "en";
             to.sendMessage(prefix(lang).append(Text.literal(line).formatted(Formatting.WHITE)), false);
         }
+    }
+
+    /** Мысль вслух: облачко-мысль (курсивом), тихий голос; в чат — только в режиме «все». */
+    public void think(PlayerEntity to, String line) {
+        dataTracker.set(SPEECH, "~" + (line.length() > 400 ? line.substring(0, 400) + "…" : line));
+        dataTracker.set(SPEECH_SEQ, getSpeechSeq() + 1);
+        if (to != null && "all".equals(HeartboundConfig.get().chatLines)) {
+            String lang = to instanceof ServerPlayerEntity sp ? Lang.of(sp) : "en";
+            to.sendMessage(prefix(lang).append(Text.literal("(" + line + ")").formatted(Formatting.GRAY, Formatting.ITALIC)), false);
+        }
+    }
+
+    public void thinkKey(ServerPlayerEntity to, String key, Object... args) {
+        think(to, Lang.line(to, this.random, persona.key(key), args));
     }
 
     /** Показать «…» над головой (думает). */
@@ -344,6 +374,16 @@ public class CompanionEntity extends TameableEntity {
         if (a != Anim.NONE && a != Anim.THINK) getNavigation().stop();
     }
 
+    /** Задание для окна: "id|state|count|item" или "". */
+    public String getQuestInfo() { return dataTracker.get(QUEST); }
+
+    void setQuestInfo(String s) { dataTracker.set(QUEST, s); }
+
+    /** Рассказать историю (кнопка / чат). */
+    public void tellStory(ServerPlayerEntity player) { life.tellLore(player, false); }
+
+    public int loreIndex() { return life.loreIndex; }
+
     /** Чем занят: "" — ничем, иначе вид задания. */
     public String getTaskKind() { return dataTracker.get(TASK); }
 
@@ -388,6 +428,11 @@ public class CompanionEntity extends TameableEntity {
             case "task" -> startTask(player, arg);
             case "stop" -> stopTask(player, true);
             case "fetch" -> fetch(player, arg);
+            case "find" -> Locator.find(player, this, arg);
+            case "guide" -> guide(player);
+            case "build" -> startTask(player, arg);
+            case "quest" -> Quests.action(player, this, arg);
+            case "lore" -> tellStory(player);
             case "talk" -> {
                 if (!arg.isBlank()) CompanionTalk.talk(player, this, arg.trim());
             }
@@ -470,6 +515,7 @@ public class CompanionEntity extends TameableEntity {
         else getLookControl().lookAt(player, 60f, 60f);
         playAnim(a);
         sayKey(player, "act." + action);
+        if (action.equals("stargaze")) Quests.onEvent(player, this, "stargaze");
         long now = getWorld().getTime();
         if (now - lastTenderTime > 1200 && !action.equals("wave")) {
             lastTenderTime = now;
@@ -543,22 +589,23 @@ public class CompanionEntity extends TameableEntity {
                 if (!torches.hasSpots()) { sayKey(player, "task.nodark"); return; }
                 t = torches;
             }
-            case "house" -> {
-                if (getAffection() < Tasks.HOUSE_MIN) { playAnim(Anim.SHY); sayKey(player, "task.houselow", Tasks.HOUSE_MIN); return; }
-                long day = getWorld().getTimeOfDay() / 24000L;
-                if (day == lastHouseDay) { sayKey(player, "task.housecd"); return; }
-                lastHouseDay = day;
-                t = new Tasks.House(this, player);
+            default -> {
+                if (!Builds.KINDS.contains(kind)) return;
+                int need = Builds.min(kind);
+                if (getAffection() < need) { playAnim(Anim.SHY); sayKey(player, "task.houselow", need); return; }
+                long now = getWorld().getTime();
+                if (now - lastBuildTime < 2400 && !player.isCreative()) { sayKey(player, "task.housecd"); return; }
+                lastBuildTime = now;
+                t = Builds.create(kind, this, player);
             }
-            default -> { return; }
         }
         task = t;
-        dataTracker.set(TASK, kind);
+        dataTracker.set(TASK, Builds.KINDS.contains(kind) ? "house" : kind);
         if (squaredDistanceTo(player) > 12 * 12) teleportNear(player);
         t.start();
         playAnim(Anim.CHEER);
         animTicks = 0; // не задерживаем работу
-        sayKey(player, "task." + kind);
+        sayKey(player, Builds.KINDS.contains(kind) && !kind.equals("house") ? "build." + kind : "task." + kind);
     }
 
     public void stopTask(ServerPlayerEntity player, boolean say) {
@@ -570,6 +617,32 @@ public class CompanionEntity extends TameableEntity {
         task = null;
         dataTracker.set(TASK, "");
         if (say) sayKey(player, "task.stop");
+    }
+
+    /** Проводить до ближайшей деревни. */
+    public void guide(ServerPlayerEntity player) {
+        BlockPos v = Locator.village(player.getServerWorld(), player.getBlockPos());
+        if (v == null) { playAnim(Anim.SHY); sayKeyImportant(player, "find.novillage"); return; }
+        double dx = v.getX() - player.getX(), dz = v.getZ() - player.getZ();
+        if (dx * dx + dz * dz < 30 * 30) { sayKey(player, "guide.here"); return; }
+        if (task != null) stopTask(player, false);
+        if (isSitting()) { setSitting(false); setInSittingPose(false); }
+        if (getAnim() == Anim.HOLD) playAnim(Anim.NONE);
+        String lang = Lang.of(player);
+        Locator.mark(player, Lang.get(lang, "find.name.village"), v, "village");
+        task = new Locator.Guide(this, player, v);
+        dataTracker.set(TASK, "guide");
+        if (squaredDistanceTo(player) > 12 * 12) teleportNear(player);
+        task.start();
+        sayKeyImportant(player, "guide.start", Locator.where(lang, player.getBlockPos(), v, false));
+    }
+
+    /** Самостоятельно начать дело (из Autonomy). */
+    public void startOwnTask(CompanionTask t, String kind) {
+        if (task != null) return;
+        task = t;
+        dataTracker.set(TASK, kind);
+        t.start();
     }
 
     private void fetch(ServerPlayerEntity player, String category) {
@@ -709,7 +782,6 @@ public class CompanionEntity extends TameableEntity {
             return;
         }
         if (owner.getWorld() != getWorld()) return;
-
         if (getAnim() == Anim.HOLD) {
             if (owner.isSneaking() || owner.squaredDistanceTo(this) > 16 * 16 || owner.isSleeping() || owner.hasVehicle()) {
                 playAnim(Anim.NONE);
@@ -723,6 +795,9 @@ public class CompanionEntity extends TameableEntity {
         } else if (getAnim().partner && getAnim() != Anim.HOLD && animTicks > 0 && getAnim().distance > 0) {
             getLookControl().lookAt(owner, 60f, 60f);
         }
+
+        life.tick(owner);
+        if (life.telling()) return;
 
         if (healCooldown > 0) healCooldown--;
         if (ambientCooldown > 0) ambientCooldown--;
@@ -801,6 +876,7 @@ public class CompanionEntity extends TameableEntity {
         nbt.putLong("HbDailyGiftDay", lastDailyGiftDay);
         nbt.putLong("HbHouseDay", lastHouseDay);
         nbt.putBoolean("HbRing", ringGiven);
+        life.writeNbt(nbt);
     }
 
     @Override
@@ -810,6 +886,8 @@ public class CompanionEntity extends TameableEntity {
         lastDailyGiftDay = nbt.getLong("HbDailyGiftDay");
         lastHouseDay = nbt.contains("HbHouseDay") ? nbt.getLong("HbHouseDay") : -1;
         ringGiven = nbt.getBoolean("HbRing");
+        life.readNbt(nbt);
+        Quests.sync(this);
         this.dataTracker.set(AFFECTION, nbt.getInt("HbAffection"));
         this.dataTracker.set(MEMORIES, memoriesUnlocked);
         // В версии 1.0 имя было записано как custom name — теперь имя зависит от языка.

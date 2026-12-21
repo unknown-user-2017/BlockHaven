@@ -20,10 +20,15 @@ public final class ModContent {
     private ModContent() {}
 
     public static final Block FALLEN_STAR = block("fallen_star", new FallenStarBlock(AbstractBlock.Settings.create()
-            .mapColor(MapColor.YELLOW).strength(1.2f).luminance(s -> 15).sounds(BlockSoundGroup.AMETHYST_BLOCK)), Rarity.UNCOMMON);
+            .mapColor(MapColor.YELLOW).strength(1.2f).luminance(s -> 15).sounds(BlockSoundGroup.AMETHYST_BLOCK).nonOpaque()), Rarity.UNCOMMON);
     public static final Block STAR_ALTAR = block("star_altar", new StarAltarBlock(AbstractBlock.Settings.create()
             .mapColor(MapColor.PURPLE).strength(3.0f, 1200f).luminance(s -> 10).sounds(BlockSoundGroup.AMETHYST_BLOCK).nonOpaque()), Rarity.RARE);
 
+    public static final net.minecraft.block.entity.BlockEntityType<FallenStarBlock.Entity> FALLEN_STAR_ENTITY = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE, Identifier.of(StarfallMod.MOD_ID, "fallen_star"),
+            net.minecraft.block.entity.BlockEntityType.Builder.create(FallenStarBlock.Entity::new, FALLEN_STAR).build(null));
+
+    public static final Item STAR_JOURNAL = item("star_journal", new JournalItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
     public static final Item STAR_DUST = item("star_dust", new Item(new Item.Settings()));
     public static final Item STAR_SHARD = item("star_shard", new Item(new Item.Settings().rarity(Rarity.UNCOMMON)));
     public static final Item WISHING_STAR = item("wishing_star", new WishingStarItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
@@ -35,6 +40,7 @@ public final class ModContent {
                     .icon(() -> new ItemStack(WISHING_STAR))
                     .displayName(Text.translatable("itemGroup.starfall.main"))
                     .entries((ctx, e) -> {
+                        e.add(STAR_JOURNAL);
                         e.add(STAR_DUST);
                         e.add(STAR_SHARD);
                         e.add(WISHING_STAR);

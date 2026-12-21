@@ -1,5 +1,7 @@
 package com.blockhaven.starfall;
 
+import com.blockhaven.heartbound.Lang;
+
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
@@ -33,38 +35,38 @@ public class WishingStarItem extends Item {
         switch (world.getRandom().nextInt(7)) {
             case 0 -> {
                 sw.setWeather(12000, 0, false, false);
-                wish = "Ясное небо — тучи разошлись";
+                wish = Lang.tr(p, "sf.wish.clear");
             }
             case 1 -> {
                 p.setHealth(p.getMaxHealth());
                 p.getHungerManager().add(20, 1.0f);
-                wish = "Исцеление — ты полон(а) сил";
+                wish = Lang.tr(p, "sf.wish.heal");
             }
             case 2 -> {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.LUCK, 6000, 1));
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 2400, 1));
-                wish = "Удача — копать легко, а сундуки щедрее";
+                wish = Lang.tr(p, "sf.wish.luck");
             }
             case 3 -> {
                 ItemStack[] gifts = {new ItemStack(Items.DIAMOND, 2), new ItemStack(Items.EMERALD, 5), new ItemStack(Items.GOLDEN_APPLE, 2),
                         new ItemStack(Items.AMETHYST_SHARD, 8), new ItemStack(ModContent.STAR_DUST, 6)};
                 ItemStack g = gifts[world.getRandom().nextInt(gifts.length)];
-                wish = "Звёздный дар — " + g.getCount() + " × " + g.getName().getString();
+                wish = Lang.tr(p, "sf.wish.gift", g.getCount(), g.getName().getString());
                 if (!p.giveItemStack(g)) p.dropItem(g, false);
             }
             case 4 -> {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 50, 1));
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 400, 0));
-                wish = "Полёт звезды — держись крепче!";
+                wish = Lang.tr(p, "sf.wish.fly");
             }
             case 5 -> {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 6000, 0));
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 2400, 1));
-                wish = "Звёздные глаза — видишь в темноте и бежишь быстрее";
+                wish = Lang.tr(p, "sf.wish.eyes");
             }
             default -> {
                 p.addExperienceLevels(3);
-                wish = "Мудрость звёзд — +3 уровня опыта";
+                wish = Lang.tr(p, "sf.wish.xp");
             }
         }
         StarfallState st = StarfallState.get(sw.getServer());
@@ -74,7 +76,7 @@ public class WishingStarItem extends Item {
         sw.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 2.2, p.getZ(), 20, 0.3, 0.3, 0.3, 0.05);
         world.playSound(null, p.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.5f, 1.5f);
         world.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.6f, 1.8f);
-        p.sendMessage(Text.literal("✦ Желание исполнено: ").formatted(Formatting.GOLD).append(Text.literal(wish).formatted(Formatting.YELLOW)), false);
+        p.sendMessage(Text.literal(Lang.tr(p, "sf.wish.done")).formatted(Formatting.GOLD).append(Text.literal(wish).formatted(Formatting.YELLOW)), false);
         if (!p.isCreative()) stack.decrement(1);
         p.getItemCooldownManager().set(this, 20);
         return TypedActionResult.success(stack);
