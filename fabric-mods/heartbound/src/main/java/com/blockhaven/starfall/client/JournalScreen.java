@@ -51,6 +51,13 @@ public class JournalScreen extends Screen {
             pages.add((c, x, y, mx, my) -> constellation(c, x, y, idx));
         }
         pages.add(this::bridge);
+        pages.add(this::gateRecipe);
+        pages.add(this::asteria);
+        pages.add(this::questLog);
+        for (int i = 1; i <= com.blockhaven.starfall.saga.Saga.PAGES; i++) {
+            int idx = i;
+            pages.add((c, x, y, mx, my) -> chronicle(c, x, y, idx));
+        }
         if (pages.size() % 2 == 1) pages.add((c, x, y, mx, my) -> {});
     }
 
@@ -425,5 +432,80 @@ public class JournalScreen extends Screen {
         }
         y += h + 6;
         para(ctx, x, y, Lang.ui(open ? "sfj.bridge" : "sfj.bridge.locked"), open ? INK : FADED, top + PAGE_H - 26);
+    }
+
+    // ---------- вторая глава: врата, Астерия, задания, летопись ----------
+
+    private void gateRecipe(DrawContext ctx, int x, int y, int mx, int my) {
+        y = heading(ctx, x, y, "sfj.gate.title");
+        ItemStack o = s(Items.CRYING_OBSIDIAN), sh = s(ModContent.STAR_SHARD), e = s(Items.ENDER_EYE);
+        y = recipe(ctx, x, y, "sfj.r.gate", "sfj.r.gate.note",
+                new ItemStack[]{o, sh, o, e, s(ModContent.WISHING_STAR), e, o, sh, o}, 3, s(com.blockhaven.starfall.saga.SagaContent.STAR_GATE.asItem()), mx, my);
+        boolean ok = StarfallClient.constellations >= Constellations.ALL.size();
+        para(ctx, x, y, Lang.ui(ok ? "sfj.gate.ready" : "sfj.gate.locked"), ok ? INK : FADED, top + PAGE_H - 26);
+    }
+
+    private void asteria(DrawContext ctx, int x, int y, int mx, int my) {
+        y = heading(ctx, x, y, "sfj.asteria.title");
+        int h = 58;
+        nightBox(ctx, x, y, TW, h);
+        int st = StarfallClient.sagaStage;
+        if (st >= 1) {
+            // парящий остров со Шпилем и маяками
+            int cx = x + TW / 2, iy = y + h - 20;
+            for (int i = 0; i < 9; i++) ctx.fill(cx - 34 + i * 3, iy + i, cx + 34 - i * 3, iy + i + 1, 0xFFB8B08A - (i << 2));
+            ctx.fill(cx - 3, iy - 30, cx + 3, iy, 0xFFC8A8E8);
+            ctx.fill(cx - 1, iy - 36, cx + 1, iy - 30, 0xFFE8D8FF);
+            boolean alive = st >= 5;
+            ctx.fill(cx - 3, iy - 42, cx + 3, iy - 36, alive ? 0xFFFFE9A0 : 0xFF2A1A3A);
+            if (alive) ctx.fill(cx - 1, y + 2, cx + 1, iy - 42, 0x88FF9AF0);
+            int[] bx = {cx - 48, cx - 24, cx + 24, cx + 48};
+            for (int i = 0; i < 4; i++) {
+                boolean lit = i < StarfallClient.beacons;
+                ctx.fill(bx[i] - 4, iy + 2, bx[i] + 4, iy + 5, 0xFFB8B08A);
+                ctx.fill(bx[i] - 1, iy - 10, bx[i] + 1, iy + 2, 0xFFD8D0E8);
+                ctx.fill(bx[i] - 2, iy - 13, bx[i] + 2, iy - 10, lit ? 0xFF9AF0FF : 0xFF3A3A4A);
+                if (lit) ctx.fill(bx[i], y + 2, bx[i] + 1, iy - 13, 0x669AF0FF);
+            }
+        } else ctx.drawText(textRenderer, "?", x + TW / 2 - 2, y + h / 2 - 4, 0xFF8A94B8, false);
+        y += h + 5;
+        String body = Lang.ui("sfj.asteria." + Math.min(6, st), StarfallClient.beacons, StarfallClient.pages, com.blockhaven.starfall.saga.Saga.PAGES);
+        para(ctx, x, y, body, st == 0 ? FADED : INK, top + PAGE_H - 26);
+    }
+
+    private void questLog(DrawContext ctx, int x, int y, int mx, int my) {
+        y = heading(ctx, x, y, "sfj.quests.title");
+        String t = Lang.ui("q.title." + com.blockhaven.starfall.saga.Quests.title(StarfallClient.fame));
+        ctx.drawText(textRenderer, Text.literal("★ " + t).styled(st -> st.withBold(true)), x, y, GOLD, false);
+        y += 11;
+        ctx.drawText(textRenderer, Lang.ui("sfj.quests.fame", StarfallClient.fame, StarfallClient.questsDone, StarfallClient.questsTotal), x, y, FADED, false);
+        y += 14;
+        if (StarfallClient.quests.isEmpty()) {
+            para(ctx, x, y, Lang.ui("sfj.quests.none"), FADED, top + PAGE_H - 26);
+            return;
+        }
+        int maxY = top + PAGE_H - 22;
+        for (String[] q : StarfallClient.quests) {
+            if (y > maxY - 20 || q.length < 4) break;
+            boolean ready = "1".equals(q[2]);
+            ctx.drawText(textRenderer, (ready ? "✔ " : "◆ ") + q[0], x, y, ready ? 0xFF2E7D32 : TITLE, false);
+            y += 10;
+            ctx.getMatrices().push();
+            ctx.getMatrices().translate(x + 8, y, 0);
+            ctx.getMatrices().scale(0.8f, 0.8f, 1f);
+            ctx.drawText(textRenderer, q[1] + " · " + q[3], 0, 0, INK, false);
+            ctx.getMatrices().pop();
+            y += 11;
+        }
+    }
+
+    private void chronicle(DrawContext ctx, int x, int y, int i) {
+        boolean open = StarfallClient.pages >= i;
+        if (!open) {
+            y = heading(ctx, x, y, "sfj.chron.locked.title");
+            para(ctx, x, y, Lang.ui("sfj.chron.locked", i), FADED, top + PAGE_H - 26);
+            return;
+        }
+        textPage(ctx, x, y, "chron." + i + ".title", "chron." + i);
     }
 }

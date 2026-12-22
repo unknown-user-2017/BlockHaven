@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/nether_portal_ns",
+  "textures": {
+    "particle": "starfall:block/star_portal",
+    "portal": "starfall:block/star_portal"
+  }
+}

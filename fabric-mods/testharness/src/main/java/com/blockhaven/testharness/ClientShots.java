@@ -260,7 +260,7 @@ public class ClientShots implements ClientModInitializer {
             mc.setScreen(null);
         });
         if (SWIM) { swim(); return; }
-        if (VILLAGE) { village(); return; }
+        if (VILLAGE) { village4(); return; }
         if (QUICK) { quick(); return; }
         step(30, () -> {
             setAffection("lira", 30);
@@ -608,6 +608,222 @@ public class ClientShots implements ClientModInitializer {
         step(1, () -> look(0, 3, 21, 0, 5, 34));
         step(40, () -> shot("v_42_tavern_night"));
         step(5, mc::scheduleStop);
+    }
+
+
+    /** База для камеры: деревня или Астерия. */
+    private static net.minecraft.util.math.BlockPos base;
+
+    private static void lookAt(double dx, double dy, double dz, double lx, double ly, double lz) {
+        var c = base;
+        onServer(sp -> { sp.getAbilities().flying = true; sp.sendAbilitiesUpdate(); });
+        serverCmd(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f",
+                c.getX() + dx + 0.5, c.getY() + dy, c.getZ() + dz + 0.5, c.getX() + lx + 0.5, c.getY() + ly, c.getZ() + lz + 0.5));
+    }
+
+    /** Камера внутри дома жителя: у двери, смотрим на дальнюю стену. */
+    private static void inside(com.blockhaven.starfall.village.Folk kind, double up, double side) {
+        onServer(sp -> {
+            var w = sp.getServerWorld();
+            var list = w.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new net.minecraft.util.math.Box(base).expand(90),
+                    e -> e.getKind() == kind && e.getHome() != null);
+            if (list.isEmpty()) { TestHarness.LOG.error("нет дома {}", kind); return; }
+            var h = list.get(0).getHome();
+            int dx = base.getX() - h.getX(), dz = base.getZ() - h.getZ();
+            int fx = Math.abs(dx) > Math.abs(dz) ? Integer.signum(dx) : 0, fz = fx == 0 ? Integer.signum(dz) : 0;
+            // дверь со стороны центра: встаём у двери внутри (3 блока от центра дома), смотрим вглубь
+            double cx = h.getX() + 0.5 + fx * 3.2 + (-fz) * side, cz = h.getZ() + 0.5 + fz * 3.2 + fx * side;
+            sp.getAbilities().flying = true;
+            sp.sendAbilitiesUpdate();
+            float yaw = (float) Math.toDegrees(Math.atan2(-(-fx), -fz)) ;
+            sp.networkHandler.requestTeleport(cx, h.getY() + up, cz, (float) (Math.toDegrees(Math.atan2(fx, -fz))), 22f);
+        });
+    }
+
+    private void views(String[][] views, int first) {
+        for (String[] v : views) {
+            double[] d = new double[6];
+            for (int i = 0; i < 6; i++) d[i] = Double.parseDouble(v[i + 1]);
+            step(1, () -> lookAt(d[0], d[1], d[2], d[3], d[4], d[5]));
+            step(v == views[0] ? first : 35, () -> { clearChat(); shot(v[0]); });
+        }
+    }
+
+    /** 4.0: большая деревня, дома изнутри, диалог, журнал, врата, Астерия, Тень, спасение. */
+    private void village4() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        step(20, () -> {
+            base = vc();
+            TestHarness.LOG.info("VILLAGE CENTER {}", base);
+            HeartboundConfig.get().director = "off";
+            onServer(sp -> { sp.getAbilities().flying = true; sp.sendAbilitiesUpdate(); });
+            serverCmd(String.format("execute as @e[type=heartbound:lira] run tp @s %d %d %d", base.getX() + 5, base.getY(), base.getZ() + 4));
+            serverCmd(String.format("execute as @e[type=heartbound:kai] run tp @s %d %d %d", base.getX() + 4, base.getY(), base.getZ() + 5));
+            mc.options.hudHidden = true;
+            perspective(Perspective.FIRST_PERSON);
+        });
+        step(5, () -> { serverCmd("time set 6000"); serverCmd("gamerule doDaylightCycle false"); serverCmd("gamerule sendCommandFeedback false"); serverCmd("gamerule doMobSpawning false"); });
+        views(new String[][]{
+                {"w_01_overview", "60", "46", "66", "0", "0", "0"},
+                {"w_02_overview_back", "-62", "42", "-58", "0", "2", "0"},
+                {"w_03_top", "0", "95", "30", "0", "0", "4"},
+                {"w_04_plaza", "0", "2", "18", "0", "2.5", "0"},
+                {"w_05_edge_blend", "90", "22", "0", "40", "0", "0"},
+                {"w_06_ring_ne", "18", "16", "-18", "40", "2", "-40"},
+                {"w_07_ring_sw", "-18", "16", "18", "-40", "2", "40"},
+                {"w_08_ring_se", "18", "14", "18", "40", "2", "36"},
+                {"w_09_ring_nw", "-18", "14", "-18", "-40", "2", "-36"},
+        }, 100);
+        com.blockhaven.starfall.village.Folk[] homes = {com.blockhaven.starfall.village.Folk.SMITH, com.blockhaven.starfall.village.Folk.BAKER,
+                com.blockhaven.starfall.village.Folk.LIBRARIAN, com.blockhaven.starfall.village.Folk.BARD, com.blockhaven.starfall.village.Folk.KID_BOY,
+                com.blockhaven.starfall.village.Folk.SHEPHERD, com.blockhaven.starfall.village.Folk.HERBALIST, com.blockhaven.starfall.village.Folk.FARMER};
+        for (var k : homes) {
+            step(1, () -> inside(k, 1.4, 0));
+            step(30, () -> shot("w_2" + k.ordinal() % 10 + "_inside_" + k.id()));
+        }
+        step(1, () -> inside(com.blockhaven.starfall.village.Folk.KID_BOY, 5.6, 0));
+        step(30, () -> shot("w_30_family_upstairs"));
+        // новые жители в ряд
+        step(1, () -> lookAt(0, 2.4, 29, 0, 1.2, 18));
+        step(20, () -> onServer(sp -> {
+            var w = sp.getServerWorld();
+            w.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new net.minecraft.util.math.Box(base.add(0, 0, 18)).expand(10), e -> true).forEach(Entity::discard);
+            Object[][] row = {{"KID_BOY", 0}, {"KID_BOY", 1}, {"KID_BOY", 2}, {"KID_GIRL", 0}, {"KID_GIRL", 1}, {"KID_GIRL", 2}, {"GUARD", 1}, {"GUARD_F", 2},
+                    {"FARMER", 0}, {"BARD", 0}, {"LIBRARIAN", 0}, {"KEEPER", 0}, {"ASTERIAN", 0}, {"ASTERIAN_F", 1}, {"ASTERIAN", 2}};
+            for (int i = 0; i < row.length; i++) {
+                var k = com.blockhaven.starfall.village.Folk.valueOf((String) row[i][0]);
+                var e = com.blockhaven.starfall.village.StarFolkEntity.spawn(w, k, (Integer) row[i][1], base.add(-7 + i, 0, 18), base);
+                e.setAiDisabled(true);
+                e.refreshPositionAndAngles(base.getX() - 6.5 + i, base.getY(), base.getZ() + 18.5, 0f, 0f);
+                e.setHeadYaw(0f);
+                e.setBodyYaw(0f);
+            }
+        }));
+        step(30, () -> shot("w_31_new_folk"));
+        // диалог с задачей
+        step(1, () -> { mc.options.hudHidden = false; lookAt(2.5, 1.6, 21.5, 2.5, 1.5, 18.5); });
+        step(15, () -> {
+            for (Entity e : mc.world.getEntities()) {
+                if (e instanceof com.blockhaven.starfall.village.StarFolkEntity f && f.getKind() == com.blockhaven.starfall.village.Folk.BARD) {
+                    mc.interactionManager.interactEntity(mc.player, f, net.minecraft.util.Hand.MAIN_HAND);
+                }
+            }
+        });
+        step(60, () -> shot("w_32_dialogue"));
+        step(1, () -> ClientPlayNetworking.send(new com.blockhaven.starfall.saga.Dialogue.Choose(farm(mc), "quest:bard_string")));
+        step(60, () -> shot("w_33_dialogue_quest"));
+        step(1, () -> ClientPlayNetworking.send(new com.blockhaven.starfall.saga.Dialogue.Choose(farm(mc), "accept:bard_string")));
+        step(30, () -> { mc.setScreen(null); clearChat(); });
+        step(1, () -> lookAt(-3, 1.8, 24, 0, 2.2, 18));
+        step(30, () -> shot("w_34_quest_marks"));
+        // журнал: рецепт врат, задания
+        step(1, () -> onServer(sp -> {
+            var d = com.blockhaven.starfall.StarfallState.get(sp.getServer()).of(sp.getUuid());
+            d.constellations = 7;
+            com.blockhaven.starfall.SfNet.sync(sp, false);
+        }));
+        step(10, () -> { setSpread(8); mc.setScreen(new com.blockhaven.starfall.client.JournalScreen()); });
+        step(20, () -> shot("w_35_journal_gate"));
+        step(1, () -> { setSpread(9); mc.setScreen(new com.blockhaven.starfall.client.JournalScreen()); });
+        step(20, () -> shot("w_36_journal_asteria_quests"));
+        step(1, () -> { mc.setScreen(null); mc.options.hudHidden = true; });
+        // Звёздные врата у деревни
+        step(1, () -> onServer(sp -> {
+            var w = sp.getServerWorld();
+            var gp = base.add(8, 0, 9);
+            var st = com.blockhaven.starfall.saga.SagaContent.STAR_GATE.getDefaultState().with(com.blockhaven.starfall.saga.StarGateBlock.FACING, net.minecraft.util.math.Direction.SOUTH);
+            w.setBlockState(gp, st);
+            com.blockhaven.starfall.saga.StarGateBlock.tryOpen(w, gp, st, sp);
+        }));
+        step(1, () -> lookAt(8, 2.5, 16, 8, 3, 9));
+        step(60, () -> shot("w_37_star_gate"));
+        // в Астерию
+        step(1, () -> { serverCmd("difficulty normal"); onServer(com.blockhaven.starfall.saga.Saga::goAsteria); });
+        step(100, () -> { base = com.blockhaven.starfall.village.Asteria.center(); mc.options.hudHidden = false; });
+        step(40, () -> shot("w_40_asteria_arrival"));
+        step(1, () -> mc.options.hudHidden = true);
+        views(new String[][]{
+                {"w_41_asteria_overview", "70", "50", "80", "0", "8", "0"},
+                {"w_42_asteria_side", "-110", "10", "20", "0", "-5", "0"},
+                {"w_43_asteria_top", "0", "110", "40", "0", "0", "0"},
+                {"w_44_spire", "0", "6", "30", "0", "22", "0"},
+                {"w_45_keeper_hall", "0", "2", "5.3", "0", "1", "-3"},
+                {"w_46_lighthouse", "38", "14", "-34", "59", "16", "-59"},
+                {"w_47_bridge", "30", "4", "30", "52", "6", "52"},
+                {"w_48_gate_home", "0", "3", "36", "0", "3", "46"},
+                {"w_49_streets", "-12", "6", "26", "-30", "3", "10"},
+        }, 140);
+        step(1, () -> lookAt(0, 2, 5.3, 0, 1, 1));
+        step(20, () -> {
+            mc.options.hudHidden = false;
+            for (Entity e : mc.world.getEntities()) {
+                if (e instanceof com.blockhaven.starfall.village.StarFolkEntity f && f.getKind() == com.blockhaven.starfall.village.Folk.KEEPER) {
+                    mc.interactionManager.interactEntity(mc.player, f, net.minecraft.util.Hand.MAIN_HAND);
+                }
+            }
+        });
+        step(40, () -> ClientPlayNetworking.send(new com.blockhaven.starfall.saga.Dialogue.Choose(keeperId(mc), "story")));
+        step(200, () -> shot("w_50_keeper_story"));
+        step(1, () -> { mc.setScreen(null); mc.options.hudHidden = true; clearChat(); });
+        // маяки — зажечь и посмотреть на лучи, Тень
+        step(1, () -> onServer(sp -> {
+            var w = sp.getServerWorld();
+            var ac = com.blockhaven.starfall.village.Asteria.center();
+            for (var q : net.minecraft.util.math.BlockPos.iterate(ac.add(-75, 10, -75), ac.add(75, 24, 75))) {
+                var bs = w.getBlockState(q);
+                if (bs.isOf(com.blockhaven.starfall.saga.SagaContent.ASTERIA_BEACON) && !bs.get(com.blockhaven.starfall.saga.AsteriaBeaconBlock.LIT))
+                    com.blockhaven.starfall.saga.AsteriaBeaconBlock.light(w, q.toImmutable(), bs, sp);
+            }
+        }));
+        step(40, () -> faceShadow(9, 4));
+        step(40, () -> shot("w_51_shadow"));
+        step(1, () -> faceShadow(5, 1.5));
+        step(25, () -> { mc.options.hudHidden = false; shot("w_52_shadow_close"); });
+        step(1, () -> { mc.options.hudHidden = true; lookAt(80, 30, 90, 0, 20, 0); });
+        step(80, () -> shot("w_53_beacon_beams"));
+        step(1, () -> onServer(sp -> sp.getServerWorld().getEntitiesByClass(com.blockhaven.starfall.saga.ShadowEntity.class,
+                new net.minecraft.util.math.Box(com.blockhaven.starfall.village.Asteria.center()).expand(100), e -> true)
+                .forEach(e -> { e.setHealth(1); e.damage(sp.getDamageSources().playerAttack(sp), 30); })));
+        step(60, () -> { lookAt(70, 40, 80, 0, 30, 0); });
+        step(80, () -> shot("w_54_asteria_saved"));
+        step(1, () -> lookAt(22, 52, 22, 0, 50, 0));
+        step(60, () -> shot("w_55_heart_star"));
+        step(5, mc::scheduleStop);
+    }
+
+    /** Камера перед Тенью: на расстоянии dist, выше на up, смотрим ей в грудь. */
+    private static void faceShadow(double dist, double up) {
+        onServer(sp -> {
+            var list = sp.getServerWorld().getEntitiesByClass(com.blockhaven.starfall.saga.ShadowEntity.class,
+                    new net.minecraft.util.math.Box(com.blockhaven.starfall.village.Asteria.center()).expand(100), e -> true);
+            if (list.isEmpty()) { TestHarness.LOG.error("Тени нет"); return; }
+            var e = list.get(0);
+            e.setAiDisabled(true);
+            // со стороны арки прибытия (юг): там прямая аллея
+            var dir = new net.minecraft.util.math.Vec3d(0, 0, 1);
+            double x = e.getX() + dir.x * dist, z = e.getZ() + dir.z * dist, y = e.getY() + up;
+            serverCmd(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", x, y, z, e.getX(), e.getY() + 1.8, e.getZ()));
+        });
+    }
+
+    private static int farm(MinecraftClient mc) {
+        for (Entity e : mc.world.getEntities())
+            if (e instanceof com.blockhaven.starfall.village.StarFolkEntity f && f.getKind() == com.blockhaven.starfall.village.Folk.BARD && f.squaredDistanceTo(mc.player) < 100) return f.getId();
+        return -1;
+    }
+
+    private static int keeperId(MinecraftClient mc) {
+        for (Entity e : mc.world.getEntities())
+            if (e instanceof com.blockhaven.starfall.village.StarFolkEntity f && f.getKind() == com.blockhaven.starfall.village.Folk.KEEPER) return f.getId();
+        return -1;
+    }
+
+    private static void setSpread(int n) {
+        try {
+            var f = com.blockhaven.starfall.client.JournalScreen.class.getDeclaredField("spread");
+            f.setAccessible(true);
+            f.setInt(null, n);
+        } catch (Exception e) { TestHarness.LOG.error("spread", e); }
     }
 
     private static void logC() {

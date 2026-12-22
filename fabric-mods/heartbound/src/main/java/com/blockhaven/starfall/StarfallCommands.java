@@ -27,6 +27,22 @@ public final class StarfallCommands {
                 .then(literal("journal").executes(StarfallCommands::journal))
                 .then(literal("meteor").requires(s -> s.hasPermissionLevel(2)).executes(StarfallCommands::meteor))
                 .then(literal("shower").requires(s -> s.hasPermissionLevel(2)).executes(StarfallCommands::shower))
+                .then(literal("quests").executes(ctx -> {
+                    var p = ctx.getSource().getPlayerOrThrow();
+                    var pd = StarfallState.get(p.getServer()).of(p.getUuid());
+                    msg(ctx, Text.literal("✦ " + Lang.tr(p, "q.title." + com.blockhaven.starfall.saga.Quests.title(pd.fame)) + " · "
+                            + Lang.tr(p, "sfj.quests.fame", pd.fame, pd.done.size(), com.blockhaven.starfall.saga.Quests.ALL.size())).formatted(Formatting.GOLD));
+                    for (String id : pd.quests.keySet()) {
+                        var q = com.blockhaven.starfall.saga.Quests.ALL.get(id);
+                        if (q != null) msg(ctx, Text.literal("  ◆ " + q.title(Lang.of(p)) + ": " + com.blockhaven.starfall.saga.Quests.goal(p, q)).formatted(Formatting.YELLOW));
+                    }
+                    if (pd.quests.isEmpty()) msg(ctx, Text.literal("  " + Lang.tr(p, "sfj.quests.none")).formatted(Formatting.GRAY));
+                    return 1;
+                }))
+                .then(literal("asteria").requires(s -> s.hasPermissionLevel(2)).executes(ctx -> {
+                    com.blockhaven.starfall.saga.Saga.goAsteria(ctx.getSource().getPlayerOrThrow());
+                    return 1;
+                }))
                 .then(literal("village").executes(StarfallCommands::villageInfo)
                         .then(literal("build").requires(s -> s.hasPermissionLevel(2)).executes(StarfallCommands::villageBuild)))
                 .then(literal("folk").requires(s -> s.hasPermissionLevel(2))
@@ -58,6 +74,8 @@ public final class StarfallCommands {
         msg(ctx, line("/starfall meteor", tr(ctx, "sf.help.meteor")));
         msg(ctx, line("/starfall shower", tr(ctx, "sf.help.shower")));
         msg(ctx, line("/starfall village", tr(ctx, "sf.help.village")));
+        msg(ctx, line("/starfall quests", tr(ctx, "sf.help.quests")));
+        msg(ctx, line("/starfall asteria", tr(ctx, "sf.help.asteria")));
         showProgress(ctx.getSource().getPlayerOrThrow());
         return 1;
     }
@@ -79,7 +97,16 @@ public final class StarfallCommands {
 
     /** Что делать дальше: find / shard / altar / light / done. */
     public static String step(ServerPlayerEntity p, StarfallState.PlayerData d) {
-        if (d.constellations >= Constellations.ALL.size()) return "done";
+        if (d.constellations >= Constellations.ALL.size()) {
+            return switch (com.blockhaven.starfall.saga.Saga.stage(p)) {
+                case 1 -> "gate";
+                case 2 -> "keeper";
+                case 3 -> "beacons";
+                case 4 -> "shadow";
+                case 5 -> "epilogue";
+                default -> "done";
+            };
+        }
         if (d.constellations > 0) return "light";
         var inv = p.getInventory();
         boolean dust = false, shard = false, altar = false;

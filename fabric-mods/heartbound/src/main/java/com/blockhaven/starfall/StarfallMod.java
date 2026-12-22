@@ -20,6 +20,7 @@ public class StarfallMod implements ModInitializer {
         ModContent.init();
         com.blockhaven.starfall.village.VillageContent.init();
         SfNet.register();
+        com.blockhaven.starfall.saga.SagaContent.init();
         ServerTickEvents.END_SERVER_TICK.register(MeteorManager::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> MeteorManager.clear());
         CommandRegistrationCallback.EVENT.register((d, r, e) -> StarfallCommands.register(d));

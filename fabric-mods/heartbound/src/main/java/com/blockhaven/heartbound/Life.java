@@ -43,6 +43,8 @@ final class Life {
 
     boolean telling() { return !queue.isEmpty(); }
 
+    void hush() { queue.clear(); }
+
     /** Каждый тик, пока спутник свободен и рядом с хозяином. */
     void tick(ServerPlayerEntity owner) {
         if (!queue.isEmpty()) {

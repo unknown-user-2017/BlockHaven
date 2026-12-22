@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starfall:block/asteria_beacon_top_lit",
+    "side": "starfall:block/asteria_beacon_side_lit",
+    "bottom": "minecraft:block/purpur_block"
+  }
+}

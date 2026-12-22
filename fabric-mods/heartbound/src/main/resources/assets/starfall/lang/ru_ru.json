@@ -7,5 +7,10 @@
   "block.starfall.fallen_star": "Упавшая звезда",
   "block.starfall.star_altar": "Звёздный алтарь",
   "item.starfall.star_journal": "Звёздный журнал",
-  "entity.starfall.star_folk": "Звёздный житель"
+  "entity.starfall.star_folk": "Звёздный житель",
+  "block.starfall.star_gate": "Ядро Звёздных врат",
+  "block.starfall.star_portal": "Звёздный портал",
+  "block.starfall.asteria_beacon": "Ядро маяка Астерии",
+  "item.starfall.chronicle_page": "Страница летописи Астерии",
+  "entity.starfall.shadow": "Тень Тишины"
 }

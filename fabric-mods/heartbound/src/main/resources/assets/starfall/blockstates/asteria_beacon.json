@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "index=0,lit=true": {
+      "model": "starfall:block/asteria_beacon_lit"
+    },
+    "index=0,lit=false": {
+      "model": "starfall:block/asteria_beacon"
+    },
+    "index=1,lit=true": {
+      "model": "starfall:block/asteria_beacon_lit"
+    },
+    "index=1,lit=false": {
+      "model": "starfall:block/asteria_beacon"
+    },
+    "index=2,lit=true": {
+      "model": "starfall:block/asteria_beacon_lit"
+    },
+    "index=2,lit=false": {
+      "model": "starfall:block/asteria_beacon"
+    },
+    "index=3,lit=true": {
+      "model": "starfall:block/asteria_beacon_lit"
+    },
+    "index=3,lit=false": {
+      "model": "starfall:block/asteria_beacon"
+    }
+  }
+}

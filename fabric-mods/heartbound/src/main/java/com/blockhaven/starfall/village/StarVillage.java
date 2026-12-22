@@ -23,20 +23,23 @@ import java.util.List;
  * Звёздная деревня: площадь-звезда с фонтаном, домики жителей, обсерватория, кладовая с сундуками,
  * огороды, фонари, парящие кристаллы и винтовая лестница из звёзд к летающему острову.
  */
-public final class StarVillage {
-    public static final int R = 48;
-    private final ServerWorld w;
-    private final BlockPos c;
-    private final int y;
-    private final Random rnd;
-    private final List<Runnable> people = new ArrayList<>();
-
+public class StarVillage extends Kit {
+    public static final int R = 64;
     private StarVillage(ServerWorld w, BlockPos c, int y) {
-        this.w = w;
-        this.c = c;
-        this.y = y;
-        this.rnd = Random.create(c.asLong() ^ 0x5747L);
+        super(w, c, y, 0x5747L);
     }
+
+    protected StarVillage(ServerWorld w, BlockPos c, int y, long seed) {
+        super(w, c, y, seed);
+    }
+
+    /** Дальше этого радиуса дома не ставятся. */
+    protected int maxRadius() { return R - 5; }
+
+    protected int[] rings() { return new int[]{24, 31, 38, 45, 52}; }
+
+    /** Здание для расстановки: размер (половины, без запаса) и как его строить. */
+    protected record Lot(String id, int hw, int hd, double prefAngle, java.util.function.BiConsumer<Integer, Integer> build) {}
 
     /** Построить вокруг точки (x,z). Возвращает центр площади (уровень пола). */
     public static BlockPos build(ServerWorld w, BlockPos around) {
@@ -47,54 +50,162 @@ public final class StarVillage {
         v.plaza();
         v.avenues();
         v.hedge();
-        // север — обсерватория, юг — таверна, восток — башня чародейки, запад — пруд с причалом
-        v.observatory(0, -34);
-        v.tavern(0, 34);
-        v.tower(36, 0);
-        v.pond(-37, 0);
-        // внутреннее кольцо домов
-        v.storehouse(9, -21);
-        v.house(-9, -21, Folk.KID_BOY, Blocks.WHITE_TERRACOTTA, Blocks.PINK_TERRACOTTA, true);
-        v.house(19, -19, Folk.HERBALIST, Blocks.MOSS_BLOCK, Blocks.GREEN_TERRACOTTA, false);
-        v.house(-19, -19, Folk.BAKER, Blocks.SMOOTH_SANDSTONE, Blocks.ORANGE_TERRACOTTA, true);
-        v.house(23, -6, Folk.MASON, Blocks.STONE_BRICKS, Blocks.DEEPSLATE_TILES, false);
-        v.house(23, 9, Folk.SHEPHERD, Blocks.BIRCH_PLANKS, Blocks.LIGHT_BLUE_TERRACOTTA, false);
-        v.house(19, 21, Folk.SMITH, Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_TILES, false);
-        v.house(-19, 21, Folk.STORYTELLER, Blocks.CALCITE, Blocks.PURPUR_BLOCK, true);
-        v.house(-23, 9, Folk.FISHER, Blocks.PRISMARINE_BRICKS, Blocks.DARK_PRISMARINE, false);
-        v.house(-23, -7, null, Blocks.CHERRY_PLANKS, Blocks.PINK_TERRACOTTA, true); // гостевой дом
+        // ориентиры: север — обсерватория, юг — таверна, восток — башня чародейки, запад — пруд с причалом
+        v.reserve(-15, -15, 15, 15);
+        for (int[] a : new int[][]{{-2, -52, 2, -13}, {-2, 13, 2, 49}, {13, -2, 50, 2}, {-46, -2, -13, 2}}) v.reserve(a[0], a[1], a[2], a[3]);
+        v.reserve(-6, -61, 6, -50);
+        v.observatory(0, -55);
+        v.reserve(-8, 49, 8, 62);
+        v.tavern(0, 55);
+        v.reserve(48, -7, 61, 7);
+        v.tower(54, 0);
+        v.reserve(-62, -12, -42, 12);
+        v.pond(-52, 0);
         v.market();
-        // окраины
-        v.garden(4, 19, 10, Blocks.WHEAT);
-        v.garden(-13, 19, 9, Blocks.CARROTS);
-        v.pen(30, 24);
-        v.windmill(-28, 28);
-        v.garden(-40, 15, 7, Blocks.WHEAT);
-        v.garden(-22, 34, 8, Blocks.POTATOES);
-        v.spiral(25, -31);
-        for (int[] g : new int[][]{{33, -33}, {33, 33}, {-33, 33}, {-33, -33}}) v.guardTower(g[0], g[1]);
-        v.guards();
+        for (int[] g : new int[][]{{44, -44}, {44, 44}, {-44, 44}, {-44, -44}}) {
+            v.reserve(g[0] - 4, g[1] - 4, g[0] + 4, g[1] + 4);
+            v.guardTower(g[0], g[1]);
+        }
+        v.reserve(30, 26, 46, 38);
+        v.pen(38, 32);
+        v.reserve(-45, 33, -34, 47);
+        v.windmill(-40, 40);
+        v.reserve(-44, -42, -28, -26);
+        v.orchard(-36, -34);
+        v.reserve(28, -46, 40, -34);
+        v.spiral(34, -40);
+        // дома и мастерские расставляются сами вокруг площади, без наложений
+        List<Lot> lots = new ArrayList<>();
+        lots.add(new Lot("storehouse", 5, 5, -Math.PI / 2 + 0.4, (x, z) -> v.storehouse(x, z)));
+        lots.add(new Lot("herbalist", 4, 4, -Math.PI / 4, (x, z) -> v.house9(x, z, Folk.HERBALIST, 0, Blocks.MOSS_BLOCK, Blocks.GREEN_TERRACOTTA, false, Theme.HERB)));
+        lots.add(new Lot("smith", 4, 4, Math.PI / 5, (x, z) -> v.house9(x, z, Folk.SMITH, 0, Blocks.POLISHED_DEEPSLATE, Blocks.DEEPSLATE_TILES, false, Theme.FORGE)));
+        lots.add(new Lot("baker", 4, 4, -3 * Math.PI / 4, (x, z) -> v.house9(x, z, Folk.BAKER, 0, Blocks.SMOOTH_SANDSTONE, Blocks.ORANGE_TERRACOTTA, true, Theme.KITCHEN)));
+        lots.add(new Lot("storyteller", 4, 4, 3 * Math.PI / 4, (x, z) -> v.house9(x, z, Folk.STORYTELLER, 0, Blocks.CALCITE, Blocks.PURPUR_BLOCK, true, Theme.BOOKS)));
+        lots.add(new Lot("fisher", 4, 4, Math.PI - 0.5, (x, z) -> v.house9(x, z, Folk.FISHER, 0, Blocks.PRISMARINE_BRICKS, Blocks.DARK_PRISMARINE, false, Theme.FISH)));
+        lots.add(new Lot("mason", 4, 4, -0.4, (x, z) -> v.house9(x, z, Folk.MASON, 0, Blocks.STONE_BRICKS, Blocks.DEEPSLATE_TILES, false, Theme.STONE)));
+        lots.add(new Lot("shepherd", 4, 4, 0.6, (x, z) -> v.house9(x, z, Folk.SHEPHERD, 0, Blocks.BIRCH_PLANKS, Blocks.SPRUCE_PLANKS, false, Theme.WOOL)));
+        lots.add(new Lot("farmer", 4, 4, 2.3, (x, z) -> v.house9(x, z, Folk.FARMER, 0, Blocks.OAK_PLANKS, Blocks.DARK_OAK_PLANKS, false, Theme.FARM)));
+        lots.add(new Lot("bard", 4, 4, Math.PI / 2 + 0.5, (x, z) -> v.house9(x, z, Folk.BARD, 0, Blocks.PINK_TERRACOTTA, Blocks.CRIMSON_PLANKS, true, Theme.MUSIC)));
+        lots.add(new Lot("library", 4, 4, -Math.PI / 2 - 0.45, (x, z) -> v.house9(x, z, Folk.LIBRARIAN, 0, Blocks.BIRCH_PLANKS, Blocks.DARK_OAK_PLANKS, true, Theme.LIBRARY)));
+        lots.add(new Lot("barracks", 4, 4, 0.15, (x, z) -> v.house9(x, z, Folk.GUARD, 0, Blocks.STONE_BRICKS, Blocks.SPRUCE_PLANKS, true, Theme.BARRACKS)));
+        lots.add(new Lot("school", 5, 4, -1.1, (x, z) -> v.school(x, z)));
+        Block[][] fam = {{Blocks.WHITE_TERRACOTTA, Blocks.CHERRY_PLANKS}, {Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.WARPED_PLANKS}, {Blocks.YELLOW_TERRACOTTA, Blocks.BRICKS}};
+        double[] famA = {-1.9, 1.2, 2.8};
+        for (int i = 0; i < 3; i++) {
+            int fi = i;
+            lots.add(new Lot("family" + i, 4, 4, famA[i], (x, z) -> v.house9(x, z, Folk.KID_BOY, fi, fam[fi][0], fam[fi][1], true, Theme.FAMILY)));
+        }
+        lots.add(new Lot("guest", 4, 4, -2.6, (x, z) -> v.house9(x, z, null, 0, Blocks.CHERRY_PLANKS, Blocks.PINK_TERRACOTTA, true, Theme.GUEST)));
+        Block[] crops = {Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS, Blocks.WHEAT, Blocks.CARROTS};
+        for (int i = 0; i < crops.length; i++) {
+            Block crop = crops[i];
+            lots.add(new Lot("garden" + i, 5, 4, 1.9 + i * 0.9, (x, z) -> v.garden(x - 4, z - 2, 9, crop)));
+        }
+        for (Lot l : lots) v.place(l);
+        v.golemsAndPets();
         v.crystal(-12, -10, 14);
         v.crystal(12, 12, 15);
         v.crystal(-27, 0, 12);
         v.crystal(28, 16, 16);
         v.crystal(-8, 28, 13);
         v.crystal(34, -16, 15);
-        v.orchard(-30, -27);
+        v.crystal(-30, -48, 17);
+        v.crystal(48, 22, 14);
         v.trees();
         v.flowers();
         v.people.forEach(Runnable::run);
+        com.blockhaven.starfall.StarfallMod.LOGGER.info("деревня: поставлено зданий {} из {}", v.placed, lots.size());
         return center;
     }
 
-    /** Средняя высота земли (без деревьев и воды), не ниже уровня моря. */
+    protected int placed, guardTowers;
+
+    /** Найти свободное место на одном из колец вокруг площади, поближе к желаемому направлению. */
+    protected void place(Lot l) {
+        int[] rings = rings();
+        for (int r : rings) {
+            int steps = (int) Math.ceil(2 * Math.PI * r / 3);
+            for (int k = 0; k < steps; k++) {
+                // 0, +1, −1, +2, −2… шагов от желаемого угла
+                int off = (k + 1) / 2 * (k % 2 == 0 ? 1 : -1);
+                double a = l.prefAngle() + off * (2 * Math.PI / steps);
+                int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
+                Direction front = doorTowardsCenter(x, z);
+                boolean ns = front.getAxis() == Direction.Axis.Z;
+                int hx = ns ? l.hw() : l.hd(), hz = ns ? l.hd() : l.hw();
+                int m = 2; // запас на клумбы и дорожку
+                if (dist(Math.abs(x) + hx + m, Math.abs(z) + hz + m) > maxRadius()) continue;
+                if (!reserve(x - hx - m, z - hz - m, x + hx + m, z + hz + m)) continue;
+                l.build().accept(x, z);
+                placed++;
+                return;
+            }
+        }
+        com.blockhaven.starfall.StarfallMod.LOGGER.info("деревня: не нашлось места для {}", l.id());
+    }
+
+    /**
+     * Где строить: ищем рядом с точкой появления самое ровное место на суше (без гор и воды),
+     * чтобы деревня не стояла на холме. Высоту берём из генератора — чанки не грузятся.
+     */
+    public static BlockPos findSite(ServerWorld w, BlockPos spawn) {
+        var gen = w.getChunkManager().getChunkGenerator();
+        var noise = w.getChunkManager().getNoiseConfig();
+        long t0 = System.currentTimeMillis();
+        // высоты считаем один раз на общей сетке с шагом 16, а кандидатов оцениваем по ней:
+        // так в 20 раз меньше обращений к генератору (каждое — дорогой расчёт шума)
+        final int SPAN = 192, STEP = 16, N = (SPAN + R) / STEP;
+        int size = 2 * N + 1;
+        int[][] floor = new int[size][size];
+        boolean[][] wet = new boolean[size][size];
+        for (int i = 0; i < size; i++) {
+            for (int j = 0; j < size; j++) {
+                int x = spawn.getX() + (i - N) * STEP, z = spawn.getZ() + (j - N) * STEP;
+                int f = gen.getHeight(x, z, Heightmap.Type.OCEAN_FLOOR_WG, w, noise);
+                floor[i][j] = f;
+                wet[i][j] = f <= w.getSeaLevel(); // дно ниже моря — вода
+            }
+        }
+        BlockPos best = spawn;
+        double bestScore = Double.MAX_VALUE;
+        for (int cx = -SPAN; cx <= SPAN; cx += 32) {
+            for (int cz = -SPAN; cz <= SPAN; cz += 32) {
+                int x0 = spawn.getX() + cx, z0 = spawn.getZ() + cz;
+                List<Integer> hs = new ArrayList<>();
+                int water = 0, n = 0;
+                for (int dx = -R; dx <= R; dx += STEP) {
+                    for (int dz = -R; dz <= R; dz += STEP) {
+                        if (dist(dx, dz) > R + 2) continue;
+                        int i = (cx + dx) / STEP + N, j = (cz + dz) / STEP + N;
+                        if (wet[i][j]) water++;
+                        hs.add(floor[i][j]);
+                        n++;
+                    }
+                }
+                double mean = hs.stream().mapToInt(Integer::intValue).average().orElse(0);
+                double var = hs.stream().mapToDouble(h -> (h - mean) * (h - mean)).sum() / Math.max(1, n);
+                double score = Math.sqrt(var) * 3 + water * 6.0 / Math.max(1, n) * 10 + Math.sqrt(cx * cx + cz * cz) * 0.015;
+                if (mean > w.getSeaLevel() + 30) score += (mean - w.getSeaLevel() - 30) * 0.5; // не на горе
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = new BlockPos(x0, 0, z0);
+                }
+            }
+        }
+        com.blockhaven.starfall.StarfallMod.LOGGER.info("деревня: место {} (оценка {}, {} мс)", best.toShortString(),
+                String.format(java.util.Locale.ROOT, "%.1f", bestScore), System.currentTimeMillis() - t0);
+        return best;
+    }
+
+    /** Высота пола деревни: медиана земли (без деревьев и воды), не ниже уровня моря. */
     static int groundLevel(ServerWorld w, BlockPos c) {
+        var gen = w.getChunkManager().getChunkGenerator();
+        var noise = w.getChunkManager().getNoiseConfig();
         List<Integer> hs = new ArrayList<>();
-        for (int dx = -R; dx <= R; dx += 6) {
-            for (int dz = -R; dz <= R; dz += 6) {
-                BlockPos col = c.add(dx, 0, dz);
-                w.getChunk(col);
-                hs.add(w.getTopPosition(Heightmap.Type.OCEAN_FLOOR, col).getY());
+        for (int dx = -R; dx <= R; dx += 8) {
+            for (int dz = -R; dz <= R; dz += 8) {
+                if (dist(dx, dz) > R) continue;
+                hs.add(gen.getHeight(c.getX() + dx, c.getZ() + dz, Heightmap.Type.OCEAN_FLOOR_WG, w, noise));
             }
         }
         hs.sort(Integer::compare);
@@ -102,36 +213,10 @@ public final class StarVillage {
         return Math.max(med, w.getSeaLevel() + 1);
     }
 
-    // ------------------------------------------------------------------ помощники
-
-    private BlockPos at(int dx, int dy, int dz) {
-        return c.add(dx, dy, dz);
-    }
-
-    private void set(int dx, int dy, int dz, BlockState s) {
-        w.setBlockState(at(dx, dy, dz), s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-    }
-
-    private void set(int dx, int dy, int dz, Block b) {
-        set(dx, dy, dz, b.getDefaultState());
-    }
-
-    private void setUpdate(int dx, int dy, int dz, BlockState s) {
-        w.setBlockState(at(dx, dy, dz), s, Block.NOTIFY_ALL);
-    }
-
-    private BlockState get(int dx, int dy, int dz) {
-        return w.getBlockState(at(dx, dy, dz));
-    }
-
-    private static double dist(int dx, int dz) {
-        return Math.sqrt(dx * dx + dz * dz);
-    }
-
     // ------------------------------------------------------------------ рельеф
 
     private void terrain() {
-        int edge = 6;
+        int edge = 14;
         for (int dx = -R - edge; dx <= R + edge; dx++) {
             for (int dz = -R - edge; dz <= R + edge; dz++) {
                 double d = dist(dx, dz);
@@ -144,12 +229,12 @@ public final class StarVillage {
                     target = (int) Math.round(MathHelper.lerp(t * t * (3 - 2 * t), y, natural));
                 }
                 // убрать всё выше пола (деревья, холмы, воду)
-                int top = Math.max(natural, target) + 24;
+                int top = Math.max(natural, target) + 30;
                 for (int yy = target; yy <= top; yy++) set(dx, yy - y, dz, Blocks.AIR);
                 // засыпать ниже пола
                 set(dx, target - 1 - y, dz, Blocks.GRASS_BLOCK);
                 for (int yy = target - 2; yy >= target - 4; yy--) set(dx, yy - y, dz, Blocks.DIRT);
-                for (int yy = target - 5; yy >= target - 24; yy--) {
+                for (int yy = target - 5; yy >= target - 30; yy--) {
                     BlockState s = get(dx, yy - y, dz);
                     if (!(s.isAir() || s.isReplaceable() || s.isIn(BlockTags.LEAVES) || !s.getFluidState().isEmpty() || s.isIn(BlockTags.LOGS))) break;
                     set(dx, yy - y, dz, Blocks.STONE);
@@ -234,18 +319,12 @@ public final class StarVillage {
         }
     }
 
-    private void lamp(int dx, int dz, boolean soul) {
-        set(dx, 0, dz, Blocks.POLISHED_DEEPSLATE_WALL);
-        set(dx, 1, dz, Blocks.POLISHED_DEEPSLATE_WALL);
-        set(dx, 2, dz, Blocks.POLISHED_DEEPSLATE_WALL);
-        set(dx, 3, dz, (soul ? Blocks.SOUL_LANTERN : Blocks.LANTERN).getDefaultState());
-    }
 
     // ------------------------------------------------------------------ дорожки
 
     /** Четыре проспекта от площади: к обсерватории, таверне, башне и пруду. */
     private void avenues() {
-        int[][] dirs = {{1, 0, 31}, {-1, 0, 29}, {0, 1, 28}, {0, -1, 30}};
+        int[][] dirs = {{1, 0, 49}, {-1, 0, 43}, {0, 1, 49}, {0, -1, 51}};
         for (int[] d : dirs) {
             int len = d[2];
             for (int i = 12; i <= len; i++) {
@@ -273,13 +352,6 @@ public final class StarVillage {
         pathAt(x, z);
     }
 
-    private void pathAt(int x, int z) {
-        BlockState s = get(x, -1, z);
-        if (s.isOf(Blocks.GRASS_BLOCK) || s.isOf(Blocks.DIRT)) {
-            set(x, -1, z, Blocks.DIRT_PATH);
-            if (get(x, 0, z).isReplaceable()) set(x, 0, z, Blocks.AIR);
-        }
-    }
 
     /** Живая изгородь из цветущей азалии по краю деревни, с проходами на проспектах. */
     private void hedge() {
@@ -319,162 +391,15 @@ public final class StarVillage {
 
     // ------------------------------------------------------------------ дома
 
-    private Direction doorTowardsCenter(int hx, int hz) {
-        if (Math.abs(hx) >= Math.abs(hz)) return hx > 0 ? Direction.WEST : Direction.EAST;
-        return hz > 0 ? Direction.NORTH : Direction.SOUTH;
-    }
 
-    /** Перевод «локальных» координат дома (x — вправо от двери, z — вглубь) в мировые. */
-    private record Frame(int hx, int hz, Direction front) {
-        Direction side() { return front.rotateYClockwise(); }
-        Direction back() { return front.getOpposite(); }
-        int x(int lx, int lz) { return hx + side().getOffsetX() * lx + back().getOffsetX() * lz; }
-        int z(int lx, int lz) { return hz + side().getOffsetZ() * lx + back().getOffsetZ() * lz; }
-    }
 
-    private void lset(Frame f, int lx, int yy, int lz, BlockState s) {
-        set(f.x(lx, lz), yy, f.z(lx, lz), s);
-    }
 
-    private void lset(Frame f, int lx, int yy, int lz, Block b) {
-        lset(f, lx, yy, lz, b.getDefaultState());
-    }
 
-    /**
-     * Дом 7×7: стены, окна с цветочными клумбами, крыша-пирамида, кровать, сундук, рабочее место.
-     * Двухэтажный — с лестницей, спальней наверху и балконом. folk == null — гостевой дом (для игрока).
-     */
-    private void house(int hx, int hz, Folk folk, Block wall, Block roof, boolean twoStorey) {
-        Frame f = new Frame(hx, hz, doorTowardsCenter(hx, hz));
-        int h = twoStorey ? 7 : 4;
-        for (int lx = -3; lx <= 3; lx++) {
-            for (int lz = -3; lz <= 3; lz++) {
-                boolean edge = Math.abs(lx) == 3 || Math.abs(lz) == 3;
-                boolean corner = Math.abs(lx) == 3 && Math.abs(lz) == 3;
-                lset(f, lx, -1, lz, edge ? Blocks.STONE_BRICKS : Blocks.SPRUCE_PLANKS);
-                for (int yy = 0; yy < h; yy++) {
-                    BlockState s;
-                    if (corner) s = Blocks.STRIPPED_SPRUCE_LOG.getDefaultState();
-                    else if (edge) {
-                        boolean mid = Math.abs(lx) <= 1 && Math.abs(lz) == 3 || Math.abs(lz) <= 1 && Math.abs(lx) == 3;
-                        boolean winRow = yy == 1 || yy == 2 || (twoStorey && (yy == 4 || yy == 5));
-                        if (twoStorey && yy == 3) s = Blocks.STRIPPED_SPRUCE_WOOD.getDefaultState();
-                        else if (mid && winRow) s = Blocks.LIGHT_BLUE_STAINED_GLASS_PANE.getDefaultState();
-                        else s = wall.getDefaultState();
-                    } else s = Blocks.AIR.getDefaultState();
-                    lset(f, lx, yy, lz, s);
-                }
-                lset(f, lx, h, lz, Blocks.SPRUCE_PLANKS); // потолок
-                if (twoStorey && !edge) lset(f, lx, 3, lz, Blocks.SPRUCE_PLANKS); // пол второго этажа
-            }
-        }
-        // стёкла соединяются сами только при обновлении соседей — поставим заново с обновлением
-        for (int lx = -3; lx <= 3; lx++) for (int lz = -3; lz <= 3; lz++) for (int yy = 1; yy < h; yy++) {
-            BlockPos p = at(f.x(lx, lz), yy, f.z(lx, lz));
-            BlockState s = w.getBlockState(p);
-            if (s.isOf(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE)) {
-                BlockState ns = s;
-                for (Direction d : Direction.Type.HORIZONTAL) {
-                    ns = ns.getStateForNeighborUpdate(d, w.getBlockState(p.offset(d)), w, p, p.offset(d));
-                }
-                w.setBlockState(p, ns, Block.NOTIFY_LISTENERS);
-            }
-        }
-        roof(hx, hz, 4, h + 1, roof);
-        // дверь
-        BlockState door = Blocks.SPRUCE_DOOR.getDefaultState().with(DoorBlock.FACING, f.front().getOpposite());
-        lset(f, 0, 0, -3, door.with(DoorBlock.HALF, DoubleBlockHalf.LOWER));
-        lset(f, 0, 1, -3, door.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-        lset(f, 0, -1, -4, Blocks.DIRT_PATH);
-        lset(f, 0, 0, -4, Blocks.AIR);
-        lset(f, 0, 1, -4, Blocks.AIR);
-        lset(f, 0, 2, -4, Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.HALF, BlockHalf.TOP)
-                .with(TrapdoorBlock.FACING, f.front()).with(TrapdoorBlock.OPEN, false)); // козырёк
-        lampAt(f.x(2, -5), f.z(2, -5));
-        pathToPlaza(f.x(0, -5), f.z(0, -5));
-        // цветочные клумбы вдоль стен
-        Block[] fl = {Blocks.CORNFLOWER, Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.PINK_TULIP, Blocks.LILY_OF_THE_VALLEY, Blocks.BLUE_ORCHID};
-        for (int lx = -4; lx <= 4; lx++) for (int lz = -4; lz <= 4; lz++) {
-            if (Math.max(Math.abs(lx), Math.abs(lz)) != 4 || (lz == -4 && Math.abs(lx) <= 1)) continue;
-            if (!get(f.x(lx, lz), -1, f.z(lx, lz)).isOf(Blocks.GRASS_BLOCK) || !get(f.x(lx, lz), 0, f.z(lx, lz)).isAir()) continue;
-            if (Math.abs(lx) == 4 && Math.abs(lz) == 4) lset(f, lx, 0, lz, Blocks.FLOWERING_AZALEA);
-            else if (rnd.nextInt(3) > 0) lset(f, lx, 0, lz, fl[rnd.nextInt(fl.length)]);
-        }
-        // внутри
-        Direction back = f.back();
-        lset(f, 0, h - 1, 0, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
-        lset(f, 2, 0, 2, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, f.front()));
-        fill(at(f.x(2, 2), 0, f.z(2, 2)), houseLoot(folk));
-        lset(f, 0, 0, 1, Blocks.SPRUCE_FENCE);
-        lset(f, 0, 1, 1, pot(rnd.nextInt(4)));
-        lset(f, -1, 0, 1, Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.side().getOpposite()));
-        lset(f, 1, 0, 1, Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.side()));
-        lset(f, -2, 0, -2, Blocks.BOOKSHELF);
-        lset(f, -2, 1, -2, pot(rnd.nextInt(4)));
-        if (folk != null) lset(f, 2, 0, 0, jobBlock(folk));
-        else lset(f, 2, 0, 0, Blocks.CRAFTING_TABLE);
-        int sleepY = 0;
-        if (twoStorey) {
-            // лестница в углу у двери и проём в полу
-            Direction ladderFace = f.side().getOpposite();
-            for (int yy = 0; yy <= 3; yy++) lset(f, 2, yy, -2, Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, ladderFace));
-            lset(f, 0, 2, 0, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
-            sleepY = 4;
-            for (int lx = -1; lx <= 1; lx++) for (int lz = -1; lz <= 1; lz++) lset(f, lx, 4, lz, Blocks.LIGHT_BLUE_CARPET);
-            lset(f, 2, 4, 2, Blocks.BOOKSHELF);
-            lset(f, 1, 4, 2, Blocks.BOOKSHELF);
-            lset(f, 2, 5, 2, Blocks.CANDLE.getDefaultState().with(CandleBlock.LIT, true));
-            // балкон над дверью
-            for (int lx = -2; lx <= 2; lx++) {
-                lset(f, lx, 3, -4, Blocks.SPRUCE_SLAB.getDefaultState().with(SlabBlock.TYPE, net.minecraft.block.enums.SlabType.TOP));
-                lset(f, lx, 4, -5, Blocks.SPRUCE_FENCE);
-            }
-            lset(f, -2, 4, -4, Blocks.SPRUCE_FENCE);
-            lset(f, 2, 4, -4, Blocks.SPRUCE_FENCE);
-            lset(f, -2, 5, -5, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
-            lset(f, 2, 5, -5, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
-            BlockState bd = Blocks.SPRUCE_DOOR.getDefaultState().with(DoorBlock.FACING, f.front().getOpposite());
-            lset(f, 0, 4, -3, bd.with(DoorBlock.HALF, DoubleBlockHalf.LOWER));
-            lset(f, 0, 5, -3, bd.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-        } else {
-            for (int lx = -1; lx <= 1; lx++) lset(f, lx, 0, -1, Blocks.PURPLE_CARPET);
-        }
-        Block bedColor = folk == null ? Blocks.PINK_BED : folk.kid() ? Blocks.YELLOW_BED : Blocks.LIGHT_BLUE_BED;
-        bedLocal(f, -2, sleepY, 2, bedColor);
-        if (folk == null || folk.kid()) bedLocal(f, twoStorey ? 0 : -1, sleepY, 2, folk == null ? Blocks.PINK_BED : Blocks.LIME_BED);
-        // дымоход с костром — у кузнеца и пекаря
-        if (folk == Folk.SMITH || folk == Folk.BAKER) {
-            for (int yy = h + 1; yy <= h + 5; yy++) lset(f, -2, yy, -2, Blocks.BRICKS);
-            lset(f, -2, h + 6, -2, Blocks.CAMPFIRE);
-            if (folk == Folk.SMITH) {
-                lset(f, -2, 0, 0, Blocks.BLAST_FURNACE.getDefaultState().with(net.minecraft.block.AbstractFurnaceBlock.FACING, f.side()));
-                lset(f, -2, 1, 0, Blocks.GRINDSTONE);
-            }
-        }
-        if (folk != null) {
-            BlockPos home = at(hx, 0, hz);
-            people.add(() -> StarFolkEntity.spawn(w, folk, home, home));
-            if (folk == Folk.KID_BOY) people.add(() -> StarFolkEntity.spawn(w, Folk.KID_GIRL, home, home));
-        }
-    }
 
-    private void bedLocal(Frame f, int lx, int yy, int lz, Block bed) {
-        BlockState s = bed.getDefaultState().with(BedBlock.FACING, f.back());
-        lset(f, lx, yy, lz, s.with(BedBlock.PART, BedPart.HEAD));
-        lset(f, lx, yy, lz - 1, s.with(BedBlock.PART, BedPart.FOOT));
-    }
 
-    private static BlockState pot(int i) {
-        return switch (i) {
-            case 0 -> Blocks.POTTED_ALLIUM.getDefaultState();
-            case 1 -> Blocks.POTTED_CORNFLOWER.getDefaultState();
-            case 2 -> Blocks.POTTED_AZURE_BLUET.getDefaultState();
-            default -> Blocks.POTTED_LILY_OF_THE_VALLEY.getDefaultState();
-        };
-    }
 
     /** Дорожка «лесенкой» к площади. */
-    private void pathToPlaza(int x, int z) {
+    protected void pathToPlaza(int x, int z) {
         int guard = 0;
         while (dist(x, z) > 12.5 && guard++ < 80) {
             pathAt(x, z);
@@ -484,14 +409,8 @@ public final class StarVillage {
         pathAt(x, z);
     }
 
-    private void lampAt(int dx, int dz) {
-        set(dx, -1, dz, Blocks.DIRT_PATH);
-        set(dx, 0, dz, Blocks.SPRUCE_FENCE);
-        set(dx, 1, dz, Blocks.SPRUCE_FENCE);
-        set(dx, 2, dz, Blocks.LANTERN);
-    }
 
-    private BlockState jobBlock(Folk f) {
+    protected BlockState jobBlock(Folk f) {
         return switch (f) {
             case HERBALIST -> Blocks.BREWING_STAND.getDefaultState();
             case SMITH -> Blocks.ANVIL.getDefaultState();
@@ -506,40 +425,8 @@ public final class StarVillage {
         };
     }
 
-    /** Крыша-пирамида: ступеньки по краям, блоки внутри, наверху — звёздный фонарь. */
-    private void roof(int hx, int hz, int half, int from, Block b) {
-        Block stairs = stairsFor(b);
-        for (int k = 0; k <= half; k++) {
-            int r = half - k;
-            for (int dx = -r; dx <= r; dx++) {
-                for (int dz = -r; dz <= r; dz++) {
-                    boolean edge = Math.abs(dx) == r || Math.abs(dz) == r;
-                    if (r == 0) { set(hx, from + k, hz, Blocks.SEA_LANTERN); continue; }
-                    if (edge && stairs != null) {
-                        Direction f = Math.abs(dx) == r ? (dx > 0 ? Direction.WEST : Direction.EAST) : (dz > 0 ? Direction.NORTH : Direction.SOUTH);
-                        set(hx + dx, from + k, hz + dz, stairs.getDefaultState().with(StairsBlock.FACING, f).with(StairsBlock.HALF, BlockHalf.BOTTOM));
-                    } else set(hx + dx, from + k, hz + dz, b);
-                }
-            }
-        }
-        set(hx, from + half + 1, hz, Blocks.END_ROD);
-    }
 
-    private static Block stairsFor(Block b) {
-        if (b == Blocks.PURPUR_BLOCK) return Blocks.PURPUR_STAIRS;
-        if (b == Blocks.DEEPSLATE_TILES) return Blocks.DEEPSLATE_TILE_STAIRS;
-        if (b == Blocks.DARK_PRISMARINE) return Blocks.DARK_PRISMARINE_STAIRS;
-        if (b == Blocks.CALCITE) return Blocks.POLISHED_DIORITE_STAIRS;
-        if (b == Blocks.GREEN_TERRACOTTA) return Blocks.MOSSY_COBBLESTONE_STAIRS;
-        if (b == Blocks.ORANGE_TERRACOTTA) return Blocks.CUT_COPPER_STAIRS;
-        return null;
-    }
 
-    private void bed(int dx, int dz, Direction headDir, Block bed) {
-        BlockState s = bed.getDefaultState().with(BedBlock.FACING, headDir);
-        set(dx, 0, dz, s.with(BedBlock.PART, BedPart.HEAD));
-        set(dx - headDir.getOffsetX(), 0, dz - headDir.getOffsetZ(), s.with(BedBlock.PART, BedPart.FOOT));
-    }
 
     // ------------------------------------------------------------------ обсерватория (дом звездочёта)
 
@@ -652,9 +539,6 @@ public final class StarVillage {
         set(sx - hw + 1, 0, sz - 1, Blocks.FURNACE);
     }
 
-    private static ItemStack s(net.minecraft.item.ItemConvertible i, int n) {
-        return new ItemStack(i, n);
-    }
 
     private List<List<ItemStack>> storeKits() {
         return List.of(
@@ -685,7 +569,7 @@ public final class StarVillage {
                         s(Items.GUNPOWDER, 8), s(Items.SLIME_BALL, 4), s(Items.GLOWSTONE_DUST, 16)));
     }
 
-    private List<ItemStack> houseLoot(Folk f) {
+    protected List<ItemStack> houseLoot(Folk f) {
         List<ItemStack> l = new ArrayList<>(List.of(s(Items.EMERALD, 4 + rnd.nextInt(5)), s(Items.BREAD, 4)));
         if (f == null) { // гостевой дом: всё для первой ночи
             l.addAll(List.of(s(Items.TORCH, 32), s(Items.COOKED_PORKCHOP, 8), s(Items.STONE_SWORD, 1), s(Items.WHITE_BED, 1)));
@@ -709,19 +593,6 @@ public final class StarVillage {
         return l;
     }
 
-    private void fill(BlockPos pos, List<ItemStack> items) {
-        if (!(w.getBlockEntity(pos) instanceof Inventory inv)) return;
-        int n = inv.size();
-        List<Integer> slots = new ArrayList<>();
-        for (int i = 0; i < n; i++) slots.add(i);
-        for (int i = n - 1; i > 0; i--) {
-            int j = rnd.nextInt(i + 1);
-            Integer t = slots.get(i);
-            slots.set(i, slots.get(j));
-            slots.set(j, t);
-        }
-        for (int i = 0; i < items.size() && i < n; i++) inv.setStack(slots.get(i), items.get(i).copy());
-    }
 
     // ------------------------------------------------------------------ огород
 
@@ -781,17 +652,6 @@ public final class StarVillage {
         set(icx, iy - 6, icz, Blocks.AMETHYST_CLUSTER.getDefaultState().with(AmethystClusterBlock.FACING, Direction.DOWN));
     }
 
-    /** Парящий кристалл. */
-    private void crystal(int dx, int dz, int up) {
-        set(dx, up, dz, Blocks.AMETHYST_BLOCK);
-        set(dx, up + 1, dz, Blocks.AMETHYST_BLOCK);
-        set(dx, up - 1, dz, Blocks.AMETHYST_BLOCK);
-        for (Direction d : Direction.Type.HORIZONTAL) {
-            set(dx + d.getOffsetX(), up, dz + d.getOffsetZ(), Blocks.AMETHYST_CLUSTER.getDefaultState().with(AmethystClusterBlock.FACING, d));
-        }
-        set(dx, up + 2, dz, Blocks.END_ROD);
-        set(dx, up - 2, dz, Blocks.AMETHYST_CLUSTER.getDefaultState().with(AmethystClusterBlock.FACING, Direction.DOWN));
-    }
 
     // ------------------------------------------------------------------ таверна «Падающая звезда»
 
@@ -1148,6 +1008,11 @@ public final class StarVillage {
     }
 
     private void guardTower(int gx, int gz) {
+        // в каждой башне — свой страж
+        int ti = guardTowers++;
+        BlockPos gpos = at(gx, 0, gz + (gz > 0 ? -4 : 4));
+        Folk gk = ti % 2 == 0 ? Folk.GUARD : Folk.GUARD_F;
+        people.add(() -> { var g = StarFolkEntity.spawn(w, gk, 2, gpos, gpos); if (g != null) g.patrolCenter = c; });
         int h = 9;
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
             boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
@@ -1176,22 +1041,6 @@ public final class StarVillage {
         fill(at(gx - ladderWall.getOffsetX(), 0, gz - ladderWall.getOffsetZ()), houseLoot(Folk.GUARD));
     }
 
-    private void guards() {
-        // двое стражей обходят деревню, у каждого «дом» — свой край площади
-        BlockPos h1 = at(14, 0, -14), h2 = at(-14, 0, 14);
-        people.add(() -> StarFolkEntity.spawn(w, Folk.GUARD, h1, h1));
-        people.add(() -> StarFolkEntity.spawn(w, Folk.GUARD_F, h2, h2));
-        // и кошки — куда же без них
-        for (BlockPos p : new BlockPos[]{at(5, 0, 9), at(-9, 0, -5), at(20, 0, 15)}) {
-            people.add(() -> {
-                var cat = net.minecraft.entity.EntityType.CAT.create(w);
-                if (cat == null) return;
-                cat.refreshPositionAndAngles(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, rnd.nextInt(360), 0);
-                cat.setPersistent();
-                w.spawnEntity(cat);
-            });
-        }
-    }
 
     /** Сад из вишен. */
     private void orchard(int ox, int oz) {
@@ -1201,36 +1050,6 @@ public final class StarVillage {
         set(ox - 1, 0, oz + 2, Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, Direction.EAST));
     }
 
-    /** Вишня или азалия (листья не опадают). Возвращает false, если места нет. */
-    private boolean cherry(int x, int z, int h, boolean force) {
-        if (!force) {
-            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-                if (!get(x + dx, -1, z + dz).isOf(Blocks.GRASS_BLOCK)) return false;
-                for (int yy = 0; yy <= h + 2; yy++) {
-                    BlockState s = get(x + dx, yy, z + dz);
-                    if (!(s.isAir() || s.isReplaceable())) return false;
-                }
-            }
-        }
-        boolean isCherry = force || rnd.nextInt(3) > 0;
-        Block log = isCherry ? Blocks.CHERRY_LOG : Blocks.OAK_LOG;
-        for (int yy = 0; yy < h; yy++) set(x, yy, z, log);
-        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -1; dy <= 2; dy++) {
-            double d = Math.sqrt(dx * dx + dz * dz + dy * dy * 2.2);
-            if (d > 2.9 || (d > 2.4 && rnd.nextInt(3) == 0)) continue;
-            if (!get(x + dx, h + dy, z + dz).isAir()) continue;
-            Block leaf = isCherry ? Blocks.CHERRY_LEAVES : (rnd.nextInt(3) == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
-            set(x + dx, h + dy, z + dz, leaf.getDefaultState().with(LeavesBlock.PERSISTENT, true));
-        }
-        if (isCherry) {
-            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-                if (rnd.nextInt(3) == 0 && get(x + dx, -1, z + dz).isOf(Blocks.GRASS_BLOCK) && get(x + dx, 0, z + dz).isAir()) {
-                    set(x + dx, 0, z + dz, Blocks.PINK_PETALS.getDefaultState().with(FlowerbedBlock.FLOWER_AMOUNT, 1 + rnd.nextInt(4)));
-                }
-            }
-        }
-        return true;
-    }
 
     /** Деревья на свободных местах. */
     private void trees() {
@@ -1259,6 +1078,450 @@ public final class StarVillage {
             int dx = (int) Math.round(Math.cos(a) * (R - 3)), dz = (int) Math.round(Math.sin(a) * (R - 3));
             if (!get(dx, -1, dz).isOf(Blocks.GRASS_BLOCK) || !get(dx, 0, dz).isReplaceable()) continue;
             set(dx, 0, dz, i % 2 == 0 ? Blocks.SOUL_LANTERN.getDefaultState() : Blocks.FLOWERING_AZALEA.getDefaultState());
+        }
+    }
+
+    // ------------------------------------------------------------------ дома 9×9 с обстановкой
+
+    protected enum Theme { HOME, FAMILY, GUEST, FORGE, KITCHEN, HERB, BOOKS, FISH, STONE, WOOL, FARM, MUSIC, LIBRARY, BARRACKS }
+
+    protected BlockState facing(Block b, Direction d) {
+        BlockState s = b.getDefaultState();
+        if (s.contains(net.minecraft.state.property.Properties.HORIZONTAL_FACING)) s = s.with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, d);
+        else if (s.contains(net.minecraft.state.property.Properties.FACING)) s = s.with(net.minecraft.state.property.Properties.FACING, d);
+        return s;
+    }
+
+    protected BlockState hanging() {
+        return Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true);
+    }
+
+    protected BlockState candle(int n) {
+        return Blocks.CANDLE.getDefaultState().with(CandleBlock.LIT, true).with(CandleBlock.CANDLES, Math.max(1, Math.min(4, n)));
+    }
+
+    /** Предмет в рамке на стене (рамка смотрит в комнату). */
+    protected void frame(Frame f, int lx, int yy, int lz, Direction out, ItemStack item) {
+        BlockPos p = at(f.x(lx, lz), yy, f.z(lx, lz));
+        people.add(() -> {
+            var fr = new net.minecraft.entity.decoration.ItemFrameEntity(w, p, out);
+            if (!fr.canStayAttached()) return;
+            fr.setHeldItemStack(item.copy(), false);
+            w.spawnEntity(fr);
+        });
+    }
+
+    /** Стойка с бронёй. */
+    protected void armorStand(Frame f, int lx, int yy, int lz, net.minecraft.item.Item... armor) {
+        BlockPos p = at(f.x(lx, lz), yy, f.z(lx, lz));
+        float yaw = f.back().asRotation() + 180f;
+        people.add(() -> {
+            var st = net.minecraft.entity.EntityType.ARMOR_STAND.create(w);
+            if (st == null) return;
+            st.refreshPositionAndAngles(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, yaw, 0);
+            for (net.minecraft.item.Item it : armor) {
+                ItemStack s = new ItemStack(it);
+                st.equipStack(st.getPreferredEquipmentSlot(s), s);
+            }
+            w.spawnEntity(st);
+        });
+    }
+
+    protected ItemStack frameItem(Theme t) {
+        return new ItemStack(switch (t) {
+            case FORGE -> Items.IRON_SWORD;
+            case KITCHEN -> Items.BREAD;
+            case HERB -> Items.GLOW_BERRIES;
+            case BOOKS, LIBRARY -> Items.WRITABLE_BOOK;
+            case FISH -> Items.TROPICAL_FISH;
+            case STONE -> Items.IRON_PICKAXE;
+            case WOOL -> Items.SHEARS;
+            case FARM -> Items.GOLDEN_CARROT;
+            case MUSIC -> Items.MUSIC_DISC_CAT;
+            case BARRACKS -> Items.SHIELD;
+            case FAMILY -> Items.CAKE;
+            case GUEST -> Items.FILLED_MAP;
+            default -> Items.CLOCK;
+        });
+    }
+
+    /**
+     * Дом 9×9 (комната 7×7): кухонный уголок, стол со стульями, ковёр, кресло, полки, растения в горшках,
+     * знамя, рамка с вещью хозяина и обстановка по ремеслу. Двухэтажный — спальня наверху и балкон.
+     * folk == null — гостевой дом для игрока.
+     */
+    protected void house9(int hx, int hz, Folk folk, int variant, Block wall, Block roofB, boolean two, Theme theme) {
+        Frame f = new Frame(hx, hz, doorTowardsCenter(hx, hz));
+        int h = two ? 8 : 5, fl = 4; // fl — пол второго этажа
+        for (int lx = -4; lx <= 4; lx++) {
+            for (int lz = -4; lz <= 4; lz++) {
+                boolean edge = Math.abs(lx) == 4 || Math.abs(lz) == 4;
+                boolean corner = Math.abs(lx) == 4 && Math.abs(lz) == 4;
+                lset(f, lx, -1, lz, edge ? foundation() : (theme == Theme.FORGE || theme == Theme.STONE ? Blocks.POLISHED_ANDESITE : Blocks.SPRUCE_PLANKS));
+                for (int yy = 0; yy < h; yy++) {
+                    BlockState s;
+                    if (corner) s = cornerPost().getDefaultState();
+                    else if (edge) {
+                        boolean winCol = Math.abs(lx) == 2 && Math.abs(lz) == 4 || Math.abs(lz) == 2 && Math.abs(lx) == 4;
+                        boolean winRow = yy == 1 || yy == 2 || (two && (yy == 5 || yy == 6));
+                        if (yy == 0) s = baseCourse().getDefaultState();
+                        else if (two && yy == fl) s = Blocks.STRIPPED_SPRUCE_WOOD.getDefaultState();
+                        else if (winCol && winRow) s = Blocks.GLASS_PANE.getDefaultState();
+                        else s = wall.getDefaultState();
+                    } else s = Blocks.AIR.getDefaultState();
+                    lset(f, lx, yy, lz, s);
+                }
+                lset(f, lx, h, lz, Blocks.SPRUCE_PLANKS);
+                if (two && !edge) lset(f, lx, fl, lz, Blocks.SPRUCE_PLANKS);
+            }
+        }
+        connectPanes(f, h);
+        roof(hx, hz, 5, h + 1, roofB);
+        // ставни-ящики с цветами под окнами снаружи
+        for (int side = 0; side < 4; side++) {
+            for (int s = -2; s <= 2; s += 4) {
+                int lx, lz;
+                Direction out;
+                switch (side) {
+                    case 0 -> { lx = s; lz = 4; out = f.back(); }
+                    case 1 -> { lx = 4; lz = s; out = f.side(); }
+                    case 2 -> { lx = -4; lz = s; out = f.side().getOpposite(); }
+                    default -> { lx = s; lz = -4; out = f.front(); }
+                }
+                int ox = f.x(lx, lz) + out.getOffsetX(), oz = f.z(lx, lz) + out.getOffsetZ();
+                set(ox, 0, oz, Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.FACING, out).with(TrapdoorBlock.HALF, BlockHalf.TOP));
+                set(ox, 1, oz, pot(rnd.nextInt(4)));
+            }
+        }
+        // дверь, козырёк, фонарь, дорожка
+        BlockState door = Blocks.SPRUCE_DOOR.getDefaultState().with(DoorBlock.FACING, f.front().getOpposite());
+        lset(f, 0, 0, -4, door.with(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        lset(f, 0, 1, -4, door.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        lset(f, 0, -1, -5, pathBlock());
+        lset(f, 0, 0, -5, Blocks.AIR);
+        lset(f, 0, 1, -5, Blocks.AIR);
+        if (!two) lset(f, 0, 2, -5, Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.HALF, BlockHalf.TOP).with(TrapdoorBlock.FACING, f.front()));
+        lampAt(f.x(2, -6), f.z(2, -6));
+        pathToPlaza(f.x(0, -6), f.z(0, -6));
+        // клумбы вдоль стен
+        Block[] fl2 = {Blocks.CORNFLOWER, Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.PINK_TULIP, Blocks.LILY_OF_THE_VALLEY, Blocks.BLUE_ORCHID, Blocks.POPPY};
+        for (int lx = -6; lx <= 6; lx++) for (int lz = -6; lz <= 6; lz++) {
+            int m = Math.max(Math.abs(lx), Math.abs(lz));
+            if (m != 6 || (lz == -6 && Math.abs(lx) <= 1)) continue;
+            int x = f.x(lx, lz), z = f.z(lx, lz);
+            if (!get(x, -1, z).isOf(Blocks.GRASS_BLOCK) || !get(x, 0, z).isAir()) continue;
+            if (Math.abs(lx) == 6 && Math.abs(lz) == 6) set(x, 0, z, Blocks.FLOWERING_AZALEA);
+            else if (rnd.nextInt(3) > 0) set(x, 0, z, fl2[rnd.nextInt(fl2.length)]);
+        }
+
+        // ---------- первый этаж ----------
+        // кухонный уголок
+        lset(f, -3, 0, 3, facing(theme == Theme.FORGE ? Blocks.BLAST_FURNACE : Blocks.SMOKER, f.front()));
+        lset(f, -2, 0, 3, Blocks.WATER_CAULDRON.getDefaultState().with(LeveledCauldronBlock.LEVEL, 3));
+        lset(f, -1, 0, 3, facing(Blocks.BARREL, f.front()));
+        fill(at(f.x(-1, 3), 0, f.z(-1, 3)), List.of(s(Items.BREAD, 4), s(Items.APPLE, 3), s(Items.BAKED_POTATO, 4)));
+        lset(f, -3, 0, 2, facing(Blocks.BARREL, f.side()));
+        lset(f, -3, 1, 2, pot(rnd.nextInt(4)));
+        lset(f, -1, 1, 3, Blocks.DECORATED_POT.getDefaultState());
+        // знамя на задней стене
+        Block banner = folk == null ? Blocks.PINK_WALL_BANNER : switch (theme) {
+            case FORGE, STONE, BARRACKS -> Blocks.GRAY_WALL_BANNER;
+            case HERB, FARM -> Blocks.LIME_WALL_BANNER;
+            case FISH -> Blocks.CYAN_WALL_BANNER;
+            case BOOKS, LIBRARY -> Blocks.PURPLE_WALL_BANNER;
+            case MUSIC -> Blocks.MAGENTA_WALL_BANNER;
+            default -> Blocks.LIGHT_BLUE_WALL_BANNER;
+        };
+        lset(f, 0, 2, 3, banner.getDefaultState().with(WallBannerBlock.FACING, f.front()));
+        // стол со стульями
+        for (int lx = -2; lx <= -1; lx++) {
+            lset(f, lx, 0, 0, Blocks.SPRUCE_FENCE);
+            lset(f, lx, 0, -1, Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.front()));
+            lset(f, lx, 0, 1, Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.back()));
+        }
+        lset(f, -2, 1, 0, theme == Theme.KITCHEN || theme == Theme.FAMILY ? Blocks.CAKE.getDefaultState() : candle(3));
+        lset(f, -1, 1, 0, theme == Theme.HERB ? Blocks.BREWING_STAND.getDefaultState() : pot(rnd.nextInt(4)));
+        // уголок отдыха: ковёр, кресло, полка, растения
+        Block rug = theme == Theme.WOOL ? Blocks.MAGENTA_CARPET : theme == Theme.FISH ? Blocks.CYAN_CARPET : Blocks.RED_CARPET;
+        for (int lx = 1; lx <= 2; lx++) for (int lz = -2; lz <= 0; lz++) lset(f, lx, 0, lz, rug);
+        lset(f, 3, 0, -1, Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.side()));
+        lset(f, 3, 0, -2, Blocks.SPRUCE_SLAB);
+        lset(f, -3, 0, -3, Blocks.BOOKSHELF);
+        lset(f, -3, 1, -3, pot(rnd.nextInt(4)));
+        lset(f, 2, 0, -3, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
+        lset(f, -2, 0, -3, Blocks.POTTED_FERN);
+        lset(f, 0, h - 1, 0, hanging());
+        lset(f, 0, two ? fl - 1 : h - 1, -2, hanging());
+        frame(f, -3, 2, 0, f.side(), frameItem(theme));
+
+        // ---------- по ремеслу ----------
+        switch (theme) {
+            case FORGE -> {
+                lset(f, -2, 0, 3, Blocks.ANVIL.getDefaultState().with(AnvilBlock.FACING, f.side()));
+                lset(f, -3, 0, 1, Blocks.SMITHING_TABLE);
+                lset(f, -3, 0, 0, Blocks.GRINDSTONE.getDefaultState().with(GrindstoneBlock.FACING, f.side()));
+                armorStand(f, 2, 0, 2, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
+                lset(f, 3, 0, 2, Blocks.LAVA_CAULDRON);
+            }
+            case KITCHEN -> {
+                lset(f, -3, 0, 1, facing(Blocks.FURNACE, f.side()));
+                lset(f, -3, 0, 0, facing(Blocks.SMOKER, f.side()));
+                lset(f, 3, 0, 1, facing(Blocks.BARREL, f.side().getOpposite()));
+                fill(at(f.x(3, 1), 0, f.z(3, 1)), List.of(s(Items.BREAD, 16), s(Items.COOKIE, 12), s(Items.WHEAT, 16)));
+                lset(f, 3, 1, 1, Blocks.CAKE);
+            }
+            case HERB -> {
+                lset(f, -3, 0, 1, Blocks.BREWING_STAND);
+                lset(f, -3, 0, 0, Blocks.POTTED_RED_MUSHROOM.getDefaultState());
+                lset(f, 3, 0, 1, Blocks.POTTED_CACTUS);
+                lset(f, 3, 0, 2, Blocks.POTTED_BAMBOO);
+                lset(f, 2, 0, 2, Blocks.POTTED_BLUE_ORCHID);
+            }
+            case BOOKS, LIBRARY -> {
+                for (int lz = -1; lz <= 2; lz++) for (int yy = 0; yy <= (two ? 2 : 3); yy++) lset(f, -3, yy, lz, Blocks.BOOKSHELF);
+                lset(f, 3, 0, 1, facing(Blocks.LECTERN, f.side()));
+                lset(f, 3, 0, 2, facing(Blocks.CHISELED_BOOKSHELF, f.side().getOpposite()));
+            }
+            case FISH -> {
+                lset(f, -3, 0, 1, facing(Blocks.BARREL, f.side()));
+                fill(at(f.x(-3, 1), 0, f.z(-3, 1)), List.of(s(Items.COD, 8), s(Items.SALMON, 6)));
+                lset(f, -3, 0, 0, facing(Blocks.BARREL, f.side()));
+                lset(f, 3, 0, 1, Blocks.WATER_CAULDRON.getDefaultState().with(LeveledCauldronBlock.LEVEL, 3));
+                lset(f, 3, 1, 2, Blocks.SEA_PICKLE);
+            }
+            case STONE -> {
+                lset(f, -3, 0, 1, facing(Blocks.STONECUTTER, f.side()));
+                lset(f, -3, 0, 0, Blocks.CHISELED_STONE_BRICKS);
+                lset(f, 3, 0, 1, Blocks.POLISHED_GRANITE);
+                lset(f, 3, 1, 1, Blocks.AMETHYST_CLUSTER);
+            }
+            case WOOL -> {
+                lset(f, -3, 0, 1, facing(Blocks.LOOM, f.side()));
+                lset(f, -3, 0, 0, Blocks.WHITE_WOOL);
+                lset(f, -3, 1, 0, Blocks.PINK_WOOL);
+                lset(f, 3, 0, 1, Blocks.LIGHT_BLUE_WOOL);
+            }
+            case FARM -> {
+                lset(f, -3, 0, 1, Blocks.COMPOSTER);
+                lset(f, -3, 0, 0, Blocks.HAY_BLOCK);
+                lset(f, 3, 0, 1, facing(Blocks.BARREL, f.side().getOpposite()));
+                fill(at(f.x(3, 1), 0, f.z(3, 1)), List.of(s(Items.WHEAT_SEEDS, 16), s(Items.CARROT, 8), s(Items.POTATO, 8)));
+                lset(f, 3, 1, 1, Blocks.CARVED_PUMPKIN.getDefaultState().with(CarvedPumpkinBlock.FACING, f.side().getOpposite()));
+            }
+            case MUSIC -> {
+                lset(f, -3, 0, 1, Blocks.JUKEBOX);
+                lset(f, -3, 0, 0, Blocks.NOTE_BLOCK);
+                lset(f, 3, 0, 1, Blocks.NOTE_BLOCK);
+                lset(f, 3, 1, 1, candle(4));
+            }
+            case BARRACKS -> {
+                armorStand(f, -3, 0, 0, Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE);
+                armorStand(f, 3, 0, 1, Items.IRON_HELMET, Items.IRON_CHESTPLATE);
+                lset(f, -3, 0, 1, Blocks.TARGET);
+                lset(f, 3, 0, 2, facing(Blocks.BARREL, f.side().getOpposite()));
+                fill(at(f.x(3, 2), 0, f.z(3, 2)), List.of(s(Items.ARROW, 32), s(Items.BREAD, 8)));
+            }
+            default -> { }
+        }
+
+        // ---------- сундук и спальное место ----------
+        lset(f, 1, 0, 3, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, f.front()));
+        fill(at(f.x(1, 3), 0, f.z(1, 3)), houseLoot(folk));
+        if (folk != null && theme != Theme.BARRACKS && theme != Theme.FAMILY) lset(f, 3, 0, 0, jobBlock(folk));
+        Block bedC = folk == null ? Blocks.PINK_BED : folk.kid() ? Blocks.YELLOW_BED : Blocks.LIGHT_BLUE_BED;
+        if (!two) {
+            bedLocal(f, 3, 0, 3, bedC);
+            lset(f, 2, 0, 3, facing(Blocks.BARREL, Direction.UP));
+            lset(f, 2, 1, 3, candle(1));
+        } else {
+            // лестница у двери, проём в полу
+            Direction ladder = f.side().getOpposite();
+            for (int yy = 0; yy <= fl; yy++) lset(f, 3, yy, -3, Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, ladder));
+            // спальня
+            int sy = fl + 1;
+            for (int lx = -1; lx <= 1; lx++) for (int lz = -1; lz <= 1; lz++) lset(f, lx, sy, lz, Blocks.LIGHT_BLUE_CARPET);
+            switch (theme) {
+                case FAMILY -> {
+                    bedLocal(f, -3, sy, 3, Blocks.LIGHT_BLUE_BED);
+                    bedLocal(f, -1, sy, 3, Blocks.YELLOW_BED);
+                    bedLocal(f, 1, sy, 3, Blocks.LIME_BED);
+                    lset(f, 3, sy, 3, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, f.front()));
+                    fill(at(f.x(3, 3), sy, f.z(3, 3)), List.of(s(Items.COOKIE, 8), s(Items.SNOWBALL, 8), s(Items.BOOK, 2)));
+                    lset(f, 3, sy, 1, Blocks.NOTE_BLOCK);
+                    lset(f, -3, sy, -1, Blocks.WHITE_WOOL);
+                    lset(f, -3, sy + 1, -1, pot(0));
+                }
+                case BARRACKS, GUEST -> {
+                    bedLocal(f, -3, sy, 3, theme == Theme.GUEST ? Blocks.PINK_BED : Blocks.GRAY_BED);
+                    bedLocal(f, -1, sy, 3, theme == Theme.GUEST ? Blocks.PINK_BED : Blocks.GRAY_BED);
+                    bedLocal(f, 1, sy, 3, theme == Theme.GUEST ? Blocks.WHITE_BED : Blocks.GRAY_BED);
+                    if (theme == Theme.BARRACKS) bedLocal(f, -3, sy, 0, Blocks.GRAY_BED);
+                    lset(f, 3, sy, 3, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, f.front()));
+                    fill(at(f.x(3, 3), sy, f.z(3, 3)), houseLoot(theme == Theme.GUEST ? null : Folk.GUARD));
+                }
+                default -> {
+                    bedLocal(f, -2, sy, 3, bedC);
+                    lset(f, -3, sy, 3, facing(Blocks.BARREL, Direction.UP));
+                    lset(f, -3, sy + 1, 3, candle(2));
+                    lset(f, 2, sy, 3, Blocks.BOOKSHELF);
+                    lset(f, 3, sy, 3, Blocks.BOOKSHELF);
+                    lset(f, 3, sy + 1, 3, pot(2));
+                    if (theme == Theme.LIBRARY) {
+                        for (int lz = -2; lz <= 1; lz++) for (int yy = sy; yy <= sy + 1; yy++) lset(f, -3, yy, lz, Blocks.BOOKSHELF);
+                        lset(f, 0, sy, 2, facing(Blocks.LECTERN, f.front()));
+                    }
+                }
+            }
+            lset(f, 0, h - 1, 2, hanging());
+            // балкон над дверью
+            for (int lx = -2; lx <= 2; lx++) {
+                lset(f, lx, fl, -5, Blocks.SPRUCE_SLAB.getDefaultState().with(SlabBlock.TYPE, net.minecraft.block.enums.SlabType.TOP));
+                lset(f, lx, sy, -6, Blocks.SPRUCE_FENCE);
+            }
+            lset(f, -2, sy, -5, Blocks.SPRUCE_FENCE);
+            lset(f, 2, sy, -5, Blocks.SPRUCE_FENCE);
+            lset(f, -2, sy + 1, -6, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
+            lset(f, 2, sy + 1, -6, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
+            BlockState bd = Blocks.SPRUCE_DOOR.getDefaultState().with(DoorBlock.FACING, f.front().getOpposite());
+            lset(f, 0, sy, -4, bd.with(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+            lset(f, 0, sy + 1, -4, bd.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        }
+        // труба с дымком
+        if (theme == Theme.FORGE || theme == Theme.KITCHEN) {
+            for (int yy = h + 1; yy <= h + 6; yy++) lset(f, -3, yy, 3, Blocks.BRICKS);
+            lset(f, -3, h + 7, 3, Blocks.CAMPFIRE);
+        }
+        // жители
+        BlockPos home = at(hx, 0, hz);
+        BlockPos in = at(f.x(1, 1), 0, f.z(1, 1));
+        if (theme == Theme.FAMILY) {
+            people.add(() -> StarFolkEntity.spawn(w, Folk.KID_BOY, variant, in, home));
+            people.add(() -> StarFolkEntity.spawn(w, Folk.KID_GIRL, variant, in, home));
+        } else if (theme == Theme.BARRACKS) {
+            for (int i = 0; i < 2; i++) {
+                int vi = i;
+                people.add(() -> { var g = StarFolkEntity.spawn(w, Folk.GUARD, vi, in, home); if (g != null) g.patrolCenter = c; });
+                people.add(() -> { var g = StarFolkEntity.spawn(w, Folk.GUARD_F, vi, in, home); if (g != null) g.patrolCenter = c; });
+            }
+        } else if (folk != null) {
+            people.add(() -> StarFolkEntity.spawn(w, folk, variant, in, home));
+        }
+    }
+
+    /** Стёкла соединяются со стенами только при обновлении соседей. */
+    protected void connectPanes(Frame f, int h) {
+        for (int lx = -4; lx <= 4; lx++) for (int lz = -4; lz <= 4; lz++) for (int yy = 1; yy < h; yy++) {
+            BlockPos p = at(f.x(lx, lz), yy, f.z(lx, lz));
+            BlockState s = w.getBlockState(p);
+            if (s.getBlock() instanceof PaneBlock) {
+                BlockState ns = s;
+                for (Direction d : Direction.Type.HORIZONTAL) ns = ns.getStateForNeighborUpdate(d, w.getBlockState(p.offset(d)), w, p, p.offset(d));
+                w.setBlockState(p, ns, Block.NOTIFY_LISTENERS);
+            }
+        }
+    }
+
+    /** Школа: парты, доска, учительский стол, глобус-кристалл. */
+    private void school(int sx, int sz) {
+        Frame f = new Frame(sx, sz, doorTowardsCenter(sx, sz));
+        int hw = 5, hd = 4, h = 5;
+        for (int lx = -hw; lx <= hw; lx++) for (int lz = -hd; lz <= hd; lz++) {
+            boolean edge = Math.abs(lx) == hw || Math.abs(lz) == hd;
+            boolean corner = Math.abs(lx) == hw && Math.abs(lz) == hd;
+            lset(f, lx, -1, lz, edge ? Blocks.STONE_BRICKS : Blocks.OAK_PLANKS);
+            for (int yy = 0; yy < h; yy++) {
+                BlockState s;
+                if (corner) s = Blocks.STRIPPED_OAK_LOG.getDefaultState();
+                else if (edge) {
+                    boolean win = (yy == 1 || yy == 2) && (Math.abs(lx) == hw ? Math.abs(lz) == 2 : Math.abs(lx) % 3 == 2);
+                    s = yy == 0 ? Blocks.BRICKS.getDefaultState() : win ? Blocks.YELLOW_STAINED_GLASS.getDefaultState() : Blocks.WHITE_TERRACOTTA.getDefaultState();
+                } else s = Blocks.AIR.getDefaultState();
+                lset(f, lx, yy, lz, s);
+            }
+            lset(f, lx, h, lz, Blocks.OAK_PLANKS);
+        }
+        // двускатная крыша
+        for (int k = 0; k <= hd + 1; k++) {
+            int r = hd + 1 - k;
+            for (int lx = -hw - 1; lx <= hw + 1; lx++) {
+                int yy = h + 1 + k;
+                if (r == 0) { lset(f, lx, yy, 0, Blocks.RED_NETHER_BRICKS); continue; }
+                lset(f, lx, yy, -r, Blocks.RED_NETHER_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING, f.back()));
+                lset(f, lx, yy, r, Blocks.RED_NETHER_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING, f.front()));
+                if (Math.abs(lx) <= hw) for (int z = -r + 1; z <= r - 1; z++) lset(f, lx, yy, z, Math.abs(lx) == hw ? Blocks.WHITE_TERRACOTTA : Blocks.AIR);
+            }
+        }
+        // колокол над входом
+        lset(f, 0, h + 1, -hd - 1, Blocks.AIR);
+        lset(f, 0, h, -hd - 1, Blocks.OAK_FENCE);
+        lset(f, 0, h - 1, -hd - 1, Blocks.BELL.getDefaultState().with(BellBlock.ATTACHMENT, net.minecraft.block.enums.Attachment.CEILING).with(BellBlock.FACING, f.front()));
+        BlockState door = Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.FACING, f.front().getOpposite());
+        lset(f, 0, 0, -hd, door.with(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        lset(f, 0, 1, -hd, door.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        lset(f, 0, -1, -hd - 1, Blocks.DIRT_PATH);
+        lampAt(f.x(3, -hd - 2), f.z(3, -hd - 2));
+        lampAt(f.x(-3, -hd - 2), f.z(-3, -hd - 2));
+        pathToPlaza(f.x(0, -hd - 2), f.z(0, -hd - 2));
+        // доска на задней стене
+        for (int lx = -3; lx <= 3; lx++) for (int yy = 1; yy <= 2; yy++) lset(f, lx, yy, hd, Blocks.BLACK_CONCRETE);
+        lset(f, -3, 1, hd - 1, Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.FACING, f.front()).with(TrapdoorBlock.HALF, BlockHalf.TOP).with(TrapdoorBlock.OPEN, true));
+        // учительский стол
+        lset(f, -1, 0, 2, Blocks.SPRUCE_PLANKS);
+        lset(f, 0, 0, 2, Blocks.SPRUCE_PLANKS);
+        lset(f, 1, 0, 2, facing(Blocks.LECTERN, f.front()));
+        lset(f, -1, 1, 2, candle(2));
+        lset(f, 0, 1, 2, Blocks.AMETHYST_CLUSTER);
+        // парты в два ряда
+        for (int lz = -2; lz <= 0; lz += 2) {
+            for (int lx : new int[]{-3, -2, 2, 3}) {
+                lset(f, lx, 0, lz, Blocks.SPRUCE_TRAPDOOR.getDefaultState().with(TrapdoorBlock.HALF, BlockHalf.TOP));
+                lset(f, lx, 0, lz - 1, Blocks.OAK_STAIRS.getDefaultState().with(StairsBlock.FACING, f.front()));
+            }
+        }
+        lset(f, 4, 0, 3, Blocks.BOOKSHELF);
+        lset(f, -4, 0, 3, Blocks.BOOKSHELF);
+        lset(f, 4, 1, 3, pot(1));
+        lset(f, -4, 0, -3, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, f.side()));
+        fill(at(f.x(-4, -3), 0, f.z(-4, -3)), List.of(s(Items.PAPER, 16), s(Items.BOOK, 4), s(Items.FEATHER, 4), s(Items.INK_SAC, 4), s(Items.MAP, 2)));
+        lset(f, 0, h - 1, 0, hanging());
+        lset(f, -3, h - 1, -2, hanging());
+        lset(f, 3, h - 1, -2, hanging());
+        frame(f, 4, 2, 0, f.side().getOpposite(), new ItemStack(Items.COMPASS));
+        frame(f, -4, 2, 0, f.side(), new ItemStack(Items.CLOCK));
+        // площадка для игр перед школой
+        for (int lx = -2; lx <= 2; lx++) {
+            int x = f.x(lx, -hd - 3), z = f.z(lx, -hd - 3);
+            if (get(x, -1, z).isOf(Blocks.GRASS_BLOCK)) set(x, -1, z, lx % 2 == 0 ? Blocks.WHITE_CONCRETE : Blocks.LIGHT_BLUE_CONCRETE);
+        }
+    }
+
+    /** Железные големы охраняют площадь, кошки и куры гуляют по деревне. */
+    protected void golemsAndPets() {
+        BlockPos[] gp = {at(0, 0, 14), at(14, 0, 0), at(-14, 0, 0)};
+        BlockPos cen = at(0, 0, 0);
+        for (BlockPos p : gp) {
+            people.add(() -> {
+                var g = net.minecraft.entity.EntityType.IRON_GOLEM.create(w);
+                if (g == null) return;
+                g.refreshPositionAndAngles(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, rnd.nextInt(360), 0);
+                g.setPositionTarget(cen, 45);
+                g.setPersistent();
+                w.spawnEntity(g);
+            });
+        }
+        BlockPos[] pets = {at(5, 0, 9), at(-9, 0, -5), at(20, 0, 15), at(-18, 0, 22), at(9, 0, -24)};
+        for (int i = 0; i < pets.length; i++) {
+            BlockPos p = pets[i];
+            boolean cat = i < 4;
+            people.add(() -> {
+                var e = cat ? net.minecraft.entity.EntityType.CAT.create(w) : null;
+                net.minecraft.entity.mob.MobEntity m = e;
+                if (m == null) m = net.minecraft.entity.EntityType.CHICKEN.create(w);
+                if (m == null) return;
+                m.refreshPositionAndAngles(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, rnd.nextInt(360), 0);
+                m.setPersistent();
+                w.spawnEntity(m);
+            });
         }
     }
 

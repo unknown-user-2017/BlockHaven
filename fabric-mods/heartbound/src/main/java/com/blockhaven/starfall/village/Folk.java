@@ -31,7 +31,13 @@ public enum Folk {
     GUARD(0x9FB8D8, false, 0.94f),
     GUARD_F(0xA8D8FF, true, 0.98f),
     KID_BOY(0x9AF0FF, true, 1.26f),
-    KID_GIRL(0xFFB0E0, true, 1.34f);
+    KID_GIRL(0xFFB0E0, true, 1.34f),
+    FARMER(0xC8E07A, false, 0.92f),
+    BARD(0xFF7AC8, true, 1.06f),
+    LIBRARIAN(0xC8B48A, false, 0.83f),
+    KEEPER(0xFFE9A0, true, 0.93f),
+    ASTERIAN(0xA8C8FF, false, 0.97f),
+    ASTERIAN_F(0xE0C8FF, true, 1.04f);
 
     public final int rgb;
     /** Женский голос (у детей тоже — так звучит естественнее). */
@@ -51,7 +57,17 @@ public enum Folk {
     /** Стройная модель (как у Лиры). */
     public boolean slim() {
         return this == HERBALIST || this == STORYTELLER || this == INNKEEPER || this == ENCHANTER
-                || this == SHEPHERD || this == GUARD_F || this == KID_GIRL;
+                || this == SHEPHERD || this == GUARD_F || this == KID_GIRL || this == BARD || this == KEEPER || this == ASTERIAN_F
+                || this == KID_BOY;
+    }
+
+    /** Сколько вариантов скина (и имён) у вида: детей и стражей много. */
+    public int skins() {
+        return switch (this) {
+            case KID_BOY, KID_GIRL -> 3;
+            case GUARD, GUARD_F, ASTERIAN, ASTERIAN_F -> 3;
+            default -> 1;
+        };
     }
 
     public String id() {
@@ -247,7 +263,61 @@ public enum Folk {
                 o.add(sell(1, Items.TORCH, 16, 16));
                 o.add(sell(5, Items.CHAINMAIL_CHESTPLATE, 1, 3));
             }
-            case KID_BOY, KID_GIRL -> { }
+            case KID_BOY, KID_GIRL, KEEPER -> { }
+            case FARMER -> {
+                o.add(buy(Items.PUMPKIN, 6, 1, 12));
+                o.add(buy(Items.MELON, 4, 1, 12));
+                o.add(sell(1, Items.WHEAT_SEEDS, 16, 16));
+                o.add(sell(1, Items.BEETROOT_SEEDS, 16, 16));
+                o.add(sell(1, Items.CARROT, 12, 16));
+                o.add(sell(1, Items.POTATO, 12, 16));
+                o.add(sell(1, Items.BONE_MEAL, 12, 16));
+                o.add(sell(2, Items.IRON_HOE, 1, 6));
+                o.add(sell(2, Items.MELON_SEEDS, 8, 8));
+                o.add(sell(2, Items.PUMPKIN_SEEDS, 8, 8));
+                o.add(sell(3, Items.HAY_BLOCK, 4, 8));
+                o.add(sell(2, Items.COMPOSTER, 1, 6));
+            }
+            case BARD -> {
+                o.add(buy(Items.STRING, 12, 1, 16));
+                o.add(sell(2, Items.NOTE_BLOCK, 2, 12));
+                o.add(sell(4, Items.JUKEBOX, 1, 3));
+                o.add(sell(5, Items.MUSIC_DISC_CAT, 1, 2));
+                o.add(sell(5, Items.MUSIC_DISC_MALL, 1, 2));
+                o.add(sell(5, Items.MUSIC_DISC_STAL, 1, 2));
+                o.add(sell(6, Items.MUSIC_DISC_PIGSTEP, 1, 1));
+                o.add(sell(3, Items.GOAT_HORN, 1, 2));
+                o.add(sell(1, Items.CANDLE, 4, 12));
+                o.add(sell(2, Items.FIREWORK_ROCKET, 8, 12));
+            }
+            case LIBRARIAN -> {
+                o.add(buy(Items.PAPER, 20, 1, 16));
+                o.add(buy(Items.BOOK, 4, 1, 16));
+                o.add(sell(1, Items.BOOKSHELF, 2, 12));
+                o.add(sell(1, Items.BOOK, 3, 16));
+                o.add(sell(1, Items.WRITABLE_BOOK, 1, 8));
+                o.add(sell(2, Items.LANTERN, 2, 12));
+                o.add(sell(3, Items.CLOCK, 1, 4));
+                o.add(sell(3, Items.COMPASS, 1, 4));
+                o.add(sell(5, Items.NAME_TAG, 1, 4));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 9), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.SILK_TOUCH, 1), 2, 10, 0.05f));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 8), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.LOOTING, 2), 3, 8, 0.05f));
+            }
+            case ASTERIAN, ASTERIAN_F -> {
+                o.add(buy(com.blockhaven.starfall.ModContent.STAR_DUST, 6, 2, 16));
+                o.add(sell(3, Items.SHULKER_SHELL, 1, 6));
+                o.add(sell(2, Items.ENDER_PEARL, 4, 12));
+                o.add(sell(2, Items.CHORUS_FRUIT, 16, 12));
+                o.add(sell(4, Items.DRAGON_BREATH, 2, 6));
+                o.add(sell(6, Items.END_CRYSTAL, 1, 4));
+                o.add(sell(8, Items.ENDER_EYE, 4, 6));
+                o.add(sell(14, Items.NETHERITE_SCRAP, 1, 3));
+                o.add(sell(24, Items.ELYTRA, 1, 1));
+                o.add(sell(5, Items.PURPUR_BLOCK, 16, 12));
+                o.add(sell(4, Items.END_ROD, 8, 12));
+            }
             case WANDERER -> {
                 o.add(sell(6, Items.DIAMOND, 1, 3));
                 o.add(sell(4, Items.ENDER_PEARL, 2, 4));

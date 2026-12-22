@@ -47,8 +47,11 @@ public class StarFolkEntity extends MerchantEntity {
     private static final TrackedData<Integer> KIND = DataTracker.registerData(StarFolkEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<String> SPEECH = DataTracker.registerData(StarFolkEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<Integer> SPEECH_SEQ = DataTracker.registerData(StarFolkEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> VARIANT = DataTracker.registerData(StarFolkEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
     @Nullable private BlockPos home;
+    /** Вокруг чего ходит дозором стража (центр деревни или города). */
+    @Nullable public BlockPos patrolCenter;
     private int talkCd = 200;
     private long restockDay = -1;
     /** Странник уходит через столько тиков (-1 — живёт здесь). */
@@ -76,6 +79,7 @@ public class StarFolkEntity extends MerchantEntity {
         b.add(KIND, 0);
         b.add(SPEECH, "");
         b.add(SPEECH_SEQ, 0);
+        b.add(VARIANT, 0);
     }
 
     /** Клиент: новая реплика (для озвучки). Ставит StarfallClient. */
@@ -117,8 +121,17 @@ public class StarFolkEntity extends MerchantEntity {
 
     @Nullable public BlockPos getHome() { return home; }
 
-    /** Имя на языке игрока. */
+    public int getVariant() { return dataTracker.get(VARIANT); }
+
+    public void setVariant(int v) { dataTracker.set(VARIANT, Math.max(0, v)); }
+
+    /** Имя на языке игрока (у детей, стражей и астерийцев — своё у каждого варианта). */
     public String name(String lang) {
+        String nk = getKind().key("names");
+        if (Lang.has(nk)) {
+            List<String> names = Lang.list(lang, nk);
+            return names.get(getVariant() % names.size());
+        }
         return Lang.get(lang, getKind().key("name"));
     }
 
@@ -147,12 +160,14 @@ public class StarFolkEntity extends MerchantEntity {
             }
             @Nullable @Override protected Vec3d getWanderTarget() {
                 if (home != null) {
-                    // ночью — домой, днём гуляем вокруг дома (стража обходит всю деревню)
+                    // ночью — домой, днём гуляем вокруг дома; стража обходит всю деревню вокруг её центра
                     boolean night = getWorld().isNight() && !getKind().guard();
-                    double r = night ? 3 : getKind().guard() ? 30 : getKind().kid() ? 16 : 10;
-                    if (squaredDistanceTo(Vec3d.ofCenter(home)) > r * r) return Vec3d.ofBottomCenter(home);
+                    BlockPos base = home;
+                    if (getKind().guard() && patrolCenter != null) base = patrolCenter;
+                    double r = night ? 3 : getKind().guard() ? 50 : getKind().kid() ? 22 : 12;
+                    if (squaredDistanceTo(Vec3d.ofCenter(base)) > r * r) return Vec3d.ofBottomCenter(base);
                     if (getKind().guard() && random.nextInt(3) == 0) {
-                        return Vec3d.ofBottomCenter(home.add(random.nextInt(51) - 25, 0, random.nextInt(51) - 25));
+                        return Vec3d.ofBottomCenter(base.add(random.nextInt(81) - 40, 0, random.nextInt(81) - 40));
                     }
                 }
                 return super.getWanderTarget();
@@ -196,14 +211,34 @@ public class StarFolkEntity extends MerchantEntity {
         if (getWorld().isClient) return ActionResult.SUCCESS;
         ServerPlayerEntity sp = (ServerPlayerEntity) player;
         getLookControl().lookAt(player, 30f, 30f);
-        if (player.isSneaking() || getOffers().isEmpty()) {
+        // Shift — просто поболтать; иначе окно разговора (если у игрока стоит мод)
+        if (player.isSneaking() && getKind() != Folk.KEEPER) {
+            say(sp, "talk");
+            return ActionResult.CONSUME;
+        }
+        if (com.blockhaven.starfall.saga.Dialogue.canShow(sp)) {
+            talkCd = Math.max(talkCd, 200);
+            com.blockhaven.starfall.saga.Dialogue.open(sp, this);
+            return ActionResult.CONSUME;
+        }
+        if (getKind() == Folk.KEEPER) {
+            com.blockhaven.starfall.saga.Dialogue.open(sp, this);
+            sp.sendMessage(Text.literal(com.blockhaven.starfall.saga.Dialogue.lastText), false);
+            return ActionResult.CONSUME;
+        }
+        if (getOffers().isEmpty()) {
             say(sp, "talk");
             return ActionResult.CONSUME;
         }
         say(sp, "greet");
-        setCustomer(player);
-        sendOffers(player, Text.literal(name(Lang.of(sp))).withColor(getKind().rgb), 1);
+        openTrade(sp);
         return ActionResult.CONSUME;
+    }
+
+    public void openTrade(ServerPlayerEntity sp) {
+        if (getOffers().isEmpty() || hasCustomer()) return;
+        setCustomer(sp);
+        sendOffers(sp, Text.literal(name(Lang.of(sp))).withColor(getKind().rgb), 1);
     }
 
     /** Сказать фразу из списка folk.<вид>.<ключ>. */
@@ -291,6 +326,8 @@ public class StarFolkEntity extends MerchantEntity {
         nbt.putString("Folk", getKind().id());
         if (home != null) nbt.putLong("Home", home.asLong());
         nbt.putInt("LeaveIn", leaveIn);
+        nbt.putInt("Variant", getVariant());
+        if (patrolCenter != null) nbt.putLong("Patrol", patrolCenter.asLong());
     }
 
     @Override
@@ -300,14 +337,21 @@ public class StarFolkEntity extends MerchantEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.contains("Home")) home = BlockPos.fromLong(nbt.getLong("Home"));
         leaveIn = nbt.contains("LeaveIn") ? nbt.getInt("LeaveIn") : -1;
+        setVariant(nbt.getInt("Variant"));
+        if (nbt.contains("Patrol")) patrolCenter = BlockPos.fromLong(nbt.getLong("Patrol"));
     }
 
     // ------------------------------------------------------------------ появление
 
     public static StarFolkEntity spawn(ServerWorld w, Folk kind, BlockPos at, @Nullable BlockPos home) {
+        return spawn(w, kind, 0, at, home);
+    }
+
+    public static StarFolkEntity spawn(ServerWorld w, Folk kind, int variant, BlockPos at, @Nullable BlockPos home) {
         StarFolkEntity e = VillageContent.STAR_FOLK.create(w);
         if (e == null) return null;
         e.setKind(kind);
+        e.setVariant(variant);
         e.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, w.random.nextFloat() * 360f, 0);
         e.setHome(home != null ? home : at);
         w.spawnEntity(e);
@@ -380,7 +424,7 @@ public class StarFolkEntity extends MerchantEntity {
         }
         String lang = Lang.of(p);
         List<OllamaClient.Message> msgs = new ArrayList<>();
-        msgs.add(new OllamaClient.Message("system", Lang.get(lang, getKind().key("character")) + "\n\n"
+        msgs.add(new OllamaClient.Message("system", Lang.get(lang, getKind().key("character")).replace("{0}", name(lang)) + "\n\n"
                 + Lang.format(Lang.get(lang, "folk.rules"), name(lang))));
         msgs.add(new OllamaClient.Message("user", text + "\n\n" + Lang.get(lang, "prompt.langremind")));
         waitingReply = true;
@@ -436,7 +480,7 @@ public class StarFolkEntity extends MerchantEntity {
         return true;
     }
 
-    private void speakQuiet(String text) {
+    public void speakQuiet(String text) {
         dataTracker.set(SPEECH, text);
         dataTracker.set(SPEECH_SEQ, dataTracker.get(SPEECH_SEQ) + 1);
     }

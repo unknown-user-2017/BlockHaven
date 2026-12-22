@@ -35,4 +35,24 @@ public final class StarfallBridge {
             if (last) other.addAffection(10);
         }
     }
+
+    /** Сюжет Астерии: arrive / beacon / shadow / saved — Лира и Кай отзываются. */
+    public static void onSaga(ServerPlayerEntity player, String event) {
+        boolean first = true;
+        for (CompanionEntity c : CompanionTalk.allOwned(player)) {
+            if (c.getWorld() != player.getWorld() || c.squaredDistanceTo(player) > 64 * 64) continue;
+            c.getLookControl().lookAt(player, 30f, 30f);
+            String key = "sf.saga." + event;
+            if (Lang.has(c.getPersona().key(key)) && (first || event.equals("arrive") || event.equals("saved"))) {
+                c.sayKeyImportant(player, key);
+            }
+            first = false;
+            switch (event) {
+                case "arrive" -> { c.playAnim(Anim.SKY); c.burst(ParticleTypes.END_ROD, 20); }
+                case "saved" -> { c.playAnim(Anim.CHEER); c.addAffection(10); c.burst(ParticleTypes.HEART, 20); }
+                case "shadow" -> c.playAnim(Anim.THINK);
+                default -> { c.playAnim(Anim.CHEER); c.addAffection(2); }
+            }
+        }
+    }
 }

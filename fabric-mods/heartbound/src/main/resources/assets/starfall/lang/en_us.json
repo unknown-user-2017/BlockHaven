@@ -7,5 +7,10 @@
   "block.starfall.fallen_star": "Fallen Star",
   "block.starfall.star_altar": "Star Altar",
   "item.starfall.star_journal": "Star Journal",
-  "entity.starfall.star_folk": "Star Folk"
+  "entity.starfall.star_folk": "Star Folk",
+  "block.starfall.star_gate": "Star Gate Core",
+  "block.starfall.star_portal": "Star Portal",
+  "block.starfall.asteria_beacon": "Asterian Beacon Core",
+  "item.starfall.chronicle_page": "Page of the Asterian Chronicle",
+  "entity.starfall.shadow": "Shadow of Silence"
 }

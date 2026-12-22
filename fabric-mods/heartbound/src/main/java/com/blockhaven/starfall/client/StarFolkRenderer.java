@@ -35,7 +35,8 @@ public class StarFolkRenderer extends BipedEntityRenderer<StarFolkEntity, Player
 
     @Override
     public Identifier getTexture(StarFolkEntity e) {
-        return Identifier.of("starfall", "textures/entity/folk/" + e.getKind().id() + ".png");
+        int v = e.getVariant() % e.getKind().skins();
+        return Identifier.of("starfall", "textures/entity/folk/" + e.getKind().id() + (v == 0 ? "" : "_" + v) + ".png");
     }
 
     @Override
@@ -46,17 +47,30 @@ public class StarFolkRenderer extends BipedEntityRenderer<StarFolkEntity, Player
         model.leftSleeve.visible = model.rightSleeve.visible = true;
         model.leftPants.visible = model.rightPants.visible = true;
         super.render(e, yaw, tickDelta, m, vcp, light);
-        renderSpeech(e, tickDelta, m, vcp, light);
+        if (!portrait) renderSpeech(e, tickDelta, m, vcp, light);
     }
+
+    /** Пока рисуем портрет в окне разговора — без таблички с именем. */
+    public static boolean portrait;
 
     @Override
     protected boolean hasLabel(StarFolkEntity e) {
-        return this.dispatcher.getSquaredDistanceToCamera(e) < 12 * 12;
+        if (portrait) return false;
+        return this.dispatcher.getSquaredDistanceToCamera(e) < (StarfallClient.marks.containsKey(e.getKind().id()) ? 32 * 32 : 12 * 12);
     }
 
     @Override
     protected void renderLabelIfPresent(StarFolkEntity e, Text text, MatrixStack m, VertexConsumerProvider vcp, int light, float tickDelta) {
         Text name = e.hasCustomName() ? text : Text.literal("✦ " + e.name(Lang.client())).withColor(e.getKind().rgb);
+        Character mark = StarfallClient.marks.get(e.getKind().id());
+        if (mark != null) {
+            // метка задания: «!» — есть задание, «?» — можно сдать
+            m.push();
+            m.translate(0, 0.32, 0);
+            super.renderLabelIfPresent(e, Text.literal(mark == '?' ? "?" : "!").formatted(net.minecraft.util.Formatting.BOLD)
+                    .withColor(mark == '?' ? 0x7CFF7C : 0xFFD84A), m, vcp, 0xF000F0, tickDelta);
+            m.pop();
+        }
         super.renderLabelIfPresent(e, name, m, vcp, light, tickDelta);
     }
 

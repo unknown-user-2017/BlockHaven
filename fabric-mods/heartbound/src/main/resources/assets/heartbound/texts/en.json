@@ -1485,7 +1485,7 @@
   "sf.progress.step.shard": "Next: put 4 Star Dust in a 2×2 square — that makes a Star Shard.",
   "sf.progress.step.altar": "Next: craft a Star Altar — 3 dust on top, a torch in the middle, cobblestone around.",
   "sf.progress.step.light": "Next: at night, right-click the altar with a shard to light a constellation.",
-  "sf.progress.step.done": "All constellations shine. The Star Bridge is open ✦",
+  "sf.progress.step.done": "Asteria is saved, the Heart-Star sings ✦",
   "sf.recipes.title": "✦ Starfall recipes",
   "sf.recipe.shard": "Star Shard — 4 Star Dust in a 2×2 square",
   "sf.recipe.altar": "Star Altar — 3 dust on top, stone/cobblestone + torch + stone in the middle, 3 stone/cobblestone at the bottom",
@@ -2182,7 +2182,7 @@
     "Has anyone seen Marshmallow?"
   ],
   "folk.guard.name": "Guard Boreas",
-  "folk.guard.character": "You are Boreas, a stern but fair guard of the star village. You patrol with a sword and keep order. You speak in short military phrases and sometimes joke with a straight face.",
+  "folk.guard.character": "You are {0}, a stern but fair guard of the star village. You patrol with a sword and keep order. You speak in short military phrases and sometimes joke with a straight face.",
   "folk.guard.greet": [
     "Halt. Oh, it's you. Go ahead.",
     "The village is quiet. While I'm here.",
@@ -2215,7 +2215,7 @@
     "Quiet. Suspiciously quiet."
   ],
   "folk.guard_f.name": "Guard Iris",
-  "folk.guard_f.character": "You are Iris, a nimble young guard with a bow, cheerful and confident. You protect the village, love archery contests and teasing Boreas.",
+  "folk.guard_f.character": "You are {0}, a nimble young guard of the star village, cheerful and confident. You protect the village, love archery contests and teasing the other guards.",
   "folk.guard_f.greet": [
     "Hi! Don't worry, I only shoot zombies.",
     "Need a bow? A great one, I tested it myself!",
@@ -2248,7 +2248,7 @@
     "What a beautiful sunset."
   ],
   "folk.kid_boy.name": "Little Tim",
-  "folk.kid_boy.character": "You are Tim, a curious eight-year-old boy from the star village. You run around, ask tons of questions, dream of becoming an astronomer or a hero. You talk like a child: excited and naive.",
+  "folk.kid_boy.character": "You are {0}, a curious eight-year-old boy from the star village. You run around, ask tons of questions, dream of becoming an astronomer or a hero. You talk like a child: excited and naive.",
   "folk.kid_boy.greet": [
     "Whoa, are you a real traveller?!",
     "Hi! Have you seen a dragon?",
@@ -2281,7 +2281,7 @@
     "No fair!"
   ],
   "folk.kid_girl.name": "Little Lina",
-  "folk.kid_girl.character": "You are Lina, a lively seven-year-old girl, Tim's sister. You love flowers, cats and secrets, and tell everyone you know 'the village secret'. You talk like a child: lively, sly and sweet.",
+  "folk.kid_girl.character": "You are {0}, a lively seven-year-old girl from the star village. You love flowers, cats and secrets, and tell everyone you know 'the village secret'. You talk like a child: lively, sly and sweet.",
   "folk.kid_girl.greet": [
     "Hi! Wanna hear a secret?",
     "Oh, you're so pretty! Are you staying long?",
@@ -2356,5 +2356,434 @@
     "One more day and I'm off."
   ],
   "ui.voice.folk": "Villager voices",
-  "ui.voice.folk.tip": "Star villagers speak their lines aloud when you are nearby (same voices as Lira and Kai, with a different pitch)."
+  "ui.voice.folk.tip": "Star villagers speak their lines aloud when you are nearby (same voices as Lira and Kai, with a different pitch).",
+  "folk.kid_boy.names": [
+    "Little Tim",
+    "Little Jan",
+    "Little Teddy"
+  ],
+  "folk.kid_girl.names": [
+    "Little Lina",
+    "Little Asya",
+    "Little Zoe"
+  ],
+  "folk.guard.names": [
+    "Guard Boreas",
+    "Guard Arcturus",
+    "Guard Rigel"
+  ],
+  "folk.guard_f.names": [
+    "Guard Iris",
+    "Guard Spica",
+    "Guard Capella"
+  ],
+  "folk.farmer.name": "Farmer Ears",
+  "folk.farmer.character": "You are Ears, a good-natured unhurried farmer who has grown wheat and pumpkins all his life. You speak simply, with folksy sayings, love talking about the weather and praising the harvest.",
+  "folk.farmer.greet": [
+    "Hello! Need seeds? Picked them myself.",
+    "Oh, a guest! Want a pumpkin? Look at the size of it!",
+    "The soil loves care. Just like people."
+  ],
+  "folk.farmer.talk": [
+    "A bit of rain and the wheat will jump out of the ground.",
+    "Bone meal is a farmer's best friend. After the dog.",
+    "Don't forget carrots: good for your eyes. Ask any rabbit.",
+    "Over there, by the windmill, is my best field.",
+    "Plant in autumn, harvest in spring. Here — every week. The stars help!"
+  ],
+  "folk.farmer.thanks": [
+    "Grow well!",
+    "May it sprout!",
+    "Good harvest!"
+  ],
+  "folk.farmer.lira": [
+    "Lira, you're like a sunflower today — glowing!",
+    "Lira, take an apple, just picked."
+  ],
+  "folk.farmer.kai": [
+    "Kai, I could use those shoulders at harvest!",
+    "Kai, help me carry the sacks? I'll treat you to pie."
+  ],
+  "folk.farmer.chatter": [
+    "Crows again…",
+    "The wheat is ripening.",
+    "The pumpkins grow like mad.",
+    "Rain by evening, my knee aches."
+  ],
+  "folk.bard.name": "Bard Melody",
+  "folk.bard.character": "You are Melody, a cheerful travelling singer who settled in the star village for its tavern and starry sky. You speak in a sing-song way, often rhyme, love songs, romance and gossip about couples.",
+  "folk.bard.greet": [
+    "La-la! A guest! Shall I sing for you?",
+    "Discs, notes, music — all for the soul!",
+    "Ah, a new face — a new song!"
+  ],
+  "folk.bard.talk": [
+    "I'm writing a ballad about Lira and Kai. I don't know the ending yet… any ideas?",
+    "I sing at the tavern in the evenings. Come by!",
+    "The stars sing too. Just very quietly.",
+    "A note block underground sounds like a bell. Try it!",
+    "Every village needs its bard. Otherwise who'd remember its stories?"
+  ],
+  "folk.bard.thanks": [
+    "Thank you — may your day sound sweet!",
+    "Music is the best gift!",
+    "La-la-la, thanks!"
+  ],
+  "folk.bard.lira": [
+    "Lira, you're the heroine of my new song! Don't blush!",
+    "Lira, shall we sing a duet?"
+  ],
+  "folk.bard.kai": [
+    "Kai, in my ballad you save Lira from a dragon. Like it?",
+    "Kai, you blush so sweetly when I sing about love!"
+  ],
+  "folk.bard.chatter": [
+    "La-la-la…",
+    "What rhymes with 'star'…",
+    "A string snapped!",
+    "Tonight — the premiere!"
+  ],
+  "folk.librarian.name": "Librarian Arch",
+  "folk.librarian.character": "You are Arch, an elderly pedantic librarian who keeps all the books of the star village and the records of Asteria. You speak politely, ornately, love quotes and silence. You know about the chronicle of Asteria and the Keeper.",
+  "folk.librarian.greet": [
+    "Quiet, please… Ah, a guest. How may I help?",
+    "Books are windows. Pick any one.",
+    "Welcome to the library."
+  ],
+  "folk.librarian.talk": [
+    "The old chronicles say: 'When the seven are lit, the gates shall open.' Curious, isn't it?",
+    "They say Asteria had a library a hundred times bigger than mine. I'd give my beard for it.",
+    "Orion the astronomer always borrows books and never returns them.",
+    "One who reads lives a thousand lives.",
+    "If you find pages of the Asterian chronicle, bring them, I beg you."
+  ],
+  "folk.librarian.thanks": [
+    "Thank you kindly.",
+    "Knowledge is the best payment.",
+    "Enjoy your reading."
+  ],
+  "folk.librarian.lira": [
+    "Lira, you're an astronomer's apprentice? Then you know how precious books are.",
+    "Lira, I've set aside a star atlas for you."
+  ],
+  "folk.librarian.kai": [
+    "Kai, please don't lean your sword on the poetry shelf.",
+    "Kai, guard of the Bright Gates? The chronicles wrote about you."
+  ],
+  "folk.librarian.chatter": [
+    "Shh.",
+    "Where is volume seven…",
+    "Dust, dust, dust everywhere.",
+    "Another dog-eared page… barbarians."
+  ],
+  "folk.keeper.name": "Keeper Elva",
+  "folk.keeper.character": "You are Elva, the astronomer who wrote the Star Journal and Lira's teacher. On the Night of Silence you stayed in Asteria and guarded its shards in the End, waiting for the one who would relight the seven constellations. You speak wisely, warmly, a little sadly but with hope. You guide the player through restoring Asteria: light four beacons, gather the chronicle pages and defeat the Shadow of Silence.",
+  "folk.keeper.greet": [
+    "You came… I have waited so long.",
+    "Welcome to Asteria. To what is left of it.",
+    "The stars told me you would come."
+  ],
+  "folk.keeper.talk": [
+    "Once fountains of light sang here. Help me bring them back.",
+    "Four beacons held up the sky of Asteria. Light them with star shards.",
+    "The chronicle pages scattered across the islands. Without them we will forget who we were.",
+    "The Shadow of Silence sleeps beneath the Spire. It will wake when the beacons burn.",
+    "Have you read my journal? Then you know me better than most."
+  ],
+  "folk.keeper.thanks": [
+    "Thank you, little star.",
+    "Asteria remembers kindness.",
+    "The light returns."
+  ],
+  "folk.keeper.lira": [
+    "Lira… my girl. You've grown.",
+    "Lira, do you still mix up Cassiopeia and Cepheus?"
+  ],
+  "folk.keeper.kai": [
+    "Kai, guard of the Gates. You kept your word — you kept her safe.",
+    "Kai, the Gates are waiting for their guard again."
+  ],
+  "folk.keeper.chatter": [
+    "The beacons are calling…",
+    "A little more, Asteria.",
+    "I remember every house here.",
+    "Light, come back."
+  ],
+  "folk.asterian.names": [
+    "Asterian Castor",
+    "Asterian Pollux",
+    "Asterian Taigen"
+  ],
+  "folk.asterian.name": "Asterian Castor",
+  "folk.asterian.character": "You are {0}, a citizen of Asteria, the sky city shattered on the Night of Silence. You survived among the city's shards in the End. You speak loftily, with longing for the past and hope. You trade End treasures.",
+  "folk.asterian.greet": [
+    "Light to you, traveller from the stars!",
+    "You're the one who lit the constellations? Incredible!",
+    "Welcome to Asteria!"
+  ],
+  "folk.asterian.talk": [
+    "I've forgotten what the sun looks like. Only stars and the void here.",
+    "Before the Night of Silence our city floated above the clouds. Now — above the abyss.",
+    "Keeper Elva doesn't sleep at night. Help her.",
+    "They say the Shadow fears the light of the beacons.",
+    "Purpur grows here on its own — from star dust."
+  ],
+  "folk.asterian.thanks": [
+    "Light to you!",
+    "May the stars keep you.",
+    "Thank you, traveller."
+  ],
+  "folk.asterian.lira": [
+    "Lira? Elva's apprentice? We thought you were lost!",
+    "Lira, your old telescope still stands in the observatory."
+  ],
+  "folk.asterian.kai": [
+    "Kai, guard of the Gates! We remember you.",
+    "Kai, the Gates stood empty without you."
+  ],
+  "folk.asterian.chatter": [
+    "The beacon is flickering again…",
+    "Did you see the light over the Spire?",
+    "Soon everything will be as it was.",
+    "So quiet…"
+  ],
+  "folk.asterian_f.names": [
+    "Asterian Maia",
+    "Asterian Electra",
+    "Asterian Merope"
+  ],
+  "folk.asterian_f.name": "Asterian Maia",
+  "folk.asterian_f.character": "You are {0}, a citizen of Asteria, the sky city shattered on the Night of Silence. You survived among the city's shards in the End. You speak softly and dreamily, with longing for the past and hope. You trade End treasures.",
+  "folk.asterian_f.greet": [
+    "Light to you, traveller from the stars!",
+    "You're the one who lit the constellations? Incredible!",
+    "Welcome to Asteria!"
+  ],
+  "folk.asterian_f.talk": [
+    "I've forgotten what the sun looks like. Only stars and the void here.",
+    "Before the Night of Silence our city floated above the clouds. Now — above the abyss.",
+    "Keeper Elva doesn't sleep at night. Help her.",
+    "They say the Shadow fears the light of the beacons.",
+    "Purpur grows here on its own — from star dust."
+  ],
+  "folk.asterian_f.thanks": [
+    "Light to you!",
+    "May the stars keep you.",
+    "Thank you, traveller."
+  ],
+  "folk.asterian_f.lira": [
+    "Lira? Elva's apprentice? We thought you were lost!",
+    "Lira, your old telescope still stands in the observatory."
+  ],
+  "folk.asterian_f.kai": [
+    "Kai, guard of the Gates! We remember you.",
+    "Kai, the Gates stood empty without you."
+  ],
+  "folk.asterian_f.chatter": [
+    "The beacon is flickering again…",
+    "Did you see the light over the Spire?",
+    "Soon everything will be as it was.",
+    "So quiet…"
+  ],
+  "dlg.trade": "Trade",
+  "dlg.talk": "Chat",
+  "dlg.bye": "Bye!",
+  "dlg.quest": "Quest: %s",
+  "dlg.turnin": "Turn in: %s",
+  "dlg.progress": "About “%s”…",
+  "dlg.accept": "I'll do it!",
+  "dlg.later": "Not now",
+  "dlg.later.reply": "No worries, drop by when you have time.",
+  "dlg.accepted": [
+    "Thank you! I'll be waiting.",
+    "That's the spirit! Good luck!",
+    "You're a lifesaver!"
+  ],
+  "dlg.need": "Need:",
+  "dlg.notyet": "Not quite there yet. I'll wait.",
+  "dlg.reward": "Reward received · village fame +%s",
+  "dlg.keeper.story": "What should I do?",
+  "dlg.keeper.pages": "Give chronicle pages (%s)",
+  "dlg.keeper.lore": "Tell me about Asteria",
+  "q.accepted": "New quest: “%s”",
+  "q.completed": "Quest complete: “%s” · fame +%s",
+  "q.newtitle": "New title: %s",
+  "q.goal.bring": "%s — %s/%s",
+  "q.goal.kill": "defeat: %s — %s/%s",
+  "q.title.guest": "Village Guest",
+  "q.title.friend": "Friend of the Village",
+  "q.title.defender": "Village Defender",
+  "q.title.hero": "Hero of the Star Village",
+  "q.title.legend": "Star Legend",
+  "q.astro_glass.title": "Glass for the Telescope",
+  "q.astro_glass.offer": "My telescope cracked, and tonight there's a rare conjunction! Will you bring me 8 glass? Smelt sand in a furnace.",
+  "q.astro_glass.done": "Perfectly clear! Now I'll see even what the stars whisper.",
+  "q.astro_shard.title": "A Shard for the Lens",
+  "q.astro_shard.offer": "They say a star shard focuses light better than any glass. Bring me one and I'll make a lens that shows Asteria.",
+  "q.astro_shard.done": "See that glint? That's Asteria's light. It's still out there… Take this spyglass and a wishing star.",
+  "q.herb_flowers.title": "Red Flowers",
+  "q.herb_flowers.offer": "I need poppies for a healing brew. Six fresh ones! They grow in meadows.",
+  "q.herb_flowers.done": "What a smell! The brew will be wonderful. Here — golden carrots perk you up better than coffee.",
+  "q.herb_eyes.title": "Spider Eyes",
+  "q.herb_eyes.offer": "For a night-vision potion I need spider eyes. Four. Brr, I'm scared of spiders myself…",
+  "q.herb_eyes.done": "Oh, they're looking at me! Fine, fine. Thanks — have these golden apples, they cure anything.",
+  "q.smith_coal.title": "Coal for the Forge",
+  "q.smith_coal.offer": "The forge is cooling and I've got plenty of orders. Haul me 16 coal and I'll pay you back.",
+  "q.smith_coal.done": "Now that's heat! Hear the metal sing? Take some iron and emeralds.",
+  "q.smith_iron.title": "Iron for the Guard",
+  "q.smith_iron.offer": "The guards need new armor. Bring me 12 iron ingots and I'll forge my finest.",
+  "q.smith_iron.done": "Strong iron, honest work. That's worth a couple of diamonds. You earned it.",
+  "q.baker_wheat.title": "Wheat for Bread",
+  "q.baker_wheat.offer": "There's a festival tomorrow and I'm nearly out of flour! Bring me 20 wheat.",
+  "q.baker_wheat.done": "Hooray, the festival is saved! Take some bread and a cake — first slice is yours.",
+  "q.baker_sugar.title": "A Sweet Job",
+  "q.baker_sugar.offer": "I want to bake pumpkin pies but I'm out of sugar. Bring me 12 sugar cane — it grows by the water.",
+  "q.baker_sugar.done": "The pies will be as sweet as the starry sky! Eight are yours.",
+  "q.fisher_cod.title": "Catch for Dinner",
+  "q.fisher_cod.offer": "Nothing's biting today and the tavern wants fish. Can you catch 6 cod? There's a rod in the chest by the pier.",
+  "q.fisher_cod.done": "What a catch! Here, I found a nautilus shell on the bottom — might come in handy.",
+  "q.mason_cobble.title": "Stone for the Road",
+  "q.mason_cobble.offer": "I want to pave a new street. I need 32 cobblestone — easy work for a pickaxe like yours.",
+  "q.mason_cobble.done": "That'll lay nice and flat! Take some stone bricks — build yourself something pretty.",
+  "q.shepherd_wool.title": "White Wool",
+  "q.shepherd_wool.offer": "The sheep are shedding and I need to finish blankets for the kids. Bring me 8 white wool.",
+  "q.shepherd_wool.done": "Soft as a cloud! The kids will sleep sweetly. Take these leads — they'll be handy.",
+  "q.inn_honey.title": "Honey for the Tavern",
+  "q.inn_honey.offer": "My famous honey punch ran out! Bring me 2 honey bottles — you'll find hives in the woods.",
+  "q.inn_honey.done": "Mmm, what an aroma! Punch is on the house tonight. And a golden apple on top.",
+  "q.ench_lapis.title": "Lapis",
+  "q.ench_lapis.offer": "Enchanting needs lapis. Sixteen stones and I'll show you real magic.",
+  "q.ench_lapis.done": "Blue as the night sky… Take these bottles of experience — you'll need them more than me.",
+  "q.story_pearl.title": "Pearls of the End",
+  "q.story_pearl.offer": "I'm writing a tale about a world with no sky. I need 2 ender pearls — they say you can see the other side in them.",
+  "q.story_pearl.done": "Something moves inside… like a city floating in the void. Thank you, this is the best tale of my life.",
+  "q.farmer_bone.title": "Bone Meal",
+  "q.farmer_bone.offer": "The fields are tired. Bring me 12 bone meal and the harvest will be magical.",
+  "q.farmer_bone.done": "It's growing right before my eyes! Take some golden carrots — best food for the road.",
+  "q.farmer_pumpkin.title": "Pumpkins for the Festival",
+  "q.farmer_pumpkin.offer": "The kids want to carve pumpkin lanterns. Bring me 4 pumpkins.",
+  "q.farmer_pumpkin.done": "Oh, what lanterns they'll make! Take some hay — for your horses.",
+  "q.bard_string.title": "New Strings",
+  "q.bard_string.offer": "Oh no, my lute's strings snapped! Bring me 8 string — spiders drop it.",
+  "q.bard_string.done": "La-a-a! It sings! Take this disc — will you sing with me?",
+  "q.bard_amethyst.title": "Singing Crystals",
+  "q.bard_amethyst.offer": "Amethysts ring like little bells. Bring me 6 amethyst shards and I'll make a star harp!",
+  "q.bard_amethyst.done": "Hear that? It's the Song of Constellations, just a tiny one. Take this jukebox.",
+  "q.lib_books.title": "Empty Shelves",
+  "q.lib_books.offer": "The shelves are emptying: the kids read books to pieces. Bring me 4 books.",
+  "q.lib_books.done": "Order restored. Take these bookshelves — for your own library.",
+  "q.lib_feather.title": "Quills for the Chronicler",
+  "q.lib_feather.offer": "I need to copy out the village chronicle. Bring me 8 feathers.",
+  "q.lib_feather.done": "Lovely quills! The chronicle will have a chapter about you. Take this name tag.",
+  "q.guard_zombies.title": "Night Watch",
+  "q.guard_zombies.offer": "Zombies creep toward the village at night. Defeat eight and the village will sleep in peace.",
+  "q.guard_zombies.done": "Clean work. Take this shield — no watch without one.",
+  "q.guard_skeletons.title": "Archers in the Dark",
+  "q.guard_skeletons.offer": "Skeletons shoot at the patrol from the woods. Six of them and we're square.",
+  "q.guard_skeletons.done": "Excellent. Take this crossbow. You'd make a fine guard.",
+  "q.guardf_spiders.title": "Webs at the Gate",
+  "q.guardf_spiders.offer": "Spiders nest by the gates and the kids are scared. Five of them and the whole village thanks you!",
+  "q.guardf_spiders.done": "Ha, what speed! Take a bow and arrows — care for a contest?",
+  "q.guardf_creepers.title": "The Hissing Threat",
+  "q.guardf_creepers.offer": "Creepers are my headache. Defeat three — from a distance!",
+  "q.guardf_creepers.done": "Not a single crater! Take this chestplate — you're so brave.",
+  "q.kidb_slime.title": "Bouncy Ball",
+  "q.kidb_slime.offer": "Do you know what bouncy balls are made of? Slime! Bring me 2 slimeballs, pretty please!",
+  "q.kidb_slime.done": "Yaaay! Look how it bounces! Have some cookies — I swiped them from mom.",
+  "q.kidb_amethyst.title": "Star Pebbles",
+  "q.kidb_amethyst.offer": "I collect star pebbles! Well, amethysts. Bring me 3 shards — I'll make a necklace for my sister.",
+  "q.kidb_amethyst.done": "My sister will love it! Have some fireworks — shall we launch them tonight?",
+  "q.kidg_cornflower.title": "A Flower for Mom",
+  "q.kidg_cornflower.offer": "It's mom's birthday today! Bring me 3 cornflowers — they're blue, blue like the stars.",
+  "q.kidg_cornflower.done": "Mom will be so happy! You're the best! Have a cookie.",
+  "q.kidg_fish.title": "Fish for the Kitty",
+  "q.kidg_fish.offer": "My cat Fluff really wants salmon. Will you bring 2? Just don't tell mom he eats from the table!",
+  "q.kidg_fish.done": "Fluff is purring! Have a cake — I decorated it with star dust myself.",
+  "q.asterian_shulkers.title": "Guardians of the Void",
+  "q.asterian_shulkers.offer": "Shulkers guard the ruins on the far islands and won't let us reach our old homes. Defeat three.",
+  "q.asterian_shulkers.done": "The way to our ancestors' homes is open. Take these shells and a wishing star.",
+  "q.asterianf_chorus.title": "Chorus Fruit",
+  "q.asterianf_chorus.offer": "Our gardens died on the Night of Silence. Bring 16 chorus fruit and we'll plant a new garden over the void.",
+  "q.asterianf_chorus.done": "Soon gardens will bloom here again. Take these pearls and a star shard.",
+  "saga.gate.locked": "The gate is silent. Light all seven constellations at the Star Altar — then it will open.",
+  "saga.gate.open": "The gate is open. Step into the light.",
+  "saga.gate.inend": "There's already a gate here — by the arrival plaza.",
+  "saga.gate.noend": "The End is disabled on this server.",
+  "saga.gate.title": "The Star Gate is open",
+  "saga.gate.sub": "Asteria lies beyond",
+  "saga.arrive.title": "Asteria",
+  "saga.arrive.sub": "The sky city shattered by Silence",
+  "saga.quest.beacons": "New goal: light Asteria's 4 beacons with star shards and gather 6 chronicle pages.",
+  "saga.beacon.need": "The beacon core is cold. It needs a star shard.",
+  "saga.beacon.lit": "The %s beacon burns again! (%s/4)",
+  "saga.beacon.0": "North-West",
+  "saga.beacon.1": "North-East",
+  "saga.beacon.2": "South-East",
+  "saga.beacon.3": "South-West",
+  "saga.shadow.name": "Shadow of Silence",
+  "saga.shadow.title": "The Shadow of Silence awakens",
+  "saga.shadow.sub": "It waits at the foot of the Spire",
+  "saga.shadow.enrage": "The Shadow howls — the darkness thickens!",
+  "saga.saved.title": "Asteria is saved!",
+  "saga.saved.sub": "The Heart-Star sings again",
+  "saga.reward": "The Keeper's reward: elytra, wishing stars and a netherite ingot. Title: Savior of Asteria!",
+  "saga.keeper.hello": "You… you came through the gate? Then all seven constellations are lit. Come closer, little star, we need to talk.",
+  "saga.keeper.intro": "My name is Elva. I wrote the journal you're holding. I thought Asteria would never return, and said goodbye to it in my last entry… But when you lit the seventh constellation, the city's shards answered — and gathered here, above the void of the End.\n\nThe Heart-Star atop the Spire is still dead. The Shadow of Silence put it out. To wake it, light the four beacons on the islands — one shard each. Here, take four.\n\nOne more thing: on the Night of Silence, the city's chronicle scattered into pages. Find them — six pages — in the beacons and the houses. Without them we'll forget who we were.",
+  "saga.keeper.beacons": "Beacons lit: %s of 4. Bridges lead to them diagonally from the plaza. Climb the ladder and touch the core with a shard.",
+  "saga.keeper.shadow": "All four beacons burn… and the Shadow has awoken. It's at the foot of the Spire. Be careful: it hides behind you, sends darkness and spirits. Bring food and your best sword. I believe in you.",
+  "saga.keeper.epilogue": "Do you hear it? That's the Heart-Star. It sings again — for the first time in hundreds of years.\n\nAsteria is no longer shards. It is home. For the star children, for me… and for you, if you wish. The gate will always be open.\n\nTake these wings. Up here, above the void, you'll need them. Thank you, little star. You finished our song.",
+  "saga.keeper.after": [
+    "Asteria sings. And you? Visit the citizens — they have requests.",
+    "Sometimes I climb the Spire and just listen. Try it.",
+    "Lira and Kai are home again. But it seems their home is wherever you are."
+  ],
+  "saga.pages.none": "You have no new chronicle pages. Look in the beacon chests, the library and my hall.",
+  "saga.pages.thanks": "Pages gathered: %s of %s. I read them and wrote them into your journal.",
+  "saga.pages.all": "The Chronicle of Asteria is complete. You know more about us than anyone alive. Accept this — a golden apple from the Spire gardens.",
+  "saga.pages.journal": "New chronicle pages are in the Star Journal.",
+  "chron.1.title": "The Song of Constellations",
+  "chron.1": "Asteria was built by stargazers who learned to hear the sky. Each constellation rang its own note, and together they made the Song. As long as the Song played, the city floated above the clouds, and people below saw it as the brightest star.",
+  "chron.2.title": "The Star Children",
+  "chron.2": "The Heart-Star atop the Spire gave birth to star children — those who lit the constellations. Lira was the youngest and most stubborn: she argued with her mentor Elva about every star and was always right at the worst possible moment.",
+  "chron.3.title": "Guardians of the Gate",
+  "chron.3": "Asteria's Gate was watched by guardians. The quietest was Kai. They said he could stand watch three nights straight without blinking. Only Lira could make him laugh — and everyone in the city knew why, except the two of them.",
+  "chron.4.title": "The Silence",
+  "chron.4": "The Silence came from the void between worlds. It hated the Song — it wanted everything to fall silent forever. One night the Shadow of Silence climbed the Spire and embraced the Heart-Star. The star went out.",
+  "chron.5.title": "The Night of the Fall",
+  "chron.5": "Without the Song the city shattered. Its shards rained down as falling stars. The star children fell with them and forgot who they were. Kai leapt after Lira — he had promised to keep her safe.",
+  "chron.6.title": "The One Who Hears",
+  "chron.6": "Elva wrote down the last prophecy: “One day someone will come who hears the falling stars. They will light the seven constellations, open the gate and sing the Song anew. And Asteria will be home again.” The chronicler added in the margin: “I hope they have a good sword.”",
+  "sfj.gate.title": "The Star Gate",
+  "sfj.r.gate": "Gate Core",
+  "sfj.r.gate.note": "Crying obsidian, shards, eyes of ender, a wishing star",
+  "sfj.gate.locked": "You can craft it now, but the gate will only open once all seven constellations are lit.",
+  "sfj.gate.ready": "Place the core on the ground — an arch will grow around it. Step into the light and it will carry you to Asteria, in the void of the End. Come back through the same gate at the arrival plaza.",
+  "sfj.asteria.title": "Asteria",
+  "sfj.asteria.0": "This page is empty. Light all seven constellations and it will speak.",
+  "sfj.asteria.1": "Asteria's shards answered the Song! Craft the Star Gate (recipe on the previous page) and step through.",
+  "sfj.asteria.2": "You're in Asteria. Find the Keeper — she waits in the hall at the foot of the Spire.",
+  "sfj.asteria.3": "Light the four island beacons with star shards. Lit: %s/4.\nChronicle pages: %s/%s.",
+  "sfj.asteria.4": "The beacons burn, but the Shadow of Silence has awoken at the Spire. Defeat it!\nChronicle pages: %2$s/%3$s.",
+  "sfj.asteria.5": "The Shadow is defeated, the Heart-Star sings! Return to the Keeper for your reward.",
+  "sfj.asteria.6": "Asteria is saved. You are the Savior of Asteria. Chronicle: %2$s/%3$s pages.\nThe gate is always open — visit the citizens, they have quests.",
+  "sfj.quests.title": "Quests",
+  "sfj.quests.fame": "Fame: %s · done %s of %s",
+  "sfj.quests.none": "No active quests. Go to a villager with a yellow “!” above their head and talk to them (right-click). A green “?” means you can turn in.",
+  "sfj.chron.locked.title": "Chronicle",
+  "sfj.chron.locked": "Page %s hasn't been found yet. Look for chronicle pages in Asteria and give them to the Keeper.",
+  "sf.progress.step.gate": "Next: craft the Star Gate (recipe in the journal) and step through.",
+  "sf.progress.step.keeper": "Next: find Keeper Elva in the Spire hall.",
+  "sf.progress.step.beacons": "Next: light Asteria's 4 beacons with star shards.",
+  "sf.progress.step.shadow": "Next: defeat the Shadow of Silence at the foot of the Spire.",
+  "sf.progress.step.epilogue": "Next: return to the Keeper for your reward.",
+  "lira.sf.saga.arrive": "This is… Asteria. I'm home. I remember these bridges, this Spire… Hold my hand, okay? My knees are shaking.",
+  "kai.sf.saga.arrive": "The Gate of Asteria. I stood watch here for hundreds of nights. Now I'm back — and you're beside me. This is right.",
+  "lira.sf.saga.beacon": "Another beacon! Look how it glows — just like when I was little!",
+  "kai.sf.saga.beacon": "The beacon burns. The city begins to breathe.",
+  "lira.sf.saga.shadow": "It's her… the Shadow. I feel the cold. Please be careful — I don't want to lose you the way I lost my home.",
+  "kai.sf.saga.shadow": "The Shadow. The same one. This time I won't fall back. Stand by me — and don't stray.",
+  "lira.sf.saga.saved": "The Heart-Star sings! Do you hear it?! You gave me back my home… No — you are my home.",
+  "kai.sf.saga.saved": "You did what all of Asteria's guardians couldn't. I'm proud of you. And… I'm glad to be your guardian.",
+  "sf.help.quests": "your quests and village fame",
+  "sf.help.asteria": "(op) travel to Asteria"
 }

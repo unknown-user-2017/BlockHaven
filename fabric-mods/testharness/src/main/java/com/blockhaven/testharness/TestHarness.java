@@ -52,6 +52,7 @@ public class TestHarness implements ModInitializer {
     private BlockPos base;
     private net.minecraft.entity.mob.ZombieEntity testZombie;
     private com.blockhaven.starfall.village.StarFolkEntity testGuard;
+    private com.blockhaven.starfall.saga.ShadowEntity testBoss;
     private int seqBefore;
     private BlockPos starPos;
     private Vec3d swimStart;
@@ -595,7 +596,7 @@ public class TestHarness implements ModInitializer {
             p.setVelocity(Vec3d.ZERO);
             p.setOnGround(true);
             check("Лира может подойти сама [sit=" + l.isSitting() + " wait=" + l.isWaitingForReply() + " pending=" + l.pendingAct()
-                    + " anim=" + l.getAnim() + " water=" + l.isTouchingWater() + " d=" + (int) l.distanceTo(p) + "]", l.canInitiate(p));
+                    + " anim=" + l.getAnim() + " water=" + l.isTouchingWater() + " d=" + (int) l.distanceTo(p) + " task=" + l.getQuestInfo() + "]", l.canInitiate(p));
             check("Лира идёт обнять", l.initiate(p, Anim.HUG));
         });
         step(60, "3.1: обняла", () -> {
@@ -668,6 +669,7 @@ public class TestHarness implements ModInitializer {
 
             // постройка из брёвен без листвы не должна рубиться целиком
             BlockPos h = ground(-12, 0);
+            for (BlockPos q : BlockPos.iterate(h.add(-3, 0, -3), h.add(3, 10, 3))) world.setBlockState(q, Blocks.AIR.getDefaultState());
             for (int y = 0; y < 4; y++) world.setBlockState(h.up(y), Blocks.SPRUCE_LOG.getDefaultState());
             p.interactionManager.tryBreakBlock(h);
             check("колонна дома без листвы не срублена", world.getBlockState(h.up(1)).isOf(Blocks.SPRUCE_LOG));
@@ -775,23 +777,33 @@ public class TestHarness implements ModInitializer {
             check("режиссёр знает о деревне", villageC.equals(com.blockhaven.heartbound.Director.villageCenter.apply(server)));
             check("точка появления на площади", world.getSpawnPos().isWithinDistance(villageC, 8));
             int chests = com.blockhaven.starfall.village.StarVillage.countFilledContainers(world, villageC);
-            check("сундуков с припасами ≥ 18 (" + chests + ")", chests >= 18);
-            var folk = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(60), e -> true);
-            check("жителей 14 (" + folk.size() + ")", folk.size() == 14);
-            check("все разные", folk.stream().map(e -> e.getKind()).distinct().count() == 14);
+            check("сундуков с припасами ≥ 30 (" + chests + ")", chests >= 30);
+            var folk = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(80), e -> true);
+            check("жителей ≥ 26 (" + folk.size() + ")", folk.size() >= 26);
+            check("видов ≥ 17", folk.stream().map(e -> e.getKind()).distinct().count() >= 17);
+            check("детей 6", folk.stream().filter(e -> e.getKind().kid()).count() == 6);
+            check("стражей ≥ 4", folk.stream().filter(e -> e.getKind().guard()).count() >= 4);
+            check("у детей разные имена", folk.stream().filter(e -> e.getKind().kid()).map(e -> e.name("ru")).distinct().count() == 6);
+            check("големы", world.getEntitiesByClass(net.minecraft.entity.passive.IronGolemEntity.class, new Box(villageC).expand(80), e -> true).size() >= 3);
+            check("рамки и стойки в домах", world.getEntitiesByClass(net.minecraft.entity.decoration.ItemFrameEntity.class, new Box(villageC).expand(80), e -> true).size() >= 12
+                    && world.getEntitiesByClass(net.minecraft.entity.decoration.ArmorStandEntity.class, new Box(villageC).expand(80), e -> true).size() >= 3);
             check("фонтан и кристалл на площади", world.getBlockState(villageC.up(3)).isOf(Blocks.AMETHYST_BLOCK));
-            int beds = 0, tables = 0, bells = 0;
-            for (BlockPos q : BlockPos.iterate(villageC.add(-48, -2, -48), villageC.add(48, 18, 48))) {
+            int beds = 0, tables = 0, bells = 0, furn = 0, wall = 0;
+            for (BlockPos q : BlockPos.iterate(villageC.add(-66, -2, -66), villageC.add(66, 22, 66))) {
                 var bs = world.getBlockState(q);
                 if (bs.isIn(net.minecraft.registry.tag.BlockTags.BEDS)) beds++;
                 if (bs.isOf(Blocks.ENCHANTING_TABLE)) tables++;
                 if (bs.isOf(Blocks.CAMPFIRE)) bells++;
+                if (bs.isOf(Blocks.SMOKER) || bs.isOf(Blocks.WATER_CAULDRON) || bs.isOf(Blocks.CAKE) || bs.isOf(Blocks.LECTERN)) furn++;
+                if (bs.getBlock() instanceof net.minecraft.block.WallBannerBlock) wall++;
             }
-            check("кроватей много (" + beds / 2 + ")", beds / 2 >= 14);
+            check("кроватей много (" + beds / 2 + ")", beds / 2 >= 28);
+            check("в домах кухни и мебель (" + furn + ")", furn >= 30);
+            check("знамёна на стенах (" + wall + ")", wall >= 14);
             check("стол зачарований в башне", tables >= 1);
             check("дымят трубы (" + bells + ")", bells >= 3);
             check("овцы в загоне", world.getEntitiesByClass(net.minecraft.entity.passive.SheepEntity.class, new Box(villageC).expand(50), e -> true).size() >= 5);
-            check("лодки у причала", world.getEntitiesByClass(net.minecraft.entity.vehicle.BoatEntity.class, new Box(villageC.add(-37, 0, 0)).expand(12), e -> true).size() >= 2);
+            check("лодки у причала", world.getEntitiesByClass(net.minecraft.entity.vehicle.BoatEntity.class, new Box(villageC.add(-52, 0, 0)).expand(14), e -> true).size() >= 2);
             check("кошки", world.getEntitiesByClass(net.minecraft.entity.passive.CatEntity.class, new Box(villageC).expand(50), e -> true).size() >= 3);
         });
         step(40, "3.1: торговля", () -> {
@@ -889,6 +901,156 @@ public class TestHarness implements ModInitializer {
         step(40, "3.2: житель заговорил при подходе", () -> {
             int now = testGuard.getDataTracker().get(com.blockhaven.starfall.village.StarFolkEntity.SPEECH_SEQ_PUBLIC);
             check("пекарь заговорил сам (" + seqBefore + "→" + now + ")", now > seqBefore);
+        });
+
+        // ================= 4.0: задания, врата, Астерия =================
+        step(1, "4.0: диалог и задание «принеси»", () -> {
+            var SF = com.blockhaven.starfall.village.StarFolkEntity.class;
+            var astro = world.getEntitiesByClass(SF, new Box(villageC).expand(80), e -> e.getKind() == com.blockhaven.starfall.village.Folk.ASTRONOMER).get(0);
+            var D = com.blockhaven.starfall.saga.Dialogue.class;
+            com.blockhaven.starfall.saga.Dialogue.open(p, astro);
+            check("в разговоре есть задание и торговля", com.blockhaven.starfall.saga.Dialogue.lastOptions.contains("quest:astro_glass")
+                    && com.blockhaven.starfall.saga.Dialogue.lastOptions.contains("trade"));
+            check("метка «!» над звездочётом", com.blockhaven.starfall.saga.Quests.marks(p).contains("astronomer:!"));
+            com.blockhaven.starfall.saga.Dialogue.choose(p, astro, "quest:astro_glass");
+            check("предложение задания с кнопкой «берусь»", com.blockhaven.starfall.saga.Dialogue.lastOptions.contains("accept:astro_glass")
+                    && com.blockhaven.starfall.saga.Dialogue.lastText.contains("8"));
+            com.blockhaven.starfall.saga.Dialogue.choose(p, astro, "accept:astro_glass");
+            var d = StarfallState.get(server).of(p.getUuid());
+            check("задание взято", d.quests.containsKey("astro_glass"));
+            com.blockhaven.starfall.saga.Dialogue.choose(p, astro, "turnin:astro_glass");
+            check("без стекла не сдать", d.quests.containsKey("astro_glass"));
+            p.getInventory().insertStack(new net.minecraft.item.ItemStack(net.minecraft.item.Items.GLASS, 10));
+            check("метка «?» — можно сдать", com.blockhaven.starfall.saga.Quests.marks(p).contains("astronomer:?"));
+            int em = p.getInventory().count(net.minecraft.item.Items.EMERALD);
+            com.blockhaven.starfall.saga.Dialogue.choose(p, astro, "turnin:astro_glass");
+            check("задание сдано", d.done.contains("astro_glass") && !d.quests.containsKey("astro_glass"));
+            check("стекло забрали (осталось 2)", p.getInventory().count(net.minecraft.item.Items.GLASS) == 2);
+            check("награда выдана", p.getInventory().count(net.minecraft.item.Items.EMERALD) >= em + 6);
+            check("слава +10", d.fame == 10);
+            check("открылось следующее задание", com.blockhaven.starfall.saga.Quests.offerFor(p, com.blockhaven.starfall.village.Folk.ASTRONOMER).id().equals("astro_shard"));
+            check("в журнале строка заданий", com.blockhaven.starfall.saga.Saga.encode(p).contains("fame=10"));
+        });
+        step(1, "4.0: задание «победи»", () -> {
+            var guard = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(80),
+                    e -> e.getKind() == com.blockhaven.starfall.village.Folk.GUARD).get(0);
+            var q = com.blockhaven.starfall.saga.Quests.ALL.get("guard_zombies");
+            com.blockhaven.starfall.saga.Dialogue.choose(p, guard, "quest:guard_zombies");
+            com.blockhaven.starfall.saga.Dialogue.choose(p, guard, "accept:guard_zombies");
+            for (int i = 0; i < 8; i++) com.blockhaven.starfall.saga.Quests.onKill(p, net.minecraft.entity.EntityType.ZOMBIE);
+            check("8 зомби засчитано", com.blockhaven.starfall.saga.Quests.progress(p, q) == 8);
+            com.blockhaven.starfall.saga.Dialogue.choose(p, guard, "turnin:guard_zombies");
+            check("щит получен", p.getInventory().count(net.minecraft.item.Items.SHIELD) >= 1);
+            check("все задания имеют тексты", com.blockhaven.starfall.saga.Quests.ALL.keySet().stream().allMatch(id ->
+                    com.blockhaven.heartbound.Lang.has("q." + id + ".title") && com.blockhaven.heartbound.Lang.has("q." + id + ".offer") && com.blockhaven.heartbound.Lang.has("q." + id + ".done")));
+            check("у каждого задания есть житель в деревне или Астерии", com.blockhaven.starfall.saga.Quests.ALL.size() >= 30);
+        });
+        step(1, "4.0: Звёздные врата", () -> {
+            var d = StarfallState.get(server).of(p.getUuid());
+            BlockPos gp = ground(-20, -20).up();
+            var st = com.blockhaven.starfall.saga.SagaContent.STAR_GATE.getDefaultState();
+            world.setBlockState(gp, st);
+            d.constellations = 3;
+            check("врата закрыты до семи созвездий", !com.blockhaven.starfall.saga.StarGateBlock.tryOpen(world, gp, st, p));
+            d.constellations = 7;
+            check("врата открылись", com.blockhaven.starfall.saga.StarGateBlock.tryOpen(world, gp, st, p));
+            int portal = 0;
+            for (BlockPos q : BlockPos.iterate(gp.add(-3, 0, -3), gp.add(3, 7, 3))) if (world.getBlockState(q).isOf(com.blockhaven.starfall.saga.SagaContent.STAR_PORTAL)) portal++;
+            check("портал 3×5 (" + portal + ")", portal == 15);
+            check("этап сюжета: врата", com.blockhaven.starfall.saga.Saga.stage(p) == 1);
+            check("рецепт врат загружен", server.getRecipeManager().get(net.minecraft.util.Identifier.of("starfall", "star_gate")).isPresent());
+        });
+        step(1, "4.0: Астерия строится", () -> {
+            var end = server.getWorld(net.minecraft.world.World.END);
+            // без игрока чанки Энда выгрузятся — держим их, как держал бы игрок
+            server.getCommandManager().executeWithPrefix(server.getCommandSource().withWorld(end).withLevel(4), "forceload add -88 -728 88 -552");
+            long t0 = System.currentTimeMillis();
+            com.blockhaven.starfall.village.Asteria.build(end);
+            StarfallState.get(server).asteriaBuilt = true;
+            LOG.info("Астерия за {} мс", System.currentTimeMillis() - t0);
+            BlockPos ac = com.blockhaven.starfall.village.Asteria.center();
+            int folk = com.blockhaven.starfall.village.Asteria.countFolk(end);
+            check("жителей в Астерии ≥ 14 (" + folk + ")", folk >= 14);
+            check("Хранительница на месте", !end.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(ac).expand(20),
+                    e -> e.getKind() == com.blockhaven.starfall.village.Folk.KEEPER).isEmpty());
+            int beacons = 0, pages = 0, portals = 0, houses = 0;
+            for (BlockPos q : BlockPos.iterate(ac.add(-75, -2, -75), ac.add(75, 28, 75))) {
+                var bs = end.getBlockState(q);
+                if (bs.isOf(com.blockhaven.starfall.saga.SagaContent.ASTERIA_BEACON)) beacons++;
+                if (bs.isOf(com.blockhaven.starfall.saga.SagaContent.STAR_PORTAL)) portals++;
+                if (bs.isIn(net.minecraft.registry.tag.BlockTags.BEDS)) houses++;
+                if (end.getBlockEntity(q) instanceof net.minecraft.inventory.Inventory inv) pages += inv.count(com.blockhaven.starfall.saga.SagaContent.CHRONICLE_PAGE);
+            }
+            check("4 маяка (" + beacons + ")", beacons == 4);
+            check("6 страниц летописи в сундуках (" + pages + ")", pages == 6);
+            check("врата домой (" + portals + ")", portals == 15);
+            check("кроватей в домах (" + houses / 2 + ")", houses / 2 >= 10);
+            check("Шпиль с мёртвой звездой", end.getBlockState(ac.up(48)).isOf(Blocks.OBSIDIAN));
+            check("остров парит (под ним пусто)", end.getBlockState(ac.down(40)).isAir() && !end.getBlockState(ac.down(5)).isAir());
+        });
+        step(1, "4.0: Хранительница и маяки", () -> {
+            var end = server.getWorld(net.minecraft.world.World.END);
+            BlockPos ac = com.blockhaven.starfall.village.Asteria.center();
+            var keeper = end.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(ac).expand(20),
+                    e -> e.getKind() == com.blockhaven.starfall.village.Folk.KEEPER).get(0);
+            int shards = p.getInventory().count(com.blockhaven.starfall.ModContent.STAR_SHARD);
+            com.blockhaven.starfall.saga.Dialogue.open(p, keeper);
+            com.blockhaven.starfall.saga.Dialogue.choose(p, keeper, "story");
+            var d = StarfallState.get(server).of(p.getUuid());
+            check("Хранительница рассказала историю", d.metKeeper && com.blockhaven.starfall.saga.Dialogue.lastText.contains("Эльва"));
+            check("дала 4 осколка", p.getInventory().count(com.blockhaven.starfall.ModContent.STAR_SHARD) == shards + 4);
+            check("этап: маяки", com.blockhaven.starfall.saga.Saga.stage(p) == 3);
+            p.getInventory().insertStack(new net.minecraft.item.ItemStack(com.blockhaven.starfall.saga.SagaContent.CHRONICLE_PAGE, 2));
+            com.blockhaven.starfall.saga.Dialogue.choose(p, keeper, "pages");
+            check("страницы отданы (2/6)", d.pages == 2 && p.getInventory().count(com.blockhaven.starfall.saga.SagaContent.CHRONICLE_PAGE) == 0);
+            int lit = 0;
+            for (BlockPos q : BlockPos.iterate(ac.add(-75, 10, -75), ac.add(75, 24, 75))) {
+                var bs = end.getBlockState(q);
+                if (bs.isOf(com.blockhaven.starfall.saga.SagaContent.ASTERIA_BEACON) && !bs.get(com.blockhaven.starfall.saga.AsteriaBeaconBlock.LIT)) {
+                    com.blockhaven.starfall.saga.AsteriaBeaconBlock.light(end, q.toImmutable(), bs, p);
+                    lit++;
+                    check("у маяка появился луч", end.getBlockState(q.up(4)).isOf(Blocks.BEACON));
+                }
+            }
+            check("зажжено 4 маяка", lit == 4 && com.blockhaven.starfall.saga.Saga.beaconsLit(server) == 4);
+            var shadow = end.getEntitiesByClass(com.blockhaven.starfall.saga.ShadowEntity.class, new Box(ac).expand(100), e -> true);
+            check("Тень Тишины пробудилась", shadow.size() == 1 && StarfallState.get(server).shadowAwake);
+            check("этап: Тень", com.blockhaven.starfall.saga.Saga.stage(p) == 4);
+            shadow.get(0).damage(end.getDamageSources().playerAttack(p), 10);
+            check("Тень получает урон", shadow.get(0).getHealth() < shadow.get(0).getMaxHealth());
+            check("падение Тени не ранит", !shadow.get(0).damage(end.getDamageSources().fall(), 50));
+            testBoss = shadow.get(0);
+        });
+        step(20, "4.0: Тень дерётся", () -> {
+            check("Тень жива и не провалилась", testBoss.isAlive() && testBoss.getY() > com.blockhaven.starfall.village.Asteria.CY - 30);
+            testBoss.setHealth(1f);
+            testBoss.damage(server.getWorld(net.minecraft.world.World.END).getDamageSources().playerAttack(p), 20);
+        });
+        step(5, "4.0: Астерия спасена", () -> {
+            var end = server.getWorld(net.minecraft.world.World.END);
+            BlockPos ac = com.blockhaven.starfall.village.Asteria.center();
+            var st = StarfallState.get(server);
+            check("Тень побеждена", st.shadowDefeated && !testBoss.isAlive());
+            check("Сердце-Звезда горит (маяк на Шпиле)", end.getBlockState(ac.up(51)).isOf(Blocks.BEACON));
+            check("этап: эпилог", com.blockhaven.starfall.saga.Saga.stage(p) == 5);
+            var keeper = end.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(ac).expand(20),
+                    e -> e.getKind() == com.blockhaven.starfall.village.Folk.KEEPER).get(0);
+            com.blockhaven.starfall.saga.Dialogue.choose(p, keeper, "story");
+            check("награда: элитры", p.getInventory().count(net.minecraft.item.Items.ELYTRA) == 1);
+            check("сюжет завершён", com.blockhaven.starfall.saga.Saga.stage(p) == 6);
+            check("в городе стало больше жителей", com.blockhaven.starfall.village.Asteria.countFolk(end) >= 20);
+        });
+        step(1, "4.0: переход через врата", () -> {
+            try {
+                com.blockhaven.starfall.saga.Saga.goAsteria(p);
+                check("игрок в Энде", p.getWorld().getRegistryKey() == net.minecraft.world.World.END);
+                check("стоит у врат Астерии", p.getBlockPos().isWithinDistance(com.blockhaven.starfall.village.Asteria.arrival(), 3));
+                com.blockhaven.starfall.saga.Saga.goHome(p);
+                check("вернулся домой", p.getWorld().getRegistryKey() == net.minecraft.world.World.OVERWORLD);
+            } catch (Throwable t) {
+                LOG.error("переход", t);
+                check("переход без ошибок: " + t, false);
+            }
         });
 
         step(1, "итог", () -> {

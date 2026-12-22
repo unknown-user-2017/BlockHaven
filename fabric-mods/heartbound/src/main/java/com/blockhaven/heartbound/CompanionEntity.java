@@ -459,7 +459,7 @@ public class CompanionEntity extends TameableEntity {
             case "sit" -> setWaiting(player, true);
             case "follow" -> setWaiting(player, false);
             case "task" -> startTask(player, arg);
-            case "stop" -> stopTask(player, true);
+            case "stop" -> { stopTask(player, true); life.hush(); }
             case "fetch" -> fetch(player, arg);
             case "find" -> Locator.find(player, this, arg);
             case "guide" -> guide(player);
