@@ -130,7 +130,7 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
 
         @Override
         public void setAngles(CompanionEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
-            this.riding = entity.isInSittingPose();
+            this.riding = entity.isInSittingPose() || entity.hasVehicle();
             Clips.resetPivots(this);
             float ticks = animationProgress - entity.age;
             this.leaningPitch = MathHelper.lerp(MathHelper.clamp(ticks, 0f, 1f), entity.clientSwimPrev, entity.clientSwim); // гребки руками

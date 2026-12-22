@@ -90,12 +90,29 @@ public class InteractionScreen extends Screen {
             case "tender" -> {
                 String[] acts = tenderPage == 0
                         ? new String[]{"hug", "cheek_kiss", "kiss", "hold", "hug_behind", "pat", "slow_dance", "sit_together", "stargaze", "gift"}
-                        : new String[]{"wave", "handshake", "high_five", "dance", "twirl", "boop", "tickle", "slap", "laugh"};
-                for (int pg = 0; pg < 2; pg++) {
+                        : tenderPage == 1
+                        ? new String[]{"wave", "handshake", "high_five", "dance", "twirl", "boop", "tickle", "slap", "laugh"}
+                        : new String[]{"head_rest", "forehead_kiss", "waist_hug"};
+                int pw = (rw - 8) / 3;
+                for (int pg = 0; pg < 3; pg++) {
                     int page = pg;
-                    ButtonWidget pb = addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui(pg == 0 ? "ui.tender.romance" : "ui.tender.fun")),
-                            b -> { tenderPage = page; clearAndInit(); }).dimensions(rx + pg * 76, py + ph - 26, 72, 20).build());
+                    ButtonWidget pb = addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui(pg == 0 ? "ui.tender.romance" : pg == 1 ? "ui.tender.fun" : "ui.tender.cozy")),
+                            b -> { tenderPage = page; clearAndInit(); }).dimensions(rx + pg * (pw + 4), py + ph - 26, pw, 20).build());
                     pb.active = tenderPage != pg;
+                }
+                if (tenderPage == 2) {
+                    var cfg = com.blockhaven.heartbound.HeartboundConfig.get();
+                    int ty = cy + 2 * 24 + 8;
+                    addDrawableChild(net.minecraft.client.gui.widget.CyclingButtonWidget.onOffBuilder(cfg.sleepTogether)
+                            .tooltip(v -> Tooltip.of(Text.literal(Lang.ui("ui.cozy.sleep.tip"))))
+                            .build(rx, ty, rw, 20, Text.literal(Lang.ui("ui.cozy.sleep")), (b, v) -> { cfg.sleepTogether = v; com.blockhaven.heartbound.HeartboundConfig.save(); }));
+                    addDrawableChild(net.minecraft.client.gui.widget.CyclingButtonWidget.onOffBuilder(cfg.autoRomance)
+                            .tooltip(v -> Tooltip.of(Text.literal(Lang.ui("ui.cozy.auto.tip"))))
+                            .build(rx, ty + 24, rw, 20, Text.literal(Lang.ui("ui.cozy.auto")), (b, v) -> { cfg.autoRomance = v; com.blockhaven.heartbound.HeartboundConfig.save(); }));
+                    addDrawableChild(net.minecraft.client.gui.widget.CyclingButtonWidget.<String>builder(v -> Text.literal(Lang.ui("ui.director." + v)))
+                            .values("off", "rare", "normal", "often").initially(cfg.director)
+                            .tooltip(v -> Tooltip.of(Text.literal(Lang.ui("ui.director.tip"))))
+                            .build(rx, ty + 48, rw, 20, Text.literal(Lang.ui("ui.director")), (b, v) -> { cfg.director = v; com.blockhaven.heartbound.HeartboundConfig.save(); }));
                 }
                 for (int i = 0; i < acts.length; i++) {
                     String a = acts[i];

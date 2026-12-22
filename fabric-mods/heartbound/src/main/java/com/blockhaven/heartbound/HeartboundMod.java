@@ -57,6 +57,8 @@ public class HeartboundMod implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
                 server.execute(() -> Companions.onJoin(handler.getPlayer())));
         ServerTickEvents.END_SERVER_TICK.register(Companions::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Director::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> Director.clear());
         LOGGER.info("Heartbound загружен: Лира и Кай ждут тебя ✦");
     }
 }

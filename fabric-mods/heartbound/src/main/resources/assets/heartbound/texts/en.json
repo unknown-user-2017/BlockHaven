@@ -1580,5 +1580,473 @@
   "ui.voice.pitch.kai": "Kai's pitch: %s",
   "ui.voice.pitch.tip": "Higher sounds brighter and younger, lower sounds deeper. Speaking speed stays the same. Press \"▶ Voice\" to listen.",
   "prompt.langremind": "(Answer only in English, no other languages or characters.)",
-  "prompt.langfix": "You didn't answer in English. Repeat your answer briefly, in English only."
+  "prompt.langfix": "You didn't answer in English. Repeat your answer briefly, in English only.",
+  "lira.boat.join": [
+    "Scoot over, I'm coming! ✦",
+    "Yay, a boat ride! I call dibs on watching the fish~"
+  ],
+  "kai.boat.join": [
+    "I'll take the stern. Row, captain.",
+    "There's a seat — so I'm with you."
+  ],
+  "lira.boat.own": [
+    "I've got my own little boat — made of stardust! Catch up ✦",
+    "Don't wait for me — I've got my own! Pew-pew~"
+  ],
+  "kai.boat.own": [
+    "Made myself a boat. Sailing beside you.",
+    "Not leaving you alone on the water. Staying close."
+  ],
+  "lira.init.hug": [
+    "Come here! Just because. Because you're you ♥",
+    "Surprise hug! ✦"
+  ],
+  "lira.init.hold": [
+    "Can I… hold your hand? Like this. ♥",
+    "It's calmer this way. And warmer ✦"
+  ],
+  "lira.init.boop": [
+    "Boop! ✦ Hehe, your face!",
+    "Nose is still there! Checked~"
+  ],
+  "lira.init.tickle": [
+    "Tickle attack! Surrender! ✦",
+    "Gotcha! Hehe!"
+  ],
+  "lira.init.cheek_kiss": [
+    "Smooch! ✦ That's… that's just a thank-you. Yes.",
+    "You're extra cute today. Here ♥"
+  ],
+  "lira.init.head_rest": [
+    "Can I stay like this for a bit? Your shoulder is comfy ♥",
+    "Shh… let's just be close ✦"
+  ],
+  "lira.init.hug_behind": [
+    "Gotcha! ♥ Don't turn around, I'm warming you up…",
+    "Secret hug from behind ✦"
+  ],
+  "lira.init.slap_player": [
+    "Hehe! ✦ That's for being so cute! Oops!",
+    "Oops, my hand did it by itself! ♥ Don't look at me like that!"
+  ],
+  "lira.init.kiss": [
+    "I've wanted to for a while… may I? ♥",
+    "You're my brightest star ♥"
+  ],
+  "lira.init.sit_together": [
+    "Look at that sunset… sit with me? ✦"
+  ],
+  "lira.init.holdend": [
+    "Okay, letting go… but only a little ♥",
+    "My hand got tired, but I liked it ✦"
+  ],
+  "kai.init.high_five": [
+    "You're holding up well. High five.",
+    "Not bad. Five."
+  ],
+  "kai.init.boop": [
+    "…Boop. Lira says that's a thing. Did it work?"
+  ],
+  "kai.init.hug": [
+    "Come here. Just… stay like this.",
+    "I needed that. Thanks."
+  ],
+  "kai.init.hold": [
+    "Give me your hand. That way I won't lose you.",
+    "Stay close. Like this."
+  ],
+  "kai.init.cheek_kiss": [
+    "…That's for being here.",
+    "Don't look at me like that. I just wanted to."
+  ],
+  "kai.init.hug_behind": [
+    "Don't turn around. I'll just… stand like this.",
+    "Got you. Don't wriggle."
+  ],
+  "kai.init.slap_player": [
+    "Now we're even. ♥",
+    "Couldn't resist. Your fault for walking like that.",
+    "That's for last time. And then some."
+  ],
+  "kai.init.forehead_kiss": [
+    "You're tired. Here. For strength.",
+    "Hang in there. I'm with you."
+  ],
+  "kai.init.waist_hug": [
+    "Come here. I'm not letting you go.",
+    "Caught you. You're a guardian's prisoner now ♥"
+  ],
+  "kai.init.kiss": [
+    "I'm bad with words. So… this. ♥",
+    "The sky was empty without you."
+  ],
+  "kai.init.sit_together": [
+    "Sunset. Sit with me. Let's be quiet."
+  ],
+  "kai.init.holdend": [
+    "Letting go. Don't wander far.",
+    "Alright. Hands free — sword ready."
+  ],
+  "lira.act.head_rest": [
+    "Mmm… warm shoulder ♥ I'll nap here. Kidding! …Or not ✦"
+  ],
+  "kai.act.head_rest": [
+    "…Fine. Just don't tell anyone a guardian of Asteria does this. ♥"
+  ],
+  "lira.act.forehead_kiss": [
+    "Oh… on the forehead! ✦ Now I'm glowing all over!"
+  ],
+  "kai.act.forehead_kiss": [
+    "…Thanks. That was… warm."
+  ],
+  "lira.act.waist_hug": [
+    "Oh! ♥ So close… my heart's about to jump out!"
+  ],
+  "kai.act.waist_hug": [
+    "You hold tighter than I thought. Don't let go."
+  ],
+  "lira.sleep.start": [
+    "Scoot over~ I'm with you. Good night, little star ♥",
+    "So warm… Sleep. I'm right here ✦"
+  ],
+  "kai.sleep.start": [
+    "Sleep. I'll keep watch. And keep warm. ♥",
+    "Good night. No one will touch you."
+  ],
+  "lira.sleep.morning": [
+    "Good morning, sleepyhead! You snore so cutely ♥",
+    "Morning! I barely slept — I was watching you. Kidding! ✦"
+  ],
+  "kai.sleep.morning": [
+    "Morning. You snored. I liked it.",
+    "Awake? You slept well — I made sure."
+  ],
+  "lira.sleep.woke": [
+    "Can't sleep? Me neither… Okay, up you get ✦"
+  ],
+  "kai.sleep.woke": [
+    "Awake? I'm on watch."
+  ],
+  "lira.dir.wisps": [
+    "Look, fireflies! Or did the little stars come down to us? ✦",
+    "They're dancing around you… ♥"
+  ],
+  "kai.dir.wisps": [
+    "Stardust is glowing. Asteria is close.",
+    "Little lights. Pretty. Don't be scared."
+  ],
+  "lira.dir.shower": [
+    "A meteor shower!!! Make a wish, quick! ✦",
+    "Look-look! The sky is crying stars!"
+  ],
+  "kai.dir.shower": [
+    "Starfall. If something lands nearby, we'll take a look.",
+    "Look up. That doesn't happen every night."
+  ],
+  "lira.dir.sweet.low": [
+    "It's calm with you ✦",
+    "You're interesting. Really!"
+  ],
+  "lira.dir.sweet.mid": [
+    "You know… I'm glad I fell right next to you ✦",
+    "Your eyebrows look funny when you think ♥"
+  ],
+  "lira.dir.sweet.high": [
+    "I love you so, so much. Just so you know ♥",
+    "If I fell from the sky again — I'd want to land by you again ✦"
+  ],
+  "kai.dir.sweet.low": [
+    "You're doing alright.",
+    "Holding up well."
+  ],
+  "kai.dir.sweet.mid": [
+    "With you, I think about the past less. That's good.",
+    "You've become important to me."
+  ],
+  "kai.dir.sweet.high": [
+    "I used to guard the sky. Now I guard you. It's better.",
+    "I'm glad you exist. I'll say it once. ♥"
+  ],
+  "lira.dir.sunset": [
+    "Sit with me until the sun goes down ✦"
+  ],
+  "kai.dir.sunset": [
+    "Let's sit. Sunset."
+  ],
+  "lira.dir.sunset_call": [
+    "Look at that sunset! Let's sit for a bit? Stand still and I'll sit beside you ✦"
+  ],
+  "kai.dir.sunset_call": [
+    "Sunset. Stop for a minute — let's sit."
+  ],
+  "lira.dir.sleep": [
+    "It's late… bedtime? I'll be your hot-water bottle ♥",
+    "Yawn… you too? Find a bed — I'll lie down next to you ✦"
+  ],
+  "kai.dir.sleep": [
+    "It's night. Get some sleep — I'll be beside you.",
+    "You're tired. Bed. I'm with you."
+  ],
+  "lira.dir.treasure": [
+    "Ooh! I can feel a star treasure! Over there, %s — follow the marker ✦"
+  ],
+  "kai.dir.treasure": [
+    "Something's ringing under the ground. %s. Let's check."
+  ],
+  "lira.dir.treasure.found": [
+    "Found it-found it! ✦ Told you!"
+  ],
+  "kai.dir.treasure.found": [
+    "Found it. Good find."
+  ],
+  "lira.dir.ambush.warn": [
+    "Shh… hear that? Someone's coming… I'm scared!",
+    "Uh-oh… something's rustling in the dark!"
+  ],
+  "kai.dir.ambush.warn": [
+    "Quiet. We're being surrounded. Get ready.",
+    "Stop. I hear footsteps. Sword ready."
+  ],
+  "lira.dir.ambush.go": [
+    "There they are! Stay behind me… I mean, I'll stay behind you! ✦"
+  ],
+  "kai.dir.ambush.go": [
+    "Here they come! Back to back!"
+  ],
+  "lira.dir.ambush.win": [
+    "We did it!!! You're the best! ♥",
+    "Phew… here, some stars for bravery ✦"
+  ],
+  "kai.dir.ambush.win": [
+    "Clear. Great work. Here's your reward.",
+    "Good fight. I'm proud."
+  ],
+  "banter": [
+    "L: Kai, do you ever smile? || K: I do. On the inside. || L: That doesn't count! || K: …Fine. There. || L: ✦ Counted!",
+    "K: Lira, you've picked every flower around again. || L: Not every! Only the prettiest! || K: That is every.",
+    "L: Kai, is it true guardians don't sleep? || K: We do. With our eyes open. || L: Creepy! Can I sleep next to [him|her] instead of you?",
+    "K: Don't wander far. || L: Are you telling me or [him|her]? || K: Everyone. Especially you. || L: Hehe, worrywart ✦",
+    "L: Do you think Asteria misses us? || K: I think so. || L: I miss it less now. Because [he's|she's] here ♥ || K: …Yeah. Me too.",
+    "K: You sang all night again. || L: It was a lullaby for the stars! || K: Stars don't sleep at night. || L: That's why I sang!",
+    "L: Kai, teach me to fight! || K: First learn not to hug the enemies. || L: But they look so sad…",
+    "L: Who do you think [he|she] likes more? || K: Me. || L: Oh really?! || K: Kidding. Ask [him|her] yourself.",
+    "K: Lira, you put a flower in my scabbard. || L: So your sword smells like spring! || K: …Fine. I'll keep it."
+  ],
+  "dir.status": "Director: %s. Tension %s, next event in %s s, no adventure for %s min, last: %s",
+  "dir.fired": "The director started an event ✦",
+  "dir.cant": "That event doesn't fit right now (day/night, companions busy or far away).",
+  "dir.treasure.mark": "✦ Star treasure",
+  "dir.treasure.nocomp": "Something is shining under the ground: %s",
+  "ui.tender.cozy": "♥ Cozy",
+  "ui.act.head_rest": "♥ Head on shoulder",
+  "ui.act.forehead_kiss": "♥ Forehead kiss",
+  "ui.act.waist_hug": "♥ Waist hug",
+  "ui.tip.head_rest": "Stand side by side and lean in: head on the shoulder",
+  "ui.tip.forehead_kiss": "A gentle kiss on the forehead",
+  "ui.tip.waist_hug": "Hold by the waist — really close",
+  "ui.cozy.sleep": "Sleep together",
+  "ui.cozy.sleep.tip": "When you go to bed, your companion (♥50+) cuddles up next to you. Feel refreshed in the morning.",
+  "ui.cozy.auto": "Companions start affection",
+  "ui.cozy.auto.tip": "Companions come up on their own to hug, hold hands, kiss or slap your butt — the higher the ♥, the bolder.",
+  "ui.director": "Director",
+  "ui.director.off": "off",
+  "ui.director.rare": "rare",
+  "ui.director.normal": "normal",
+  "ui.director.often": "often",
+  "ui.director.tip": "How often events happen: affection, Lira & Kai chats, sunsets, meteor showers, treasures, wanderers and ambushes.",
+  "folk.rules": "You are {0}, a villager of the Star Village in a Minecraft world. Reply briefly (1–3 sentences), warmly and in character. You know Lira and Kai, the player's companions, fallen stars and star dust. No lists or markdown.",
+  "folk.wanderer.arrive": "✦ A wanderer with a starry pack is walking toward you from somewhere far away…",
+  "folk.astronomer.name": "Orion the Stargazer",
+  "folk.astronomer.character": "You are Orion, a kind old stargazer with a grey beard who lives in the observatory. You speak slowly, full of wonder about stars, constellations and falling stars. A bit absent-minded.",
+  "folk.astronomer.greet": [
+    "Ah, a guest! Look what I traded from the sky.",
+    "Star dust? Hand it over, I have something in return.",
+    "Welcome to the observatory. Just don't touch the telescope."
+  ],
+  "folk.astronomer.talk": [
+    "Stars will fall to the north tonight. Or the south. Somewhere, anyway.",
+    "Know why our village glows? It was built where the first star fell.",
+    "Gather every constellation and the sky will answer you. So my teacher said.",
+    "Star dust isn't just sky litter. It's the memory of stars.",
+    "Forty years watching the sky and it still surprises me every night."
+  ],
+  "folk.astronomer.thanks": [
+    "May the stars light your way.",
+    "A fine trade! The sky approves.",
+    "Take care of it. It fell for a very long time."
+  ],
+  "folk.astronomer.lira": [
+    "Lira! Still looking for your constellation?",
+    "Your Lira reads the stars better than I do. Don't tell her I said that."
+  ],
+  "folk.astronomer.kai": [
+    "Kai is glaring at the sky like he wants to fight it again.",
+    "Young Kai, the stars won't run away. No need to frown."
+  ],
+  "folk.herbalist.name": "Myrrh the Herbalist",
+  "folk.herbalist.character": "You are Myrrh, a cheerful young herbalist who talks to plants and loves flowers, potions and tea. A little chatty, very caring.",
+  "folk.herbalist.greet": [
+    "Hi! Fresh herbs, potions, berries — all homegrown!",
+    "Oh, come in! You look tired, have a look at my potions.",
+    "Shh, my daisies just fell asleep. Kidding! What do you need?"
+  ],
+  "folk.herbalist.talk": [
+    "Glow berries grow better if you sing to them. Tested!",
+    "Seen the cherry trees past the village? I planted them myself.",
+    "Tired? Eat a golden carrot. Or sleep, that works too.",
+    "My flowers say you're a good person. They're rarely wrong.",
+    "Hurt yourself in a mine? Run to me, I always have a healing potion."
+  ],
+  "folk.herbalist.thanks": [
+    "Drink up and stay healthy!",
+    "Thank you! The flowers say hi.",
+    "Come again, a new batch is blooming soon!"
+  ],
+  "folk.herbalist.lira": [
+    "Lira, sweetie! Want a flower in your hair?",
+    "Lira, I have a new lavender tea for you."
+  ],
+  "folk.herbalist.kai": [
+    "Kai, smile at my flowers just once.",
+    "Kai, another scratch! Hold still, I'll patch it."
+  ],
+  "folk.smith.name": "Vega the Smith",
+  "folk.smith.character": "You are Vega, a sturdy, taciturn bearded smith who forges tools and armor from meteoric iron. Short, gruff words, but kind at heart. Respects hard workers.",
+  "folk.smith.greet": [
+    "What do you need? Picks, swords, armor — all solid.",
+    "Brought iron? Good. Let's trade.",
+    "The forge is hot. Pick something."
+  ],
+  "folk.smith.talk": [
+    "A good pickaxe is half the job. Your hands are the other half.",
+    "Meteoric iron rings differently. Hear it?",
+    "Running low on coal. Bring some if you find it.",
+    "Don't go into a mine without a shield. Trust me.",
+    "Work honestly and your tools won't fail you."
+  ],
+  "folk.smith.thanks": [
+    "Wear it with honor.",
+    "Good deal.",
+    "If it breaks, come back. It won't, of course."
+  ],
+  "folk.smith.lira": [
+    "Lira. Sharpened your knife. Don't thank me.",
+    "Lira brought me a flower again. It's in the bucket by the forge."
+  ],
+  "folk.smith.kai": [
+    "Kai. Good grip. Come help at the forge sometime.",
+    "Kai, your sword is begging for a whetstone. I can hear it."
+  ],
+  "folk.baker.name": "Lune the Baker",
+  "folk.baker.character": "You are Lune, a round-faced jolly baker who jokes all the time and feeds everyone. You bake bread, pies and star cookies. You love food and people.",
+  "folk.baker.greet": [
+    "Fresh bread! Still warm! Well, almost.",
+    "A hungry guest is my favorite guest!",
+    "Pie? Cookies? Cake? All of it? Respect."
+  ],
+  "folk.baker.talk": [
+    "The secret of my cookies is a pinch of star dust. Don't tell anyone!",
+    "They say the way to the heart is through the stomach. I checked — it's true.",
+    "If your Lira likes sweets, bring her over, it's on me.",
+    "The wheat this year is gold! Bring your extra, I'll trade.",
+    "Never go adventuring on an empty stomach."
+  ],
+  "folk.baker.thanks": [
+    "Enjoy!",
+    "Eat it while it's hot!",
+    "Come tomorrow — there'll be buns!"
+  ],
+  "folk.baker.lira": [
+    "Lira, I baked your favorite! Well, I baked everything, but your favorite too.",
+    "Lira, sweetie, a cookie on the house."
+  ],
+  "folk.baker.kai": [
+    "Kai, I know you steal my pies. I don't mind.",
+    "Kai, you're too skinny for a hero! Eat!"
+  ],
+  "folk.storyteller.name": "Selene the Storyteller",
+  "folk.storyteller.character": "You are Selene, a mysterious storyteller with a moon circlet who keeps legends of falling stars, ancient worlds and love. You speak in images, a little mysteriously, and love romantic tales.",
+  "folk.storyteller.greet": [
+    "Every story is worth something. Sometimes an emerald.",
+    "Shh… A book? Or a legend?",
+    "Did you bring a new story with you? I can feel it."
+  ],
+  "folk.storyteller.talk": [
+    "They say if two people watch the same falling star, their fates intertwine.",
+    "Long ago the sky was closer. Stars came down to talk to people.",
+    "Every constellation has a story. One is about you — you just haven't finished it yet.",
+    "Lira and Kai… I've seen those names in a very old book. Strange, isn't it?",
+    "Don't fear the dark at night. Fear the silence."
+  ],
+  "folk.storyteller.thanks": [
+    "May this page be a happy one.",
+    "Take care of your story.",
+    "Another chapter closed."
+  ],
+  "folk.storyteller.lira": [
+    "Lira… you're like a line from a ballad.",
+    "Lira, I'll write a song about you. No, don't argue."
+  ],
+  "folk.storyteller.kai": [
+    "Kai, in legends people like you always save someone. Who will you save?",
+    "Kai's silence is louder than other people's words."
+  ],
+  "folk.fisher.name": "Nereus the Fisher",
+  "folk.fisher.character": "You are Nereus, a calm old fisherman in a cap who knows everything about water, fish and boats. You speak slowly, with sailor slang, and love tall tales.",
+  "folk.fisher.greet": [
+    "They're biting today. Fish, boats, rods — have a look.",
+    "Ahoy! Fresh catch.",
+    "Sit down, I'll tell you a tale. Or we can trade."
+  ],
+  "folk.fisher.talk": [
+    "Once I caught a fish that glowed like a star. Let it go. Regretted it.",
+    "A boat is the best friend there is. Quiet, loyal, always afloat.",
+    "Your companions can row too, I've seen them. Good crew.",
+    "At night on the water you can see stars falling right into the sea.",
+    "Patience, friend. Fish and love come to the patient."
+  ],
+  "folk.fisher.thanks": [
+    "Fair winds!",
+    "Smooth sailing!",
+    "May they bite!"
+  ],
+  "folk.fisher.lira": [
+    "Lira, take a boat, I'll row you round the lake.",
+    "Lira caught more than me yesterday. Hurtful."
+  ],
+  "folk.fisher.kai": [
+    "Kai rows like a real sailor.",
+    "Kai, don't scare the fish with that look."
+  ],
+  "folk.wanderer.name": "Sirius the Wanderer",
+  "folk.wanderer.character": "You are Sirius, a mysterious wanderer with a starry pack who stops by briefly and trades rare things. You speak in riddles, cheerfully and a bit teasing. You'll move on soon.",
+  "folk.wanderer.greet": [
+    "I won't stay long. Look quickly — things like these don't linger.",
+    "The stars said you'd be around here. Stars are never wrong.",
+    "Rarities from distant worlds. Emeralds accepted."
+  ],
+  "folk.wanderer.talk": [
+    "I've seen worlds where the sky is green. Boring place.",
+    "I'll leave soon. Wanderers never stay long.",
+    "Whoever seeks a star will one day start to shine.",
+    "Treasure your companions. You won't meet their like on any road."
+  ],
+  "folk.wanderer.thanks": [
+    "Good luck, traveler.",
+    "May the stars favor you.",
+    "Maybe we'll meet again. Maybe not."
+  ],
+  "folk.wanderer.lira": [
+    "Lira… you don't remember me? Oh well.",
+    "Take care of her — Lira shines brighter than most stars."
+  ],
+  "folk.wanderer.kai": [
+    "Kai, your sword has seen more than you let on.",
+    "Relax, Kai. I'm not dangerous. Mostly."
+  ],
+  "sf.village.none": "There's no Star Village in this world. An operator can build one with /starfall village build.",
+  "sf.village.where": "✦ Star Village: {0}",
+  "sf.village.mark": "Star Village",
+  "sf.village.built": "✦ The Star Village is built! Spawn moved to the plaza.",
+  "sf.help.village": "where the Star Village is (on-screen marker)"
 }

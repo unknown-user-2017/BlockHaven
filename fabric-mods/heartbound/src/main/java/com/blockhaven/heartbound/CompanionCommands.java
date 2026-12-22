@@ -79,6 +79,25 @@ public final class CompanionCommands {
                         .then(argument("who", StringArgumentType.word()).suggests(PERSONAS).executes(ctx -> gifts(ctx, who(ctx)))))
                 .then(literal("gender").then(argument("g", StringArgumentType.word()).suggests((c, b) -> CommandSource.suggestMatching(List.of("m", "f"), b))
                         .executes(CompanionCommands::gender)))
+                .then(literal("director").executes(ctx -> { msg(ctx, Text.literal(Director.status(ctx.getSource().getPlayerOrThrow())).formatted(Formatting.LIGHT_PURPLE)); return 1; })
+                        .then(literal("event").then(argument("name", StringArgumentType.word())
+                                .suggests((c, b) -> CommandSource.suggestMatching(Director.EVENTS, b))
+                                .executes(ctx -> {
+                                    var p = ctx.getSource().getPlayerOrThrow();
+                                    boolean ok = Director.fire(p, StringArgumentType.getString(ctx, "name"));
+                                    msg(ctx, Text.literal(Lang.tr(p, ok ? "dir.fired" : "dir.cant")).formatted(ok ? Formatting.LIGHT_PURPLE : Formatting.GRAY));
+                                    return ok ? 1 : 0;
+                                })))
+                        .then(literal("mode").then(argument("m", StringArgumentType.word())
+                                .suggests((c, b) -> CommandSource.suggestMatching(List.of("off", "rare", "normal", "often"), b))
+                                .executes(ctx -> {
+                                    String m = StringArgumentType.getString(ctx, "m");
+                                    if (!List.of("off", "rare", "normal", "often").contains(m)) return 0;
+                                    HeartboundConfig.get().director = m;
+                                    HeartboundConfig.save();
+                                    msg(ctx, Text.literal(Director.status(ctx.getSource().getPlayerOrThrow())).formatted(Formatting.LIGHT_PURPLE));
+                                    return 1;
+                                }))))
                 .then(literal("forget").executes(CompanionCommands::forget))
                 .then(literal("dismiss").executes(CompanionCommands::dismiss))
                 .then(literal("affection").requires(s -> s.hasPermissionLevel(2))

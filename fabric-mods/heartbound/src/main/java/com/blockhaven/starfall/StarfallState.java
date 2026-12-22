@@ -23,6 +23,10 @@ public class StarfallState extends PersistentState {
     private final Map<UUID, PlayerData> players = new HashMap<>();
     /** Номер игрового дня, в который идёт звездопад (-1 — нет). */
     public long showerDay = -1;
+    /** Центр звёздной деревни (null — нет). */
+    public net.minecraft.util.math.BlockPos village;
+    /** Пробовали ли строить деревню в этом мире. */
+    public boolean villageTried;
 
     public static final Type<StarfallState> TYPE = new Type<>(StarfallState::new, StarfallState::fromNbt, null);
 
@@ -48,6 +52,8 @@ public class StarfallState extends PersistentState {
         });
         nbt.put("players", list);
         nbt.putLong("showerDay", showerDay);
+        if (village != null) nbt.putLong("village", village.asLong());
+        nbt.putBoolean("villageTried", villageTried);
         return nbt;
     }
 
@@ -63,6 +69,8 @@ public class StarfallState extends PersistentState {
             s.players.put(c.getUuid("id"), d);
         }
         s.showerDay = nbt.contains("showerDay") ? nbt.getLong("showerDay") : -1;
+        if (nbt.contains("village")) s.village = net.minecraft.util.math.BlockPos.fromLong(nbt.getLong("village"));
+        s.villageTried = nbt.getBoolean("villageTried");
         return s;
     }
 }

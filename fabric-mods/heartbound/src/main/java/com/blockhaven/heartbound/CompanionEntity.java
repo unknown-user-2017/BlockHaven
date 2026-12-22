@@ -60,7 +60,8 @@ public class CompanionEntity extends TameableEntity {
             Map.entry("dance", 10), Map.entry("boop", 15), Map.entry("twirl", 20), Map.entry("hug", 25),
             Map.entry("tickle", 30), Map.entry("pat", 35), Map.entry("sit_together", 35), Map.entry("hold", 45),
             Map.entry("stargaze", 45), Map.entry("cheek_kiss", 50), Map.entry("hug_behind", 55),
-            Map.entry("slow_dance", 60), Map.entry("slap", 60), Map.entry("kiss", 70));
+            Map.entry("slow_dance", 60), Map.entry("slap", 60), Map.entry("kiss", 70),
+            Map.entry("head_rest", 50), Map.entry("forehead_kiss", 55), Map.entry("waist_hug", 65));
 
     private final Persona persona;
     /** Мысли, истории, самостоятельность, задания. */
@@ -194,7 +195,7 @@ public class CompanionEntity extends TameableEntity {
 
     /** Цель, которая не работает, пока спутник занят (задание, держит за руку, анимация). */
     private boolean free() {
-        return task == null && getAnim() != Anim.HOLD && animTicks <= 0;
+        return task == null && getAnim() != Anim.HOLD && getAnim() != Anim.CUDDLE && animTicks <= 0 && pendingAct == null;
     }
 
     @Override
@@ -524,8 +525,13 @@ public class CompanionEntity extends TameableEntity {
     }
 
     private void tender(ServerPlayerEntity player, String action) {
+        tender(player, action, false);
+    }
+
+    /** own — спутник сам решил (режиссёр), реплики «init.*». */
+    private void tender(ServerPlayerEntity player, String action, boolean own) {
         int need = ACT_MIN.getOrDefault(action, 0);
-        if (getAffection() < need) {
+        if (!own && getAffection() < need) {
             playAnim(Anim.SHY);
             sayKey(player, "act.shy");
             return;
@@ -546,19 +552,21 @@ public class CompanionEntity extends TameableEntity {
         else if (a == Anim.HOLD) holdStep(player);
         else getLookControl().lookAt(player, 60f, 60f);
         playAnim(a);
-        sayKey(player, "act." + action);
+        sayKey(player, (own ? "init." : "act.") + action);
+        if (own && a == Anim.HOLD) autoHoldTicks = 500 + random.nextInt(300);
         if (action.equals("stargaze")) Quests.onEvent(player, this, "stargaze");
         long now = getWorld().getTime();
         if (now - lastTenderTime > 1200 && !action.equals("wave")) {
             lastTenderTime = now;
             addAffection(switch (action) {
-                case "kiss", "slow_dance" -> 3;
-                case "handshake", "high_five", "boop", "laugh", "slap" -> 1;
+                case "kiss", "slow_dance", "waist_hug" -> 3;
+                case "handshake", "high_five", "boop", "laugh", "slap", "slap_player" -> 1;
                 default -> 2;
             });
         }
         ParticleEffect p = switch (action) {
-            case "kiss", "hug", "hold", "cheek_kiss", "hug_behind", "slow_dance", "sit_together" -> ParticleTypes.HEART;
+            case "kiss", "hug", "hold", "cheek_kiss", "hug_behind", "slow_dance", "sit_together",
+                 "head_rest", "forehead_kiss", "waist_hug", "slap_player" -> ParticleTypes.HEART;
             case "dance", "twirl" -> ParticleTypes.NOTE;
             case "stargaze" -> ParticleTypes.END_ROD;
             case "slap" -> ParticleTypes.ANGRY_VILLAGER;
@@ -567,7 +575,7 @@ public class CompanionEntity extends TameableEntity {
         burst(p, action.equals("kiss") ? 10 : 5);
         var sound = switch (action) {
             case "dance", "twirl", "slow_dance" -> SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value();
-            case "slap", "high_five" -> SoundEvents.ENTITY_PLAYER_ATTACK_WEAK;
+            case "slap", "slap_player", "high_five" -> SoundEvents.ENTITY_PLAYER_ATTACK_WEAK;
             case "tickle", "laugh" -> SoundEvents.ENTITY_ALLAY_AMBIENT_WITHOUT_ITEM;
             default -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
         };
@@ -814,6 +822,9 @@ public class CompanionEntity extends TameableEntity {
         if (getAnim() == Anim.CHEER && animTicks == Anim.CHEER.duration - 1 && isOnGround()) jump();
 
         if (!(getOwner() instanceof ServerPlayerEntity owner)) return;
+        if (cuddleCd > 0) cuddleCd--;
+        if (sleepTick(owner)) return;
+        if (task == null && boatTick(owner)) return;
         if (task != null) {
             if (task.tick()) {
                 task = null;
@@ -834,6 +845,12 @@ public class CompanionEntity extends TameableEntity {
             holdLayout(owner);
         } else if (getAnim().partner && getAnim() != Anim.HOLD && animTicks > 0 && getAnim().distance > 0) {
             getLookControl().lookAt(owner, 60f, 60f);
+        }
+
+        if (pendingAct != null) { pendingTick(owner); return; }
+        if (autoHoldTicks > 0 && --autoHoldTicks == 0 && getAnim() == Anim.HOLD) {
+            playAnim(Anim.NONE);
+            sayKey(owner, "init.holdend");
         }
 
         life.tick(owner);
@@ -882,14 +899,14 @@ public class CompanionEntity extends TameableEntity {
 
         // Живость: сами что-то делают, пока ты рядом
         if (idleCooldown == 0 && dist < 12 * 12 && !waitingForReply && getAnim() == Anim.NONE && !isSitting() && getTarget() == null) {
-            idleCooldown = 800 + random.nextInt(800);
+            // Спокойные мелочи и не чаще раза в 2–4 минуты. Танцуют только по просьбе.
+            idleCooldown = 2400 + random.nextInt(2400);
             boolean night = timeOfDay > 13000 && timeOfDay < 23000;
             int roll = random.nextInt(4);
             if (night && getWorld().isSkyVisible(getBlockPos()) && roll < 2) { playAnim(Anim.SKY); sayKey(owner, "idle.sky"); }
-            else if (roll == 0) { playAnim(Anim.DANCE); sayKey(owner, "idle.dance"); }
             else if (roll == 1) { playAnim(Anim.STRETCH); sayKey(owner, "idle.stretch"); }
             else if (roll == 2 && dist > 4 * 4) { getLookControl().lookAt(owner, 60f, 60f); playAnim(Anim.WAVE); sayKey(owner, "idle.wave"); }
-            else { getLookControl().lookAt(owner, 60f, 60f); sayKey(owner, "greet"); }
+            else getLookControl().lookAt(owner, 60f, 60f);
         }
 
         // Реплики «сами по себе»
@@ -900,6 +917,228 @@ public class CompanionEntity extends TameableEntity {
             else if (timeOfDay > 13000 && timeOfDay < 23000) sayKey(owner, "night");
             else sayKey(owner, talkKey(getAffection()));
         }
+    }
+
+    // ---------------- Сами проявляют нежность ----------------
+
+    private Anim pendingAct;
+    private int pendingTicks, autoHoldTicks, cuddleCd;
+
+    /** Можно ли сейчас подойти к хозяину с нежностью (свободен, на ногах, рядом). */
+    public boolean canInitiate(ServerPlayerEntity owner) {
+        return free() && !isSitting() && !hasVehicle() && !isWaitingForReply() && getAnim() == Anim.NONE && !life.telling()
+                && getWorld() == owner.getWorld() && squaredDistanceTo(owner) < 20 * 20 && !isTouchingWater();
+    }
+
+    /** Хозяин сейчас «свободен» для объятий: стоит на земле, не в бою, не в меню, не спит. */
+    public static boolean ownerFree(ServerPlayerEntity o) {
+        return o.isAlive() && o.isOnGround() && !o.hasVehicle() && !o.isSleeping() && !o.isTouchingWater() && !o.isFallFlying()
+                && !o.isSpectator() && o.hurtTime == 0 && o.currentScreenHandler == o.playerScreenHandler && !o.isUsingItem();
+    }
+
+    /** Спутник сам подходит и делает нежность a. */
+    public boolean initiate(ServerPlayerEntity owner, Anim a) {
+        if (!canInitiate(owner) || !ownerFree(owner)) return false;
+        pendingAct = a;
+        pendingTicks = 320;
+        return true;
+    }
+
+    public Anim pendingAct() { return pendingAct; }
+
+    private void pendingTick(ServerPlayerEntity owner) {
+        if (--pendingTicks <= 0 || getWorld() != owner.getWorld() || squaredDistanceTo(owner) > 32 * 32 || task != null || isSitting()) {
+            pendingAct = null;
+            return;
+        }
+        double d = squaredDistanceTo(owner);
+        if (d > 2.3 * 2.3) {
+            if (pendingTicks % 10 == 0) getNavigation().startMovingTo(owner, 1.15);
+            getLookControl().lookAt(owner, 30f, 30f);
+            return;
+        }
+        if (!ownerFree(owner)) {
+            if (pendingTicks < 200) pendingAct = null; // подождём чуть-чуть, потом передумаем
+            return;
+        }
+        Anim a = pendingAct;
+        pendingAct = null;
+        getNavigation().stop();
+        tender(owner, a.id(), true);
+    }
+
+    // ---------------- Сон в обнимку ----------------
+
+    private Vec3d cuddlePos;
+
+    private boolean sleepTick(ServerPlayerEntity owner) {
+        if (getAnim() == Anim.CUDDLE) {
+            if (!owner.isSleeping() || getSleepingPosition().isEmpty() || owner.getWorld() != getWorld()) {
+                endCuddle(owner);
+            } else if (cuddlePos != null) {
+                setPosition(cuddlePos);
+                setVelocity(Vec3d.ZERO);
+                if (age % 60 == 0) burst(ParticleTypes.HEART, 1);
+            }
+            return true;
+        }
+        if (!owner.isSleeping() || cuddleCd > 0 || task != null || hasVehicle() || owner.getWorld() != getWorld()
+                || squaredDistanceTo(owner) > 24 * 24 || !HeartboundConfig.get().sleepTogether || getAffection() < 50) return false;
+        // в кровать ложится тот, кто ближе сердцем; второй остаётся рядом
+        for (CompanionEntity other : getWorld().getEntitiesByClass(CompanionEntity.class, getBoundingBox().expand(32), o -> o != this && o.isOwner(owner))) {
+            if (other.getAnim() == Anim.CUDDLE || other.getAffection() > getAffection()
+                    || (other.getAffection() == getAffection() && other.getId() < getId())) return false;
+        }
+        startCuddle(owner);
+        return true;
+    }
+
+    private void startCuddle(ServerPlayerEntity owner) {
+        BlockPos bed = owner.getSleepingPosition().orElse(null);
+        if (bed == null) return;
+        var bs = getWorld().getBlockState(bed);
+        if (!bs.contains(net.minecraft.block.HorizontalFacingBlock.FACING)) return;
+        net.minecraft.util.math.Direction f = bs.get(net.minecraft.block.HorizontalFacingBlock.FACING);
+        // справа от игрока, если смотреть на лежащего: ось «вверх × направление к изголовью»
+        Vec3d right = new Vec3d(f.getOffsetZ(), 0, -f.getOffsetX());
+        BlockPos sideBed = bed.add((int) right.x, 0, (int) right.z);
+        double off = getWorld().getBlockState(sideBed).isIn(net.minecraft.registry.tag.BlockTags.BEDS) ? 0.72 : 0.42;
+        cuddlePos = new Vec3d(bed.getX() + 0.5 + right.x * off, bed.getY() + 0.6875, bed.getZ() + 0.5 + right.z * off);
+        if (task != null) { task.cancel(); task = null; dataTracker.set(TASK, ""); }
+        pendingAct = null;
+        setSitting(false);
+        setInSittingPose(false);
+        getNavigation().stop();
+        setTarget(null);
+        setSleepingPosition(bed);
+        setPose(net.minecraft.entity.EntityPose.SLEEPING);
+        setPosition(cuddlePos);
+        setVelocity(Vec3d.ZERO);
+        playAnim(Anim.CUDDLE);
+        burst(ParticleTypes.HEART, 6);
+        sayKey(owner, "sleep.start");
+    }
+
+    private void endCuddle(ServerPlayerEntity owner) {
+        clearSleepingPosition();
+        setPose(net.minecraft.entity.EntityPose.STANDING);
+        cuddlePos = null;
+        cuddleCd = 100;
+        if (owner.getWorld() == getWorld()) teleportNear(owner);
+        long t = getWorld().getTimeOfDay() % 24000L;
+        boolean morning = t < 2000 || t > 23000;
+        playAnim(Anim.STRETCH);
+        if (morning) {
+            sayKey(owner, "sleep.morning");
+            addAffection(2);
+            owner.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.REGENERATION, 600, 0));
+            burst(ParticleTypes.HEART, 5);
+        } else {
+            sayKey(owner, "sleep.woke");
+        }
+    }
+
+    // ---------------- Лодки ----------------
+
+    private static final String STAR_BOAT = "heartbound_star_boat";
+    private int boatCd;
+
+    /** Хозяин в лодке — садимся к нему или плывём рядом на своей звёздной лодке. true — тик занят лодкой. */
+    private boolean boatTick(ServerPlayerEntity owner) {
+        if (boatCd > 0) boatCd--;
+        boolean ownerBoat = owner.getVehicle() instanceof net.minecraft.entity.vehicle.BoatEntity;
+        if (getVehicle() instanceof net.minecraft.entity.vehicle.BoatEntity b) {
+            boolean mine = b.getCommandTags().contains(STAR_BOAT);
+            if (!mine) {
+                // сидим в чужой лодке: хозяин вышел — выходим следом
+                if (b != owner.getVehicle()) {
+                    stopRiding();
+                    if (squaredDistanceTo(owner) > 4 * 4 || isTouchingWater()) teleportNear(owner);
+                    boatCd = 40;
+                }
+                return true;
+            }
+            steerStarBoat(owner, b, ownerBoat);
+            return true;
+        }
+        if (!ownerBoat || isSitting() || getAnim() != Anim.NONE || boatCd > 0 || !HeartboundConfig.get().companionBoats) return false;
+        var ob = (net.minecraft.entity.vehicle.BoatEntity) owner.getVehicle();
+        double d = squaredDistanceTo(owner);
+        // свободное место в лодке хозяина
+        if (d < 10 * 10 && ob.getPassengerList().size() < (ob instanceof net.minecraft.entity.vehicle.ChestBoatEntity ? 1 : 2)) {
+            if (startRiding(ob)) {
+                burst(ParticleTypes.END_ROD, 6);
+                sayKey(owner, "boat.join");
+                return true;
+            }
+        }
+        // места нет — своя лодка
+        if (d > 3.5 * 3.5 || isTouchingWater()) {
+            BlockPos water = findWaterNear(owner.getBlockPos(), 5);
+            if (water == null) return false;
+            var boat = new net.minecraft.entity.vehicle.BoatEntity(getWorld(), water.getX() + 0.5, water.getY() + 0.9, water.getZ() + 0.5);
+            boat.setVariant(persona == Persona.LIRA ? net.minecraft.entity.vehicle.BoatEntity.Type.CHERRY : net.minecraft.entity.vehicle.BoatEntity.Type.DARK_OAK);
+            boat.setYaw(owner.getYaw());
+            boat.addCommandTag(STAR_BOAT);
+            getWorld().spawnEntity(boat);
+            refreshPositionAndAngles(boat.getX(), boat.getY(), boat.getZ(), owner.getYaw(), 0);
+            if (startRiding(boat, true)) {
+                burst(ParticleTypes.END_ROD, 14);
+                getWorld().playSound(null, getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.NEUTRAL, 1f, 1.2f);
+                sayKey(owner, "boat.own");
+            } else {
+                boat.discard();
+                boatCd = 100;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** Ведём свою лодку за хозяином; он вышел на берег — причаливаем, лодка рассыпается звёздами. */
+    private void steerStarBoat(ServerPlayerEntity owner, net.minecraft.entity.vehicle.BoatEntity b, boolean ownerBoat) {
+        Vec3d target = owner.getPos();
+        if (ownerBoat) target = target.add(Vec3d.fromPolar(0, owner.getYaw() + (persona == Persona.LIRA ? 140 : -140)).multiply(2.6));
+        Vec3d to = target.subtract(b.getPos());
+        double dist = Math.sqrt(to.x * to.x + to.z * to.z);
+        boolean onLand = !b.isTouchingWater() && b.isOnGround();
+        if (!ownerBoat && (dist < 3.2 || onLand || owner.squaredDistanceTo(this) > 40 * 40)) {
+            stopRiding();
+            burst(ParticleTypes.END_ROD, 12);
+            b.discard();
+            if (squaredDistanceTo(owner) > 6 * 6 || isTouchingWater()) teleportNear(owner);
+            boatCd = 60;
+            return;
+        }
+        if (dist > 48) { // совсем отстала — догоняем «звёздным прыжком»
+            BlockPos w = findWaterNear(owner.getBlockPos(), 6);
+            if (w != null) b.refreshPositionAndAngles(w.getX() + 0.5, w.getY() + 0.9, w.getZ() + 0.5, owner.getYaw(), 0);
+            return;
+        }
+        float want = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+        float yaw = b.getYaw() + net.minecraft.util.math.MathHelper.clamp(net.minecraft.util.math.MathHelper.wrapDegrees(want - b.getYaw()), -6f, 6f);
+        b.setYaw(yaw);
+        setYaw(yaw);
+        setBodyYaw(yaw);
+        if (dist > 2.5) {
+            double push = dist > 10 ? 0.055 : 0.035;
+            float turn = Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(want - yaw));
+            if (turn < 60) b.setVelocity(b.getVelocity().add(Vec3d.fromPolar(0, yaw).multiply(push)));
+        }
+    }
+
+    @Nullable
+    private BlockPos findWaterNear(BlockPos c, int r) {
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.iterate(c.add(-r, -2, -r), c.add(r, 1, r))) {
+            if (!getWorld().getFluidState(p).isIn(net.minecraft.registry.tag.FluidTags.WATER)) continue;
+            if (!getWorld().getBlockState(p.up()).isAir()) continue;
+            if (!getWorld().getEntitiesByClass(net.minecraft.entity.vehicle.BoatEntity.class, new net.minecraft.util.math.Box(p).expand(0.8, 1, 0.8), e -> true).isEmpty()) continue;
+            double dd = p.getSquaredDistance(c);
+            if (dd < bd && dd > 2) { bd = dd; best = p.toImmutable(); }
+        }
+        return best;
     }
 
     public static String talkKey(int a) {
@@ -955,7 +1194,7 @@ public class CompanionEntity extends TameableEntity {
 
     @Override
     public boolean shouldTryTeleportToOwner() {
-        return task == null && getAnim() != Anim.HOLD && super.shouldTryTeleportToOwner();
+        return task == null && getAnim() != Anim.HOLD && getAnim() != Anim.CUDDLE && pendingAct == null && !hasVehicle() && super.shouldTryTeleportToOwner();
     }
 
     public void equipDefaultGear() {

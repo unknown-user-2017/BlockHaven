@@ -53,6 +53,12 @@ public class TestHarness implements ModInitializer {
     private BlockPos starPos;
     private Vec3d swimStart;
     private BlockPos swimPool;
+    private BlockPos bedPos, villageC, boatPool;
+    private net.minecraft.entity.vehicle.BoatEntity testBoat;
+
+    private List<CompanionEntity> allComp() {
+        return world.getEntitiesByClass(CompanionEntity.class, p.getBoundingBox().expand(96), c -> c.isOwner(p));
+    }
     private BlockPos O;
     private int mark;
 
@@ -96,6 +102,8 @@ public class TestHarness implements ModInitializer {
     @Override
     public void onInitialize() {
         if (net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() != net.fabricmc.api.EnvType.SERVER) return;
+        // авто-деревню строим отдельным шагом в конце, чтобы не мешала остальным проверкам
+        ServerLifecycleEvents.SERVER_STARTING.register(s -> com.blockhaven.starfall.StarfallConfig.get().starVillage = false);
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s;
             world = s.getOverworld();
@@ -103,6 +111,7 @@ public class TestHarness implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> {
             if (steps.isEmpty() || server == null) return;
+            if (p != null && !p.isRemoved()) com.blockhaven.heartbound.Director.tickLines(p);
             if (wait > 0) { wait--; return; }
             Step st = steps.poll();
             LOG.info("=== {} ===", st.name());
@@ -497,6 +506,122 @@ public class TestHarness implements ModInitializer {
             p.refreshPositionAndAngles(base.getX() + 0.5, ground(0, 0).getY(), base.getZ() + 0.5, 0, 0);
         });
 
+
+        // ================= 3.1: лодки, сон в обнимку, режиссёр =================
+        step(1, "3.1: лодка", () -> {
+            for (CompanionEntity c : allComp()) {
+                Companions.action(p, c.getId(), "stop", "");
+                Companions.action(p, c.getId(), "follow", "");
+                c.setAffection(60);
+                c.playAnim(Anim.NONE);
+            }
+            BlockPos top = ground(-14, 14);
+            for (BlockPos q : BlockPos.iterate(top.add(-1, -4, -4), top.add(14, -4, 4))) world.setBlockState(q, Blocks.STONE.getDefaultState());
+            for (BlockPos q : BlockPos.iterate(top.add(-1, -3, -4), top.add(14, 4, 4))) world.setBlockState(q, Blocks.AIR.getDefaultState());
+            for (BlockPos q : BlockPos.iterate(top.add(0, -3, -3), top.add(13, -1, 3))) world.setBlockState(q, Blocks.WATER.getDefaultState());
+            boatPool = top;
+            testBoat = new net.minecraft.entity.vehicle.BoatEntity(world, top.getX() + 6.5, top.getY() - 0.1, top.getZ() + 0.5);
+            check("лодка на воде", world.spawnEntity(testBoat));
+            p.refreshPositionAndAngles(top.getX() + 6.5, top.getY(), top.getZ() + 0.5, 90, 0);
+            for (CompanionEntity c : allComp()) c.refreshPositionAndAngles(top.getX() - 0.5, top.getY() - 3, top.getZ() + 0.5, 0, 0);
+            mark = p.messages.size();
+            boolean ok = p.startRiding(testBoat, true);
+            LOG.info("ride: ok={} vehicle={} removed={} passengers={}", ok, p.getVehicle(), testBoat.isRemoved(), testBoat.getPassengerList());
+            check("игрок сел в лодку", p.getVehicle() == testBoat);
+        });
+        step(40, "3.1: спутник в лодке", () -> {
+            var cs = allComp();
+            long inMine = cs.stream().filter(c -> c.getVehicle() == testBoat).count();
+            long own = cs.stream().filter(c -> c.getVehicle() instanceof net.minecraft.entity.vehicle.BoatEntity b && b != testBoat).count();
+            check("один спутник сел в лодку к игроку (" + inMine + ")", inMine == 1);
+            if (cs.size() > 1) check("второму не хватило места — своя звёздная лодка (" + own + ")", own == 1);
+            check("спутник сказал про лодку", p.messages.subList(mark, p.messages.size()).stream().anyMatch(m -> m.startsWith("[♥")));
+        });
+        step(1, "3.1: игрок вышел на берег", () -> {
+            p.stopRiding();
+            p.refreshPositionAndAngles(base.getX() + 0.5, ground(0, 0).getY(), base.getZ() + 0.5, 0, 0);
+        });
+        step(40, "3.1: спутники вышли из лодок", () -> {
+            check("никто не остался в лодке", allComp().stream().noneMatch(c -> c.hasVehicle()));
+            check("звёздные лодки исчезли", world.getEntitiesByClass(net.minecraft.entity.vehicle.BoatEntity.class, new Box(boatPool).expand(40),
+                    b -> b.getCommandTags().contains("heartbound_star_boat")).isEmpty());
+            testBoat.discard();
+        });
+        step(1, "3.1: ночь", () -> world.setTimeOfDay(18000));
+        step(5, "3.1: сон в обнимку", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            l.setAffection(80);
+            allComp().stream().filter(c -> c != l).forEach(c -> c.setAffection(55));
+            world.setTimeOfDay(18000);
+            p.changeGameMode(GameMode.CREATIVE);
+            BlockPos b = ground(5, 6);
+            world.setBlockState(b.add(0, 0, -1), Blocks.RED_BED.getDefaultState().with(net.minecraft.block.BedBlock.FACING, Direction.SOUTH)
+                    .with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.FOOT));
+            world.setBlockState(b, Blocks.RED_BED.getDefaultState().with(net.minecraft.block.BedBlock.FACING, Direction.SOUTH)
+                    .with(net.minecraft.block.BedBlock.PART, net.minecraft.block.enums.BedPart.HEAD));
+            bedPos = b;
+            for (CompanionEntity c : allComp()) { c.playAnim(Anim.NONE); c.refreshPositionAndAngles(b.getX() + 2.5, b.getY(), b.getZ() + 0.5, 0, 0); }
+            p.refreshPositionAndAngles(b.getX() + 0.5, b.getY(), b.getZ() + 1.5, 0, 0);
+            var r = p.trySleep(b);
+            check("игрок лёг спать (" + r.left().map(Object::toString).orElse("ok") + ")", p.isSleeping());
+        });
+        step(20, "3.1: легла рядом", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("Лира (больше любви) обнимает во сне", l.getAnim() == Anim.CUDDLE && l.getPose() == net.minecraft.entity.EntityPose.SLEEPING);
+            check("рядом с кроватью", l.getPos().distanceTo(Vec3d.ofCenter(bedPos)) < 1.3);
+            check("второй спутник не лезет в кровать", allComp().stream().filter(c -> c != l).noneMatch(c -> c.getAnim() == Anim.CUDDLE));
+            world.setTimeOfDay(23500);
+            p.wakeUp(false, true);
+        });
+        step(10, "3.1: утро", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("проснулась и встала", l.getAnim() != Anim.CUDDLE && l.getPose() == net.minecraft.entity.EntityPose.STANDING && l.getSleepingPosition().isEmpty());
+            check("утренний бонус: регенерация", p.hasStatusEffect(StatusEffects.REGENERATION));
+            p.changeGameMode(GameMode.SURVIVAL);
+            world.setTimeOfDay(1000);
+            world.setBlockState(bedPos, Blocks.AIR.getDefaultState());
+            world.setBlockState(bedPos.add(0, 0, -1), Blocks.AIR.getDefaultState());
+            p.refreshPositionAndAngles(base.getX() + 0.5, ground(0, 0).getY(), base.getZ() + 0.5, 0, 0);
+            for (CompanionEntity c : allComp()) { c.playAnim(Anim.NONE); c.refreshPositionAndAngles(base.getX() + 6.5, ground(6, 0).getY(), base.getZ() + 0.5, 0, 0); }
+        });
+        step(30, "3.1: сама подходит", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            l.playAnim(Anim.NONE);
+            p.setVelocity(Vec3d.ZERO);
+            p.setOnGround(true);
+            check("Лира может подойти сама", l.canInitiate(p));
+            check("Лира идёт обнять", l.initiate(p, Anim.HUG));
+        });
+        step(60, "3.1: обняла", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            check("дошла и обняла (" + l.getAnim() + ", pending=" + l.pendingAct() + ")", l.pendingAct() == null && (l.getAnim() == Anim.HUG || l.distanceTo(p) < 3.2));
+        });
+        step(140, "3.1: режиссёр", () -> {
+            for (CompanionEntity c : allComp()) { c.playAnim(Anim.NONE); Companions.action(p, c.getId(), "stop", ""); }
+            cmd("companion director");
+            check("статус режиссёра", p.saw("Режиссёр") || p.saw("режиссёр"));
+            mark = p.messages.size();
+            String why = allComp().stream().map(c -> c.getPersona() + ":wait=" + c.isWaitingForReply() + ",busy=" + c.isBusy() + ",d=" + (int) c.distanceTo(p)).toList().toString();
+            check("режиссёр: перепалка " + why, com.blockhaven.heartbound.Director.fire(p, "banter"));
+        });
+        step(260, "3.1: перепалка идёт", () -> {
+            check("реплики перепалки в чате (" + (p.messages.size() - mark) + ")", p.messages.size() - mark >= 2);
+            check("режиссёр: клад", com.blockhaven.heartbound.Director.fire(p, "treasure"));
+            BlockPos t = com.blockhaven.heartbound.Director.treasureOf(p);
+            check("клад зарыт в сундук", t != null && world.getBlockEntity(t) instanceof net.minecraft.inventory.Inventory inv && !inv.isEmpty());
+        });
+        step(60, "3.1: режиссёр: романтика", () -> {
+            for (CompanionEntity c : allComp()) { c.setAffection(90); c.playAnim(Anim.NONE); }
+            p.setOnGround(true);
+            check("режиссёр запустил нежность", com.blockhaven.heartbound.Director.fire(p, "romance"));
+            check("кто-то идёт с нежностью", allComp().stream().anyMatch(c -> c.pendingAct() != null || c.getAnim() != Anim.NONE));
+        });
+        step(100, "3.1: режиссёр: команда события", () -> {
+            cmd("companion director event wisps");
+            check("команда запуска события", p.saw("Режиссёр") || p.saw("событие") || p.saw("✦"));
+            check("сервер жив после событий", server.isRunning());
+        });
+
         // ================= SURVIVAL BUDDY =================
         step(1, "buddy: команды", () -> {
             cmd("sb help");
@@ -631,6 +756,80 @@ public class TestHarness implements ModInitializer {
         });
         step(45, "starfall: амулет", () -> check("амулет даёт ночное зрение ночью", p.hasStatusEffect(StatusEffects.NIGHT_VISION)));
         step(200, "starfall: звездопад работает без ошибок", () -> check("сервер жив после звездопада", server.isRunning()));
+
+
+        // ================= 3.1: звёздная деревня и жители =================
+        step(1, "3.1: деревня строится", () -> {
+            for (CompanionEntity c : allComp()) Companions.action(p, c.getId(), "sit", "");
+            long t0 = System.currentTimeMillis();
+            villageC = com.blockhaven.starfall.village.VillageContent.buildAt(world, base);
+            LOG.info("деревня за {} мс", System.currentTimeMillis() - t0);
+            check("деревня построена", villageC != null);
+            check("центр сохранён", villageC.equals(StarfallState.get(server).village));
+            check("режиссёр знает о деревне", villageC.equals(com.blockhaven.heartbound.Director.villageCenter.apply(server)));
+            check("точка появления на площади", world.getSpawnPos().isWithinDistance(villageC, 8));
+            int chests = com.blockhaven.starfall.village.StarVillage.countFilledContainers(world, villageC);
+            check("сундуков с припасами ≥ 18 (" + chests + ")", chests >= 18);
+            var folk = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(40), e -> true);
+            check("жителей 6 (" + folk.size() + ")", folk.size() == 6);
+            check("все разные", folk.stream().map(e -> e.getKind()).distinct().count() == 6);
+            check("фонтан и кристалл на площади", world.getBlockState(villageC.up(2)).isOf(Blocks.AMETHYST_BLOCK));
+        });
+        step(40, "3.1: торговля", () -> {
+            var smith = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(40),
+                    e -> e.getKind() == com.blockhaven.starfall.village.Folk.SMITH).stream().findFirst().orElseThrow();
+            p.refreshPositionAndAngles(smith.getX() + 1.5, smith.getY(), smith.getZ(), 90, 0);
+            p.setSneaking(false);
+            smith.interactMob(p, Hand.MAIN_HAND);
+            // FakePlayer не открывает окна — окно торговли собираем сами, как это сделал бы клиент
+            check("торговля началась", smith.getCustomer() == p);
+            var tradeUi = new net.minecraft.screen.MerchantScreenHandler(1, p.getInventory(), smith);
+            check("товаров ≥ 10 (" + smith.getOffers().size() + ")", smith.getOffers().size() >= 10);
+            check("поздоровался", p.saw("Кузнец Вега"));
+            {
+                var h = tradeUi;
+                h.getSlot(0).setStack(new ItemStack(Items.EMERALD, 20));
+                h.onContentChanged(h.getSlot(0).inventory);
+                ItemStack out = h.getSlot(2).getStack().copy();
+                if (!out.isEmpty()) h.getSlot(2).onTakeItem(p, out);
+                check("купил у кузнеца: " + out, out.isOf(Items.IRON_PICKAXE));
+                check("изумруды списаны", h.getSlot(0).getStack().getCount() == 16);
+                smith.setCustomer(null);
+            }
+        });
+        step(5, "3.1: поболтать", () -> {
+            var herb = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(40),
+                    e -> e.getKind() == com.blockhaven.starfall.village.Folk.HERBALIST).stream().findFirst().orElseThrow();
+            p.refreshPositionAndAngles(herb.getX() + 1.5, herb.getY(), herb.getZ(), 90, 0);
+            p.setSneaking(true);
+            mark = p.messages.size();
+            herb.interactMob(p, Hand.MAIN_HAND);
+            p.setSneaking(false);
+            check("Shift+ПКМ — разговор без торговли", herb.getCustomer() == null && !herb.getSpeech().isEmpty() && p.messages.size() > mark);
+            check("Мирра в чат пишет", p.saw("Травница Мирра"));
+            check("житель понимает обращение в чате", com.blockhaven.starfall.village.StarFolkEntity.onChat(p, "Мирра, как дела?"));
+            check("обычный чат не перехватывается", !com.blockhaven.starfall.village.StarFolkEntity.onChat(p, "как дела, Лира?"));
+        });
+        step(40, "3.1: житель ответил через Ollama", () -> check("ответ мок-Олламы от Мирры", p.messages.stream().anyMatch(m -> m.contains("Мирра") && m.contains("Мок-ответ"))));
+        step(1, "3.1: странник", () -> {
+            p.refreshPositionAndAngles(villageC.getX() + 0.5, villageC.getY(), villageC.getZ() + 12.5, 0, 0);
+            check("режиссёр позвал странника", com.blockhaven.heartbound.Director.fire(p, "wanderer"));
+            check("странник пришёл", !world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, p.getBoundingBox().expand(30),
+                    e -> e.getKind() == com.blockhaven.starfall.village.Folk.WANDERER).isEmpty());
+            check("второй странник не приходит", !com.blockhaven.heartbound.Director.fire(p, "wanderer"));
+        });
+        step(200, "3.1: монстры не обижают жителей", () -> {
+            check("странник ходит без ошибок", server.isRunning());
+            var f = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(40), e -> true).get(0);
+            var z = net.minecraft.entity.EntityType.ZOMBIE.create(world);
+            z.refreshPositionAndAngles(f.getX(), f.getY(), f.getZ(), 0, 0);
+            world.spawnEntity(z);
+            float hp = f.getHealth();
+            f.damage(world.getDamageSources().mobAttack(z), 5f);
+            check("удар зомби не прошёл", f.getHealth() == hp);
+            z.discard();
+            check("засада не устраивается в деревне", !com.blockhaven.heartbound.Director.fire(p, "ambush"));
+        });
 
         step(1, "итог", () -> {
             long fails = results.stream().filter(r -> r.startsWith("FAIL")).count();

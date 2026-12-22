@@ -6,5 +6,6 @@
   "item.starfall.celestial_amulet": "Celestial Amulet",
   "block.starfall.fallen_star": "Fallen Star",
   "block.starfall.star_altar": "Star Altar",
-  "item.starfall.star_journal": "Star Journal"
+  "item.starfall.star_journal": "Star Journal",
+  "entity.starfall.star_folk": "Star Folk"
 }

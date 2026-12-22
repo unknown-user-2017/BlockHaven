@@ -17,6 +17,8 @@ public class StarfallClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockEntityRendererFactories.register(ModContent.FALLEN_STAR_ENTITY, FallenStarRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
+                com.blockhaven.starfall.village.VillageContent.STAR_FOLK, StarFolkRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(SfNet.SyncPayload.ID, (p, ctx) -> {
             constellations = p.constellations();
             starsFound = p.starsFound();

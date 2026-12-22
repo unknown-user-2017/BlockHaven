@@ -48,6 +48,7 @@ public final class CompanionTalk {
     public static void onChat(ServerPlayerEntity player, String raw) {
         String text = raw.trim();
         if (text.isEmpty()) return;
+        if (com.blockhaven.starfall.village.StarFolkEntity.onChat(player, text)) return;
         String lower = text.toLowerCase(Locale.ROOT);
         CompanionEntity target = null;
         String body = text;

@@ -27,6 +27,8 @@ public class StarfallConfig {
     public boolean scorchedGround = true;
     /** Выдавать «Дневник астронома» при первом входе. */
     public boolean giveBookOnJoin = true;
+    /** Строить звёздную деревню на месте появления в новом мире. */
+    public boolean starVillage = true;
 
     private static StarfallConfig instance;
 

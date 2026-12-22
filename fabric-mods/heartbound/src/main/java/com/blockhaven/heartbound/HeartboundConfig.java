@@ -57,6 +57,16 @@ public class HeartboundConfig {
     public boolean voiceThoughts = true;
     /** Тон голоса: 1 — как есть, больше — выше и звонче (темп речи не меняется). */
     public double liraPitch = 1.14;
+    /** Спутники садятся в лодку к игроку или плывут рядом на своей. */
+    public boolean companionBoats = true;
+    /** Спутник ложится рядом, когда ты спишь (с ♥50). */
+    public boolean sleepTogether = true;
+    /** Сами подходят обнять, поцеловать, взять за руку… (решает «режиссёр»). */
+    public boolean autoRomance = true;
+    /** Режиссёр событий: off | rare | normal | often. */
+    public String director = "normal";
+    /** Режиссёр может устроить засаду мобов (с наградой). */
+    public boolean directorDanger = true;
     public double kaiPitch = 1.0;
     /** Голоса Piper (файлы .onnx); пусто — по умолчанию для языка. */
     public String liraVoice = "";

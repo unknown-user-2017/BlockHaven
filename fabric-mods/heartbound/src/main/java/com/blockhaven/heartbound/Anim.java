@@ -34,7 +34,15 @@ public enum Anim {
     LAUGH(44, false, 0, Layout.NONE, Cam.NONE),
     BOW(36, false, 0, Layout.NONE, Cam.NONE),
     POINT(50, false, 0, Layout.NONE, Cam.NONE),
-    HUG_BEHIND(80, true, 0.45, Layout.BACK, Cam.SIDE);
+    HUG_BEHIND(80, true, 0.45, Layout.BACK, Cam.SIDE),
+    /** Спутник сам шлёпает игрока (стоит сзади). */
+    SLAP_PLAYER(64, true, 0.72, Layout.BACK, Cam.SIDE),
+    FOREHEAD_KISS(70, true, 0.62, Layout.FACE, Cam.SIDE),
+    /** Голову на плечо — стоят рядом. */
+    HEAD_REST(160, true, 0.55, Layout.BESIDE, Cam.FRONT),
+    WAIST_HUG(100, true, 0.5, Layout.FACE, Cam.ORBIT),
+    /** Спят в обнимку (поза лёжа; длится, пока игрок спит). */
+    CUDDLE(0, false, 0, Layout.NONE, Cam.NONE);
 
     /** Как встать относительно игрока. */
     public enum Layout {

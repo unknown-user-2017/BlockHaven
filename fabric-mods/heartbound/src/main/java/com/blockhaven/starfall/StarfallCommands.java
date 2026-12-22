@@ -26,7 +26,14 @@ public final class StarfallCommands {
                 .then(literal("book").executes(StarfallCommands::journal))
                 .then(literal("journal").executes(StarfallCommands::journal))
                 .then(literal("meteor").requires(s -> s.hasPermissionLevel(2)).executes(StarfallCommands::meteor))
-                .then(literal("shower").requires(s -> s.hasPermissionLevel(2)).executes(StarfallCommands::shower)));
+                .then(literal("shower").requires(s -> s.hasPermissionLevel(2)).executes(StarfallCommands::shower))
+                .then(literal("village").executes(StarfallCommands::villageInfo)
+                        .then(literal("build").requires(s -> s.hasPermissionLevel(2)).executes(StarfallCommands::villageBuild)))
+                .then(literal("folk").requires(s -> s.hasPermissionLevel(2))
+                        .then(com.mojang.brigadier.builder.RequiredArgumentBuilder.<ServerCommandSource, String>argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.command.CommandSource.suggestMatching(
+                                        java.util.Arrays.stream(com.blockhaven.starfall.village.Folk.values()).map(com.blockhaven.starfall.village.Folk::id), b))
+                                .executes(StarfallCommands::folk))));
     }
 
     private static void msg(CommandContext<ServerCommandSource> ctx, Text t) {
@@ -50,6 +57,7 @@ public final class StarfallCommands {
         msg(ctx, line("/starfall recipes", tr(ctx, "sf.help.recipes")));
         msg(ctx, line("/starfall meteor", tr(ctx, "sf.help.meteor")));
         msg(ctx, line("/starfall shower", tr(ctx, "sf.help.shower")));
+        msg(ctx, line("/starfall village", tr(ctx, "sf.help.village")));
         showProgress(ctx.getSource().getPlayerOrThrow());
         return 1;
     }
@@ -127,6 +135,35 @@ public final class StarfallCommands {
         long day = server.getOverworld().getTimeOfDay() / 24000L;
         MeteorManager.startShower(server, day);
         msg(ctx, Text.literal(tr(ctx, "sf.shower.cmd")).formatted(Formatting.GRAY));
+        return 1;
+    }
+
+    private static int villageInfo(com.mojang.brigadier.context.CommandContext<ServerCommandSource> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p = ctx.getSource().getPlayerOrThrow();
+        var c = StarfallState.get(p.getServer()).village;
+        if (c == null) {
+            p.sendMessage(Text.literal(Lang.tr(p, "sf.village.none")).formatted(Formatting.GRAY), false);
+            return 0;
+        }
+        p.sendMessage(Text.literal(Lang.tr(p, "sf.village.where", com.blockhaven.heartbound.Locator.where(Lang.of(p), p.getBlockPos(), c, false))).formatted(Formatting.LIGHT_PURPLE), false);
+        com.blockhaven.heartbound.Locator.mark(p, Lang.tr(p, "sf.village.mark"), c, "village");
+        return 1;
+    }
+
+    private static int villageBuild(com.mojang.brigadier.context.CommandContext<ServerCommandSource> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p = ctx.getSource().getPlayerOrThrow();
+        var c = com.blockhaven.starfall.village.VillageContent.buildAt(p.getServerWorld(), p.getBlockPos());
+        p.teleport(p.getServerWorld(), c.getX() + 0.5, c.getY(), c.getZ() + 5.5, 180f, 10f);
+        p.sendMessage(Text.literal(Lang.tr(p, "sf.village.built")).formatted(Formatting.LIGHT_PURPLE), false);
+        return 1;
+    }
+
+    private static int folk(com.mojang.brigadier.context.CommandContext<ServerCommandSource> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p = ctx.getSource().getPlayerOrThrow();
+        var f = com.blockhaven.starfall.village.Folk.byName(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "kind"));
+        if (f == null) return 0;
+        var at = net.minecraft.util.math.BlockPos.ofFloored(p.getPos().add(p.getRotationVector().multiply(2)));
+        com.blockhaven.starfall.village.StarFolkEntity.spawn(p.getServerWorld(), f, at, at);
         return 1;
     }
 }

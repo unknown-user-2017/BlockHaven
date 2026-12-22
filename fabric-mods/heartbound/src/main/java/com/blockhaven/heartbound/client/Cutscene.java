@@ -64,8 +64,12 @@ public final class Cutscene {
             skipSent = false;
             if (!continuing) side = chooseSide(mc, found);
         } else if (found == null && active != null) {
+            // Сцена кончилась. Если камера уже сама вернулась к игроку (сцена доиграла до конца),
+            // второй «выезд» не нужен — иначе камера на миг прыгает обратно в кат-сцену.
+            float w = weight(1f);
             active = null;
-            outTicks = (int) (BLEND * 20);
+            outTicks = w <= 0.02f ? 0 : Math.max(1, Math.round(BLEND * 20 * w));
+            if (outTicks == 0) lastCam = null;
         }
         if (outTicks > 0 && active == null) outTicks--;
 
