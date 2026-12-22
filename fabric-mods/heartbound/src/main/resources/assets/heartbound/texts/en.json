@@ -1575,5 +1575,10 @@
     "4 dust → a shard. At night, right-click the altar with a shard to light a constellation (7 total).",
     "Lit constellations shine in the night sky. All seven open the Star Bridge."
   ],
-  "ui.voice.dlkaifallback": "Lira's voice is ready ✔ Kai's male voice didn't download (huggingface.co is needed) — for now Kai uses her voice, pitched lower. Press \"Download voices\" to try again."
+  "ui.voice.dlkaifallback": "Lira's voice is ready ✔ Kai's male voice didn't download (huggingface.co is needed) — for now Kai uses her voice, pitched lower. Press \"Download voices\" to try again.",
+  "ui.voice.pitch.lira": "Lira's pitch: %s",
+  "ui.voice.pitch.kai": "Kai's pitch: %s",
+  "ui.voice.pitch.tip": "Higher sounds brighter and younger, lower sounds deeper. Speaking speed stays the same. Press \"▶ Voice\" to listen.",
+  "prompt.langremind": "(Answer only in English, no other languages or characters.)",
+  "prompt.langfix": "You didn't answer in English. Repeat your answer briefly, in English only."
 }

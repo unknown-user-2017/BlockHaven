@@ -78,6 +78,7 @@ public final class CompanionAnimator {
 
     /** Поза спутника. Вызывается после ванильного setAngles. */
     public static void pose(PlayerEntityModel<?> m, CompanionEntity e, float ageF, float limbDistance) {
+        calmHead(m);
         Layer prev = prev(e, ageF, false);
         Layer main = main(e, ageF, false);
         Layer g = gesture(e, ageF, limbDistance);
@@ -87,6 +88,18 @@ public final class CompanionAnimator {
         if (prev.clip != null) Clips.apply(m, prev.clip, prev.t, prev.w);
         if (main.clip != null) Clips.apply(m, main.clip, main.t, main.w);
         Clips.syncLayers(m);
+    }
+
+    /**
+     * Поворот головы относительно тела бывает «лишними оборотами» (725° вместо 5°): при плавном переходе
+     * в анимацию голова прокручивалась бы целиком. Сводим к −180…180 и ограничиваем, как у человека.
+     */
+    private static void calmHead(PlayerEntityModel<?> m) {
+        float y = net.minecraft.util.math.MathHelper.wrapDegrees(m.head.yaw * net.minecraft.util.math.MathHelper.DEGREES_PER_RADIAN);
+        y = net.minecraft.util.math.MathHelper.clamp(y, -75f, 75f);
+        m.head.yaw = y * net.minecraft.util.math.MathHelper.RADIANS_PER_DEGREE;
+        m.head.pitch = net.minecraft.util.math.MathHelper.clamp(m.head.pitch, -1.4f, 1.4f);
+        m.hat.copyTransform(m.head);
     }
 
     /** Наклоны всего тела спутника. */
@@ -108,6 +121,7 @@ public final class CompanionAnimator {
 
     /** Поза игрока-партнёра. ageF — время спутника. */
     public static void partnerPose(PlayerEntityModel<?> m, CompanionEntity e, float ageF) {
+        calmHead(m);
         Layer prev = prev(e, ageF, true);
         Layer main = main(e, ageF, true);
         if (prev.clip != null) Clips.apply(m, prev.clip, prev.t, prev.w);

@@ -58,6 +58,12 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
     @Override
     protected void setupTransforms(CompanionEntity entity, MatrixStack matrices, float animationProgress, float bodyYaw, float tickDelta, float scale) {
         super.setupTransforms(entity, matrices, animationProgress, bodyYaw, tickDelta, scale);
+        float swim = MathHelper.lerp(tickDelta, entity.clientSwimPrev, entity.clientSwim);
+        if (swim > 0) {
+            // как игрок вплавь: тело ложится на воду
+            matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(-85f * swim));
+            matrices.translate(0.0f, -1.0f * swim, 0.3f * swim);
+        }
         CompanionAnimator.root(matrices, entity, entity.age + tickDelta, entity.limbAnimator.getSpeed(tickDelta));
     }
 
@@ -126,6 +132,8 @@ public class CompanionRenderer extends BipedEntityRenderer<CompanionEntity, Play
         public void setAngles(CompanionEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
             this.riding = entity.isInSittingPose();
             Clips.resetPivots(this);
+            float ticks = animationProgress - entity.age;
+            this.leaningPitch = MathHelper.lerp(MathHelper.clamp(ticks, 0f, 1f), entity.clientSwimPrev, entity.clientSwim); // гребки руками
             super.setAngles(entity, limbAngle, limbDistance, animationProgress, headYaw, headPitch);
             CompanionAnimator.pose(this, entity, animationProgress, limbDistance);
         }

@@ -53,6 +53,9 @@ public class VoiceSettingsScreen extends Screen {
             @Override protected void applyValue() { cfg.voiceSpeed = Math.round((0.5 + value * 1.5) * 20) / 20.0; HeartboundConfig.save(); }
         });
         y += 24;
+        pitchSlider(l, y, "ui.voice.pitch.lira", cfg.liraPitch, v -> cfg.liraPitch = v);
+        pitchSlider(r, y, "ui.voice.pitch.kai", cfg.kaiPitch, v -> cfg.kaiPitch = v);
+        y += 24;
         String lang = Lang.client();
         addDrawableChild(ButtonWidget.builder(Text.literal("▶ " + Lang.ui("ui.voice.test", Persona.LIRA.name(lang))), b -> Voice.test(Persona.LIRA))
                 .dimensions(l, y, 150, 20).build());
@@ -71,6 +74,20 @@ public class VoiceSettingsScreen extends Screen {
                 .build(l, y, 150, 20, Text.literal(Lang.ui("ui.voice.autodl")), (b, v) -> { cfg.voiceDownload = v; HeartboundConfig.save(); }));
         addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.done")), b -> close())
                 .dimensions(r, y, 150, 20).build());
+    }
+
+    private static final double PMIN = 0.8, PMAX = 1.35;
+
+    private void pitchSlider(int x, int y, String key, double cur, java.util.function.DoubleConsumer set) {
+        addDrawableChild(new SliderWidget(x, y, 150, 20, Text.empty(), (cur - PMIN) / (PMAX - PMIN)) {
+            { updateMessage(); }
+            private double v() { return Math.round((PMIN + value * (PMAX - PMIN)) * 50) / 50.0; }
+            @Override protected void updateMessage() {
+                double d = v();
+                setMessage(Text.literal(Lang.ui(key, (d >= 1 ? "+" : "−") + Math.round(Math.abs(d - 1) * 100) + "%")));
+            }
+            @Override protected void applyValue() { set.accept(v()); HeartboundConfig.save(); }
+        }).setTooltip(Tooltip.of(Text.literal(Lang.ui("ui.voice.pitch.tip"))));
     }
 
     @Override
@@ -97,6 +114,6 @@ public class VoiceSettingsScreen extends Screen {
         Ui.centered(ctx, textRenderer, Text.literal("♪ " + title.getString() + " ♪").formatted(Formatting.BOLD), cx, y - 22, 0xFF9AD5);
         String st = Voice.status();
         if (st.isEmpty()) st = Lang.ui("ui.voice.hint");
-        Ui.wrapped(ctx, textRenderer, st, cx - 150, y + 124, 300, 0xFFB0A8C8, 3);
+        Ui.wrapped(ctx, textRenderer, st, cx - 150, y + 148, 300, 0xFFB0A8C8, 3);
     }
 }

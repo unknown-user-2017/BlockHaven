@@ -340,6 +340,29 @@ public final class OllamaClient {
         return s.length() > 160 ? s.substring(0, 160) + "…" : s;
     }
 
+    private static boolean isForeign(int cp) {
+        Character.UnicodeScript sc = Character.UnicodeScript.of(cp);
+        return sc == Character.UnicodeScript.HAN || sc == Character.UnicodeScript.HIRAGANA
+                || sc == Character.UnicodeScript.KATAKANA || sc == Character.UnicodeScript.HANGUL
+                || sc == Character.UnicodeScript.THAI || sc == Character.UnicodeScript.ARABIC;
+    }
+
+    /** В ответе есть иероглифы (или другое чужое письмо) — модель «съехала» с языка. */
+    public static boolean foreignScript(String text) {
+        return text.codePoints().anyMatch(OllamaClient::isForeign);
+    }
+
+    /** Убрать куски на чужом письме вместе с их знаками препинания. */
+    public static String stripForeign(String text) {
+        StringBuilder b = new StringBuilder();
+        text.codePoints().forEach(cp -> {
+            if (isForeign(cp) || (cp >= 0x3000 && cp <= 0x303F) || (cp >= 0xFF00 && cp <= 0xFFEF)) b.append(' ');
+            else b.appendCodePoint(cp);
+        });
+        return b.toString().replaceAll("\\s+([,.!?;:])", "$1").replaceAll("([,.!?;:])(\\s*[,.!?;:])+", "$1")
+                .replaceAll("\\s+", " ").replaceAll("^[\\s,.;:!?]+", "").trim();
+    }
+
     /** Убирает размышления (<think>), markdown и лишние кавычки, обрезает слишком длинный ответ. */
     static String clean(String text) {
         String t = text.replaceAll("(?s)<think>.*?</think>", "")

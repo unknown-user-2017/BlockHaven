@@ -51,10 +51,18 @@ public class TestHarness implements ModInitializer {
     private TestPlayer p;
     private BlockPos base;
     private BlockPos starPos;
+    private Vec3d swimStart;
+    private BlockPos swimPool;
     private BlockPos O;
     private int mark;
 
-    private void step(int delay, String name, Runnable r) { steps.add(new Step(delay, name, r)); }
+    private static final String ONLY = System.getenv("TEST_ONLY");
+
+    private void step(int delay, String name, Runnable r) {
+        if (ONLY != null && !(name.startsWith(ONLY) || name.equals("setup") || name.equals("итог")
+                || name.startsWith("heartbound: язык") || name.startsWith("heartbound: спутник появился"))) return;
+        steps.add(new Step(delay, name, r));
+    }
 
     private void check(String name, boolean ok) {
         results.add((ok ? "PASS " : "FAIL ") + name);
@@ -448,6 +456,45 @@ public class TestHarness implements ModInitializer {
         step(1, "3.0: команды find/guide", () -> {
             cmd("companion find diamond");
             check("поиск алмазов отвечает", p.saw("Алмазы") || p.saw("алмаз"));
+        });
+
+        // ================= 3.0.1: плавание, язык ответов =================
+        step(1, "3.0.1: бассейн", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            Companions.action(p, l.getId(), "follow", "");
+            BlockPos w0 = ground(-20, -22).up(6);
+            for (BlockPos q : BlockPos.iterate(w0.add(-2, -4, -3), w0.add(16, 6, 3))) world.setBlockState(q, Blocks.AIR.getDefaultState());
+            for (BlockPos q : BlockPos.iterate(w0.add(-2, -4, -3), w0.add(16, -4, 3))) world.setBlockState(q, Blocks.STONE.getDefaultState());
+            for (BlockPos q : BlockPos.iterate(w0.add(-2, -3, -3), w0.add(16, -1, 3))) world.setBlockState(q, Blocks.WATER.getDefaultState());
+            for (BlockPos q : BlockPos.iterate(w0.add(-2, -3, -3), w0.add(16, 0, -3))) world.setBlockState(q, Blocks.GLASS.getDefaultState());
+            for (BlockPos q : BlockPos.iterate(w0.add(-2, -3, 3), w0.add(16, 0, 3))) world.setBlockState(q, Blocks.GLASS.getDefaultState());
+            world.setBlockState(w0.add(10, -1, 0), Blocks.STONE.getDefaultState());
+            p.refreshPositionAndAngles(w0.getX() + 10.5, w0.getY(), w0.getZ() + 0.5, 90, 0);
+            swimPool = w0;
+            l.refreshPositionAndAngles(w0.getX() + 0.5, w0.getY() - 1.6, w0.getZ() + 0.5, -90, 0);
+            l.getNavigation().stop();
+        });
+        step(30, "3.0.1: в воду", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            l.playAnim(com.blockhaven.heartbound.Anim.NONE);
+            l.refreshPositionAndAngles(swimPool.getX() + 0.5, swimPool.getY() - 1.6, swimPool.getZ() + 0.5, -90, 0);
+            swimStart = l.getPos();
+        });
+        step(50, "3.0.1: плывёт быстро", () -> {
+            CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            double moved = l.getPos().subtract(swimStart).horizontalLength();
+            check(String.format("за 2,5 сек проплыла %.1f бл. (раньше ~3)", moved), moved >= 5.0);
+            check("не утонула и у поверхности (y=" + String.format("%.1f", l.getY()) + ")", l.isAlive() && l.getY() > swimStart.y - 1.5);
+        });
+        step(1, "3.0.1: ответ по-китайски → повтор", () -> CompanionTalk.onChat(p, "@Лира TESTCJK как дела?"));
+        step(40, "3.0.1: повтор по-русски", () -> {
+            check("повторила по-русски", p.saw("Исправилась: отвечаю по-русски"));
+            check("иероглифов в чате нет", p.messages.stream().noneMatch(m -> m.contains("莉拉")));
+        });
+        step(1, "3.0.1: смешанный ответ", () -> CompanionTalk.onChat(p, "@Лира TESTCJK2 гуляем?"));
+        step(60, "3.0.1: иероглифы вырезаны", () -> {
+            check("иероглифы вырезаны, русское осталось", p.saw("Привет! Пойдём гулять?") || p.messages.stream().anyMatch(m -> m.contains("Пойдём гулять") && !m.contains("我")));
+            p.refreshPositionAndAngles(base.getX() + 0.5, ground(0, 0).getY(), base.getZ() + 0.5, 0, 0);
         });
 
         // ================= SURVIVAL BUDDY =================

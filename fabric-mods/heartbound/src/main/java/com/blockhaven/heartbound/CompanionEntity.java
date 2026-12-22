@@ -107,6 +107,38 @@ public class CompanionEntity extends TameableEntity {
         super(type, world);
         this.persona = persona;
         this.setPersistent();
+        // вода — не препятствие: идут за игроком вплавь, а не ищут обход
+        this.setPathfindingPenalty(net.minecraft.entity.ai.pathing.PathNodeType.WATER, 0f);
+        this.setPathfindingPenalty(net.minecraft.entity.ai.pathing.PathNodeType.WATER_BORDER, 0f);
+    }
+
+    /** Для отладки: какие цели ИИ сейчас работают. */
+    public List<String> runningGoals() {
+        return goalSelector.getGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList();
+    }
+
+    /** Клиент: насколько спутник сейчас «плывёт» (0…1) — для позы и гребков. */
+    public float clientSwim, clientSwimPrev;
+    private double swimLastX, swimLastZ;
+
+    /** Плавают как игрок: быстро и у поверхности, а не медленно барахтаются, как обычные мобы. */
+    @Override
+    public void travel(Vec3d movementInput) {
+        if (isLogicalSideForUpdatingMovement() && isTouchingWater() && !hasVehicle() && getAnim() == Anim.NONE) {
+            float speed = getMovementSpeed() * 0.16f;
+            if (getOwner() != null && squaredDistanceTo(getOwner()) > 12 * 12) speed *= 1.35f; // догоняет
+            updateVelocity(speed, movementInput);
+            move(net.minecraft.entity.MovementType.SELF, getVelocity());
+            Vec3d v = getVelocity().multiply(0.88, 0.8, 0.88);
+            // держимся у поверхности: всплываем, если с головой под водой
+            if (isSubmergedInWater()) v = v.add(0, 0.025, 0);
+            else if (getFluidHeight(net.minecraft.registry.tag.FluidTags.WATER) < 0.9) v = v.add(0, -0.01, 0);
+            if (horizontalCollision && isSubmergedInWater() == false) v = new Vec3d(v.x, 0.3, v.z); // выбраться на берег
+            setVelocity(v);
+            updateLimbs(false);
+            return;
+        }
+        super.travel(movementInput);
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
@@ -556,7 +588,7 @@ public class CompanionEntity extends TameableEntity {
             setYaw(yaw);
         }
         setBodyYaw(yaw);
-        setHeadYaw(owner.getHeadYaw());
+        setHeadYaw(yaw + net.minecraft.util.math.MathHelper.clamp(net.minecraft.util.math.MathHelper.wrapDegrees(owner.getHeadYaw() - yaw), -60f, 60f));
         getNavigation().stop();
     }
 
@@ -763,6 +795,14 @@ public class CompanionEntity extends TameableEntity {
 
     @Override
     public void tick() {
+        if (getWorld().isClient) {
+            clientSwimPrev = clientSwim;
+            double dx = getX() - swimLastX, dz = getZ() - swimLastZ;
+            swimLastX = getX(); swimLastZ = getZ();
+            boolean swim = isTouchingWater() && !isOnGround() && dx * dx + dz * dz > 0.0025 && getAnim() == Anim.NONE && !hasVehicle();
+            clientSwim = net.minecraft.util.math.MathHelper.clamp(clientSwim + (swim ? 0.15f : -0.15f), 0f, 1f);
+        }
+        if (isSubmergedInWater() && getAir() < getMaxAir()) setAir(getMaxAir()); // звёздные дети не тонут
         super.tick();
         if (getWorld().isClient) return;
         if (animTicks > 0 && --animTicks == 0 && getAnim() != Anim.HOLD && getAnim() != Anim.THINK) playAnim(Anim.NONE);

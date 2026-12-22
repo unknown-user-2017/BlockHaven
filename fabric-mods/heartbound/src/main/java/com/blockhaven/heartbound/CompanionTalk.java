@@ -107,16 +107,23 @@ public final class CompanionTalk {
         List<OllamaClient.Message> msgs = new ArrayList<>();
         msgs.add(new OllamaClient.Message("system", systemPrompt(player, c)));
         msgs.addAll(c.history);
-        msgs.add(new OllamaClient.Message("user", message));
+        // напоминание о языке — в самом сообщении: модели вроде qwen иначе иногда отвечают по-китайски
+        msgs.add(new OllamaClient.Message("user", message + "\n\n" + Lang.get(lang, "prompt.langremind")));
 
         c.setWaitingForReply(true);
         player.sendMessage(Text.literal(Lang.tr(player, "thinking." + c.getPersona().id)).formatted(c.getPersona().color, Formatting.ITALIC), true);
+        ask(player, c, message, msgs, 0);
+    }
 
+    /** Запрос к Ollama; если ответ не на том языке — один повтор с просьбой ответить правильно. */
+    private static void ask(ServerPlayerEntity player, CompanionEntity c, String message, List<OllamaClient.Message> msgs, int attempt) {
+        String lang = Lang.of(player);
+        HeartboundConfig cfg = HeartboundConfig.get();
         var server = player.getServer();
-        OllamaClient.chat(msgs).whenComplete((reply, err) -> server.execute(() -> {
-            c.setWaitingForReply(false);
-            if (!c.isAlive() || player.isDisconnected()) return;
-            if (err != null || reply == null || reply.isBlank()) {
+        OllamaClient.chat(msgs).whenComplete((reply0, err) -> server.execute(() -> {
+            if (!c.isAlive() || player.isDisconnected()) { c.setWaitingForReply(false); return; }
+            if (err != null || reply0 == null || reply0.isBlank()) {
+                c.setWaitingForReply(false);
                 String why = err == null ? "-" : OllamaClient.describe(lang, err);
                 player.sendMessage(Text.literal(Lang.tr(player, "ollama.down", why)).formatted(Formatting.RED), false);
                 if (!warnedOllama) {
@@ -126,6 +133,20 @@ public final class CompanionTalk {
                 c.speak(player, scripted(player, c, message), true);
                 return;
             }
+            String reply = reply0;
+            if (OllamaClient.foreignScript(reply)) {
+                if (attempt == 0) {
+                    HeartboundMod.LOGGER.info("Ollama ответила не на том языке — прошу повторить: {}", reply);
+                    List<OllamaClient.Message> again = new ArrayList<>(msgs);
+                    again.add(new OllamaClient.Message("assistant", reply));
+                    again.add(new OllamaClient.Message("user", Lang.get(lang, "prompt.langfix")));
+                    ask(player, c, message, again, 1);
+                    return;
+                }
+                reply = OllamaClient.stripForeign(reply);
+                if (reply.codePoints().filter(Character::isLetter).count() < 4) reply = scripted(player, c, message);
+            }
+            c.setWaitingForReply(false);
             warnedOllama = false;
             c.history.add(new OllamaClient.Message("user", message));
             c.history.add(new OllamaClient.Message("assistant", reply));

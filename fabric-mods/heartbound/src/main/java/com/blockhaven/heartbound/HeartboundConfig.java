@@ -55,6 +55,9 @@ public class HeartboundConfig {
     public boolean voiceDownload = true;
     /** Озвучивать и мысли спутника (курсивные реплики), а не только ответы. */
     public boolean voiceThoughts = true;
+    /** Тон голоса: 1 — как есть, больше — выше и звонче (темп речи не меняется). */
+    public double liraPitch = 1.14;
+    public double kaiPitch = 1.0;
     /** Голоса Piper (файлы .onnx); пусто — по умолчанию для языка. */
     public String liraVoice = "";
     public String kaiVoice = "";

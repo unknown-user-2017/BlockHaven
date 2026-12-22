@@ -187,19 +187,28 @@ public final class Voice {
 
     private record Result(VoiceSound.Pcm pcm, float pitch) {}
 
+    /** Тон спутника из настроек (1 — как у голоса). Лира по умолчанию звонче. */
+    static float personaPitch(Persona p, HeartboundConfig cfg) {
+        double v = p == Persona.LIRA ? cfg.liraPitch : cfg.kaiPitch;
+        return (float) Math.max(0.7, Math.min(1.4, v));
+    }
+
     private static Result synth(Persona p, String lang, String text, HeartboundConfig cfg) throws Exception {
         String mode = cfg.voice;
         double speed = Math.max(0.5, Math.min(2.0, cfg.voiceSpeed));
+        float tone = personaPitch(p, cfg);
         if (!mode.equals("system")) {
             Path model = model(p, lang);
-            float pitch = 1f;
+            float pitch = tone;
             if (model == null && p == Persona.KAI && FAILED.contains(lang + ":kai")) {
                 // мужской голос не скачался — говорим женским, но ниже
                 model = model(Persona.LIRA, lang);
-                pitch = 0.78f;
+                pitch = 0.78f * tone;
             }
             if (model != null && piperReady()) {
-                VoiceSound.Pcm pcm = piper(model, text, speed);
+                // тон поднимаем при проигрывании (вместе со скоростью), поэтому синтезируем во столько же раз медленнее:
+                // в итоге темп речи остаётся тем, что выбран в настройках
+                VoiceSound.Pcm pcm = piper(model, text, Math.max(0.4, speed / pitch));
                 status = Lang.ui("ui.voice.ok.piper", model.getFileName().toString().replace(".onnx", ""));
                 return new Result(pcm, pitch);
             }
@@ -217,7 +226,7 @@ public final class Voice {
         SystemVoice sv = systemVoice(text, female, lang, speed);
         if (sv == null) return null;
         if (!downloading) status = Lang.ui("ui.voice.ok.system");
-        return new Result(sv.pcm, sv.genderMatch || female ? 1f : 0.8f);
+        return new Result(sv.pcm, (sv.genderMatch || female ? 1f : 0.8f) * tone);
     }
 
     static String clean(String s) {
@@ -286,7 +295,7 @@ public final class Voice {
 
     private static VoiceSound.Pcm piper(Path model, String text, double speed) throws Exception {
         Piper proc;
-        String key = model.getFileName() + "@" + speed;
+        String key = model.getFileName() + "@" + String.format(Locale.ROOT, "%.2f", speed);
         synchronized (PIPERS) {
             proc = PIPERS.get(key);
             if (proc == null || !proc.alive()) {

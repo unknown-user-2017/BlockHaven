@@ -157,7 +157,8 @@ public class ClientShots implements ClientModInitializer {
         mc.player.setPitch(12f);
     }
 
-    private static final boolean QUICK = "sf".equals(System.getenv("SHOTS"));
+    private static final boolean SWIM = "swim".equals(System.getenv("SHOTS"));
+    private static final boolean QUICK = "sf".equals(System.getenv("SHOTS")) || SWIM;
 
     private void plan() {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -256,6 +257,7 @@ public class ClientShots implements ClientModInitializer {
             ClientPlayNetworking.send(new Net.ChoosePayload("both", "f"));
             mc.setScreen(null);
         });
+        if (SWIM) { swim(); return; }
         if (QUICK) { quick(); return; }
         step(30, () -> {
             setAffection("lira", 30);
@@ -426,6 +428,50 @@ public class ClientShots implements ClientModInitializer {
         });
         step(15, () -> shot("08_pause_menu"));
         step(5, mc::scheduleStop);
+    }
+
+    /** Плавание и голова: спутники плывут за игроком по пруду. */
+    private void swim() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        step(30, () -> {
+            serverCmd("fill ~-10 ~ ~ ~10 ~2 ~26 glass");
+            serverCmd("fill ~-9 ~ ~1 ~9 ~2 ~25 water");
+            serverCmd("fill ~-2 ~ ~-3 ~2 ~2 ~-1 stone");
+            serverCmd("tp @s ~ ~3 ~-2 0 28");
+            serverCmd("execute as @e[type=heartbound:lira] at @p run tp @s ~-2 ~-1 ~9");
+            serverCmd("execute as @e[type=heartbound:kai] at @p run tp @s ~2 ~-1 ~10");
+        });
+        step(1, () -> act("lira", "follow", ""));
+        step(1, () -> act("kai", "follow", ""));
+        step(2, ClientShots::clearChat);
+        step(8, () -> shot("hb_40_swim_1"));
+        step(8, () -> { shot("hb_41_swim_2"); logC(); });
+        step(8, () -> { shot("hb_42_swim_3"); logC(); });
+        step(30, () -> { shot("hb_42_swim_4"); logC(); });
+        // голова: игрок обходит спутников кругом, они должны смотреть, а не крутить головой
+        step(30, () -> { serverCmd("fill ~-12 ~-3 ~-2 ~12 ~3 ~28 air"); serverCmd("fill ~-12 ~-4 ~-2 ~12 ~-4 ~28 grass_block"); serverCmd("tp @s ~ ~-3 ~ 0 20"); placeInFront(1.1, -1.1, 3.5); });
+        step(10, ClientShots::clearChat);
+        for (int i = 0; i < 8; i++) {
+            int n = i;
+            double ang = Math.toRadians(-60 + i * 30);
+            step(12, () -> serverCmd(String.format(java.util.Locale.ROOT,
+                    "execute at @e[type=heartbound:lira,limit=1] run tp @p ~%.2f ~ ~%.2f facing entity @e[type=heartbound:lira,limit=1] eyes",
+                    Math.sin(ang) * 4.0, Math.cos(ang) * 4.0)));
+            step(8, () -> shot("hb_43_head_" + n));
+        }
+        step(5, mc::scheduleStop);
+    }
+
+    private static void logC() {
+        MinecraftClient.getInstance().world.getEntities().forEach(e -> {
+            if (e instanceof com.blockhaven.heartbound.CompanionEntity c)
+                TestHarness.LOG.info("SWIMCLIENT {} swim={} water={} ground={} d={}", c.getPersona(), c.clientSwim, c.isTouchingWater(), c.isOnGround(), c.getX() - c.prevX);
+        });
+        var s = MinecraftClient.getInstance().getServer();
+        s.execute(() -> s.getWorlds().forEach(w -> w.iterateEntities().forEach(e -> {
+            if (e instanceof com.blockhaven.heartbound.CompanionEntity c)
+                TestHarness.LOG.info("SWIMC {} pos={} water={} sub={} anim={} goals={} vel={}", c.getPersona(), c.getPos(), c.isTouchingWater(), c.isSubmergedInWater(), c.getAnim(), c.runningGoals(), c.getVelocity());
+        })));
     }
 
     private void quick() {
