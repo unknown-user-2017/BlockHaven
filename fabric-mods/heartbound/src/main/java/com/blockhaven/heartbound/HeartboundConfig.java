@@ -61,6 +61,8 @@ public class HeartboundConfig {
     public boolean companionBoats = true;
     /** Спутник ложится рядом, когда ты спишь (с ♥50). */
     public boolean sleepTogether = true;
+    /** Озвучивать жителей звёздной деревни. */
+    public boolean voiceFolk = true;
     /** Сами подходят обнять, поцеловать, взять за руку… (решает «режиссёр»). */
     public boolean autoRomance = true;
     /** Режиссёр событий: off | rare | normal | often. */

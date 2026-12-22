@@ -66,7 +66,8 @@ public class StarFolkEntity extends MerchantEntity {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 30.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.5)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0);
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0);
     }
 
     @Override
@@ -77,10 +78,25 @@ public class StarFolkEntity extends MerchantEntity {
         b.add(SPEECH_SEQ, 0);
     }
 
+    /** Клиент: новая реплика (для озвучки). Ставит StarfallClient. */
+    public static java.util.function.BiConsumer<StarFolkEntity, String> clientSpeechHook = (e, s) -> {};
+
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
         super.onTrackedDataSet(data);
-        if (SPEECH_SEQ.equals(data) && getWorld() != null && getWorld().isClient) clientSpeechStart = age;
+        if (KIND.equals(data)) calculateDimensions();
+        if (SPEECH_SEQ.equals(data) && getWorld() != null && getWorld().isClient) {
+            // при появлении в зоне видимости приходит старая реплика — её не показываем и не озвучиваем
+            if (age < 10) { clientSpeechStart = -10000; return; }
+            clientSpeechStart = age;
+            String sp = getSpeech();
+            if (!sp.isEmpty() && !"…".equals(sp)) clientSpeechHook.accept(this, sp);
+        }
+    }
+
+    @Override
+    public boolean isBaby() {
+        return getKind().kid();
     }
 
     public Folk getKind() { return Folk.byId(dataTracker.get(KIND)); }
@@ -88,6 +104,11 @@ public class StarFolkEntity extends MerchantEntity {
     public void setKind(Folk f) {
         dataTracker.set(KIND, f.ordinal());
         offers = null; // пересоберём товары
+        calculateDimensions();
+        if (f.guard()) {
+            equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.IRON_SWORD));
+            setEquipmentDropChance(net.minecraft.entity.EquipmentSlot.MAINHAND, 0f);
+        }
     }
 
     public String getSpeech() { return dataTracker.get(SPEECH); }
@@ -106,13 +127,34 @@ public class StarFolkEntity extends MerchantEntity {
         goalSelector.add(0, new SwimGoal(this));
         goalSelector.add(1, new StopFollowingCustomerGoal(this));
         goalSelector.add(1, new LookAtCustomerGoal(this));
-        goalSelector.add(2, new FleeEntityGoal<>(this, ZombieEntity.class, 8f, 0.6, 0.7));
+        // стража защищает деревню, остальные убегают от зомби
+        goalSelector.add(2, new MeleeAttackGoal(this, 0.7, true) {
+            @Override public boolean canStart() { return getKind().guard() && super.canStart(); }
+        });
+        goalSelector.add(2, new FleeEntityGoal<>(this, ZombieEntity.class, 8f, 0.6, 0.7) {
+            @Override public boolean canStart() { return !getKind().guard() && super.canStart(); }
+        });
+        targetSelector.add(1, new ActiveTargetGoal<>(this, HostileEntity.class, 10, true, false,
+                t -> !(t instanceof net.minecraft.entity.mob.CreeperEntity) && home != null && t.squaredDistanceTo(Vec3d.ofCenter(home)) < 40 * 40) {
+            @Override public boolean canStart() { return getKind().guard() && super.canStart(); }
+        });
         goalSelector.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 6f, 0.04f));
-        goalSelector.add(5, new WanderAroundGoal(this, 0.45, 160) {
+        goalSelector.add(5, new WanderAroundGoal(this, 0.45, 120) {
             @Override public boolean canStart() { return !waiting && super.canStart(); }
+            @Override public void start() {
+                super.start();
+                getNavigation().setSpeed(getKind().kid() ? 0.75 : getKind().guard() ? 0.5 : 0.45);
+            }
             @Nullable @Override protected Vec3d getWanderTarget() {
-                // гуляем у своего дома
-                if (home != null && squaredDistanceTo(Vec3d.ofCenter(home)) > 10 * 10) return Vec3d.ofBottomCenter(home);
+                if (home != null) {
+                    // ночью — домой, днём гуляем вокруг дома (стража обходит всю деревню)
+                    boolean night = getWorld().isNight() && !getKind().guard();
+                    double r = night ? 3 : getKind().guard() ? 30 : getKind().kid() ? 16 : 10;
+                    if (squaredDistanceTo(Vec3d.ofCenter(home)) > r * r) return Vec3d.ofBottomCenter(home);
+                    if (getKind().guard() && random.nextInt(3) == 0) {
+                        return Vec3d.ofBottomCenter(home.add(random.nextInt(51) - 25, 0, random.nextInt(51) - 25));
+                    }
+                }
                 return super.getWanderTarget();
             }
         });
@@ -125,7 +167,7 @@ public class StarFolkEntity extends MerchantEntity {
     @Override
     protected void fillRecipes() {
         if (offers == null) offers = new net.minecraft.village.TradeOfferList();
-        offers.addAll(getKind().trades());
+        offers.addAll(getKind().trades(getWorld().getRegistryManager()));
     }
 
     @Override
@@ -218,19 +260,21 @@ public class StarFolkEntity extends MerchantEntity {
             discard();
             return;
         }
-        // сами заговаривают с теми, кто рядом
-        if (talkCd == 0 && age % 20 == 0 && !hasCustomer()) {
-            PlayerEntity p = sw.getClosestPlayer(this, 5);
-            if (p instanceof ServerPlayerEntity sp && !sp.isSpectator()) {
-                talkCd = 2400 + random.nextInt(2400);
-                getLookControl().lookAt(p, 30f, 30f);
-                var cs = sw.getEntitiesByClass(com.blockhaven.heartbound.CompanionEntity.class, getBoundingBox().expand(8), c -> c.isOwner(sp));
-                if (!cs.isEmpty() && random.nextInt(3) == 0) {
-                    var c = cs.get(random.nextInt(cs.size()));
-                    say(sp, c.getPersona().id);
-                } else {
-                    say(sp, "talk");
-                }
+        if (chatterCd > 0) chatterCd--;
+        // сами заговаривают с теми, кто подошёл (не чаще одного жителя в несколько секунд на игрока)
+        if (talkCd == 0 && age % 10 == 0 && !hasCustomer()) {
+            PlayerEntity p = sw.getClosestPlayer(this, 6);
+            if (p instanceof ServerPlayerEntity sp) tryGreet(sp);
+        }
+        // болтают между собой (облачко над головой, без чата)
+        if (chatterCd == 0 && age % 40 == 0 && !hasCustomer()) {
+            chatterCd = 1600 + random.nextInt(2400);
+            PlayerEntity p = sw.getClosestPlayer(this, 20);
+            List<StarFolkEntity> near = sw.getEntitiesByClass(StarFolkEntity.class, getBoundingBox().expand(6), o -> o != this);
+            if (p instanceof ServerPlayerEntity sp && !near.isEmpty()) {
+                StarFolkEntity o = near.get(random.nextInt(near.size()));
+                getLookControl().lookAt(o, 30f, 30f);
+                speakQuiet(Lang.line(sp, random, getKind().key("chatter")));
             }
         }
         // странник подходит к игроку
@@ -354,6 +398,43 @@ public class StarFolkEntity extends MerchantEntity {
     }
 
     private boolean waitingReply;
+    private int chatterCd = 400;
+
+    /** Для тестов. */
+    public static final TrackedData<Integer> SPEECH_SEQ_PUBLIC = SPEECH_SEQ;
+
+
+    /** Поздороваться с подошедшим игроком (если не говорили недавно). */
+    public boolean tryGreet(ServerPlayerEntity sp) {
+        if (sp.isSpectator() || !(getWorld() instanceof ServerWorld sw) || !canGreet(sp, sw.getTime())) return false;
+        talkCd = 1400 + random.nextInt(1400);
+        getLookControl().lookAt(sp, 30f, 30f);
+        getNavigation().stop();
+        var cs = sw.getEntitiesByClass(com.blockhaven.heartbound.CompanionEntity.class, getBoundingBox().expand(8), c -> c.isOwner(sp));
+        if (!cs.isEmpty() && random.nextInt(3) == 0) {
+            var c = cs.get(random.nextInt(cs.size()));
+            say(sp, c.getPersona().id);
+        } else {
+            say(sp, random.nextInt(3) == 0 ? "greet" : "talk");
+        }
+        if (getKind().kid() && random.nextBoolean()) jump();
+        return true;
+    }
+
+    /** Для тестов: разрешить заговорить сразу. */
+    public void resetTalkCooldownForTest() {
+        talkCd = 0;
+        LAST_GREET.clear();
+    }
+    private static final java.util.Map<java.util.UUID, Long> LAST_GREET = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Не больше одного приветствия в 8 секунд на игрока, чтобы жители не галдели хором. */
+    private static boolean canGreet(ServerPlayerEntity p, long now) {
+        Long last = LAST_GREET.get(p.getUuid());
+        if (last != null && now - last < 160 && now >= last) return false;
+        LAST_GREET.put(p.getUuid(), now);
+        return true;
+    }
 
     private void speakQuiet(String text) {
         dataTracker.set(SPEECH, text);

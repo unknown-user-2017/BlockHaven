@@ -50,6 +50,9 @@ public class TestHarness implements ModInitializer {
     private ServerWorld world;
     private TestPlayer p;
     private BlockPos base;
+    private net.minecraft.entity.mob.ZombieEntity testZombie;
+    private com.blockhaven.starfall.village.StarFolkEntity testGuard;
+    private int seqBefore;
     private BlockPos starPos;
     private Vec3d swimStart;
     private BlockPos swimPool;
@@ -586,10 +589,13 @@ public class TestHarness implements ModInitializer {
         });
         step(30, "3.1: сама подходит", () -> {
             CompanionEntity l = companion(Persona.LIRA).orElseThrow();
+            // автономия могла дать ей своё дело или нежность — для чистоты опыта отменяем
+            Companions.action(p, l.getId(), "stop", "");
             l.playAnim(Anim.NONE);
             p.setVelocity(Vec3d.ZERO);
             p.setOnGround(true);
-            check("Лира может подойти сама", l.canInitiate(p));
+            check("Лира может подойти сама [sit=" + l.isSitting() + " wait=" + l.isWaitingForReply() + " pending=" + l.pendingAct()
+                    + " anim=" + l.getAnim() + " water=" + l.isTouchingWater() + " d=" + (int) l.distanceTo(p) + "]", l.canInitiate(p));
             check("Лира идёт обнять", l.initiate(p, Anim.HUG));
         });
         step(60, "3.1: обняла", () -> {
@@ -770,10 +776,23 @@ public class TestHarness implements ModInitializer {
             check("точка появления на площади", world.getSpawnPos().isWithinDistance(villageC, 8));
             int chests = com.blockhaven.starfall.village.StarVillage.countFilledContainers(world, villageC);
             check("сундуков с припасами ≥ 18 (" + chests + ")", chests >= 18);
-            var folk = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(40), e -> true);
-            check("жителей 6 (" + folk.size() + ")", folk.size() == 6);
-            check("все разные", folk.stream().map(e -> e.getKind()).distinct().count() == 6);
-            check("фонтан и кристалл на площади", world.getBlockState(villageC.up(2)).isOf(Blocks.AMETHYST_BLOCK));
+            var folk = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(60), e -> true);
+            check("жителей 14 (" + folk.size() + ")", folk.size() == 14);
+            check("все разные", folk.stream().map(e -> e.getKind()).distinct().count() == 14);
+            check("фонтан и кристалл на площади", world.getBlockState(villageC.up(3)).isOf(Blocks.AMETHYST_BLOCK));
+            int beds = 0, tables = 0, bells = 0;
+            for (BlockPos q : BlockPos.iterate(villageC.add(-48, -2, -48), villageC.add(48, 18, 48))) {
+                var bs = world.getBlockState(q);
+                if (bs.isIn(net.minecraft.registry.tag.BlockTags.BEDS)) beds++;
+                if (bs.isOf(Blocks.ENCHANTING_TABLE)) tables++;
+                if (bs.isOf(Blocks.CAMPFIRE)) bells++;
+            }
+            check("кроватей много (" + beds / 2 + ")", beds / 2 >= 14);
+            check("стол зачарований в башне", tables >= 1);
+            check("дымят трубы (" + bells + ")", bells >= 3);
+            check("овцы в загоне", world.getEntitiesByClass(net.minecraft.entity.passive.SheepEntity.class, new Box(villageC).expand(50), e -> true).size() >= 5);
+            check("лодки у причала", world.getEntitiesByClass(net.minecraft.entity.vehicle.BoatEntity.class, new Box(villageC.add(-37, 0, 0)).expand(12), e -> true).size() >= 2);
+            check("кошки", world.getEntitiesByClass(net.minecraft.entity.passive.CatEntity.class, new Box(villageC).expand(50), e -> true).size() >= 3);
         });
         step(40, "3.1: торговля", () -> {
             var smith = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(40),
@@ -829,6 +848,47 @@ public class TestHarness implements ModInitializer {
             check("удар зомби не прошёл", f.getHealth() == hp);
             z.discard();
             check("засада не устраивается в деревне", !com.blockhaven.heartbound.Director.fire(p, "ambush"));
+        });
+
+        step(1, "3.2: дети и стража", () -> {
+            var all = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(60), e -> true);
+            var kid = all.stream().filter(e -> e.getKind() == com.blockhaven.starfall.village.Folk.KID_GIRL).findFirst().orElseThrow();
+            check("ребёнок маленький (" + kid.getHeight() + ")", kid.isBaby() && kid.getHeight() < 1.2f);
+            check("у ребёнка нет товаров", kid.getOffers().isEmpty());
+            var guard = all.stream().filter(e -> e.getKind() == com.blockhaven.starfall.village.Folk.GUARD).findFirst().orElseThrow();
+            check("у стража меч", guard.getMainHandStack().isOf(Items.IRON_SWORD));
+            var enchanter = all.stream().filter(e -> e.getKind() == com.blockhaven.starfall.village.Folk.ENCHANTER).findFirst().orElseThrow();
+            check("чародейка продаёт починку", enchanter.getOffers().stream().anyMatch(o -> o.getSellItem().isOf(Items.ENCHANTED_BOOK)));
+            check("у всех есть имя и реплики", all.stream().allMatch(e -> !e.name("ru").startsWith("folk.")
+                    && !com.blockhaven.heartbound.Lang.get("en", e.getKind().key("chatter")).startsWith("folk.")));
+            // страж идёт на зомби
+            var z = net.minecraft.entity.EntityType.ZOMBIE.create(world);
+            // у фейкового игрока нет «тикающих» чанков вокруг, поэтому ведём стража к центру (спавн-чанки тикают всегда)
+            guard.refreshPositionAndAngles(villageC.getX() + 6.5, villageC.getY(), villageC.getZ() + 0.5, 0, 0);
+            z.refreshPositionAndAngles(villageC.getX() + 6.5, villageC.getY(), villageC.getZ() + 4.5, 0, 0);
+            z.equipStack(net.minecraft.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET)); // чтобы не сгорел на солнце
+            world.spawnEntity(z);
+            testZombie = z;
+            testGuard = guard;
+        });
+        step(160, "3.2: страж защищает деревню", () -> {
+            LOG.info("зомби hp={} dead={}, цель стража={}", testZombie.getHealth(), testZombie.isDead(), testGuard.getTarget());
+            check("страж атаковал зомби", testZombie.isDead() || testZombie.isRemoved() || testZombie.getHealth() < testZombie.getMaxHealth());
+            testZombie.discard();
+            // житель здоровается, когда подходишь
+            var baker = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(60),
+                    e -> e.getKind() == com.blockhaven.starfall.village.Folk.BAKER).get(0);
+            p.refreshPositionAndAngles(baker.getX() + 2, baker.getY(), baker.getZ(), 0, 0);
+            seqBefore = baker.getDataTracker().get(com.blockhaven.starfall.village.StarFolkEntity.SPEECH_SEQ_PUBLIC);
+            testGuard = baker;
+            baker.resetTalkCooldownForTest();
+            check("пекарь здоровается", baker.tryGreet(p));
+            check("второй житель не перебивает сразу", !world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class,
+                    new Box(villageC).expand(60), e -> e.getKind() == com.blockhaven.starfall.village.Folk.SMITH).get(0).tryGreet(p));
+        });
+        step(40, "3.2: житель заговорил при подходе", () -> {
+            int now = testGuard.getDataTracker().get(com.blockhaven.starfall.village.StarFolkEntity.SPEECH_SEQ_PUBLIC);
+            check("пекарь заговорил сам (" + seqBefore + "→" + now + ")", now > seqBefore);
         });
 
         step(1, "итог", () -> {

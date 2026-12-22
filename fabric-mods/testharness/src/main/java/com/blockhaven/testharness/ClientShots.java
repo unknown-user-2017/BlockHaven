@@ -512,126 +512,101 @@ public class ClientShots implements ClientModInitializer {
             mc.options.hudHidden = true;
             perspective(Perspective.FIRST_PERSON);
         });
-        step(5, () -> { act("lira", "sit", ""); act("kai", "sit", ""); });
-        step(10, () -> look(26, 22, 30, 0, 2, -2));
-        step(40, ClientShots::clearChat);
-        step(30, () -> shot("v_01_overview"));
-        step(1, () -> look(-30, 18, -32, 0, 4, 0));
-        step(40, () -> shot("v_02_overview_back"));
-        step(1, () -> look(0, 1.6, 11, 0, 2, 0));
-        step(30, () -> shot("v_03_plaza"));
-        step(1, () -> look(4, 1.6, -11, 0, 6, -21));
-        step(30, () -> shot("v_04_observatory"));
-        step(1, () -> look(-8, 1.6, -13, -17, 1.5, -15));
-        step(30, () -> shot("v_05_storehouse_door"));
-        step(1, () -> look(-14, 1.6, -15, -20, 0.2, -15));
-        step(30, () -> shot("v_06_storehouse_inside"));
-        step(1, () -> look(26, 26, 24, 5, 17, 12));
-        step(30, () -> shot("v_07_sky_island"));
-        step(1, () -> look(5, 19.6, 15, 5, 19, 12));
-        step(30, () -> shot("v_08_island_top"));
+        step(5, () -> { act("lira", "sit", ""); act("kai", "sit", ""); serverCmd("time set 6000"); serverCmd("gamerule doDaylightCycle false"); serverCmd("gamerule sendCommandFeedback false"); });
+        String[][] views = {
+                {"v_01_overview", "44", "34", "50", "0", "0", "0"},
+                {"v_02_overview_back", "-46", "30", "-42", "0", "2", "0"},
+                {"v_03_overview_high", "0", "62", "40", "0", "0", "2"},
+                {"v_04_plaza", "0", "1.6", "16", "0", "2.5", "0"},
+                {"v_05_market", "4", "2.5", "-3", "11", "1", "-11"},
+                {"v_06_tavern", "0", "3", "21", "0", "5", "34"},
+                {"v_07_tavern_inside", "4", "1.6", "30.5", "-3", "0.8", "37"},
+                {"v_08_tower", "25", "5", "2", "36", "7", "0"},
+                {"v_09_tower_inside", "34", "1.6", "1.5", "36", "0.3", "0"},
+                {"v_10_pond", "-26", "5", "1", "-37", "-1", "0"},
+                {"v_11_houses_ne", "13", "4", "-6", "19", "3", "-19"},
+                {"v_12_family_balcony", "-6", "3.5", "-10", "-9", "4", "-21"},
+                {"v_13_pen", "24", "6", "16", "30", "0", "24"},
+                {"v_14_windmill", "-14", "7", "30", "-28", "5", "28"},
+                {"v_15_guard_tower", "22", "8", "22", "33", "6", "33"},
+                {"v_16_sky_island", "8", "24", "-18", "25", "18", "-31"},
+                {"v_17_orchard", "-14", "8", "-28", "-30", "2", "-27"},
+                {"v_18_observatory", "5", "3", "-20", "0", "6", "-34"},
+                {"v_19_storyteller", "-8", "4", "12", "-19", "4", "21"},
+        };
+        for (String[] v : views) {
+            double[] d = new double[6];
+            for (int i = 0; i < 6; i++) d[i] = Double.parseDouble(v[i + 1]);
+            step(1, () -> look(d[0], d[1], d[2], d[3], d[4], d[5]));
+            step(v == views[0] ? 80 : 35, () -> { clearChat(); shot(v[0]); });
+        }
         // жители в ряд — посмотреть скины
-        step(1, () -> look(0, 1.6, 12, 0, 1.4, 6));
+        step(1, () -> look(0, 2.5, 27, 0, 1.2, 16));
         step(20, () -> onServer(sp -> {
             var c = vc();
             var w = sp.getServerWorld();
-            w.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new net.minecraft.util.math.Box(c).expand(60), e -> true).forEach(Entity::discard);
+            w.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new net.minecraft.util.math.Box(c).expand(70), e -> true).forEach(Entity::discard);
             var kinds = com.blockhaven.starfall.village.Folk.values();
             for (int i = 0; i < kinds.length; i++) {
-                var e = com.blockhaven.starfall.village.StarFolkEntity.spawn(w, kinds[i], c.add(-6 + i * 2, 0, 6), c);
+                var e = com.blockhaven.starfall.village.StarFolkEntity.spawn(w, kinds[i], c.add(-7 + i, 0, 16), c);
                 e.setAiDisabled(true);
-                e.refreshPositionAndAngles(c.getX() - 5.5 + i * 2, c.getY(), c.getZ() + 6.5, 180f, 0f);
-                e.setHeadYaw(180f);
-                e.setBodyYaw(180f);
+                e.refreshPositionAndAngles(c.getX() - 6.5 + i, c.getY(), c.getZ() + 16.5, 0f, 0f);
+                e.setHeadYaw(0f);
+                e.setBodyYaw(0f);
             }
         }));
-        step(30, () -> shot("v_10_folk_lineup"));
-        step(1, () -> look(-1, 1.6, 9.5, -1.5, 1.6, 6));
-        step(20, () -> shot("v_11_folk_close_a"));
-        step(1, () -> look(4, 1.6, 9.5, 3.5, 1.6, 6));
-        step(20, () -> shot("v_12_folk_close_b"));
-        step(1, () -> { mc.options.hudHidden = false; look(-3.5, 1.6, 9.5, -3.5, 1.6, 6); });
-        step(5, () -> onServer(sp -> sp.getServerWorld().getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, sp.getBoundingBox().expand(20),
-                e -> e.getKind() == com.blockhaven.starfall.village.Folk.HERBALIST).forEach(e -> e.say(sp, "talk"))));
-        step(10, () -> shot("v_13_folk_speech"));
+        step(30, () -> shot("v_20_folk_lineup_a"));
+        step(1, () -> look(-4, 1.6, 20, -4, 1.3, 16.5));
+        step(20, () -> shot("v_21_folk_lineup_b"));
+        step(1, () -> { mc.options.hudHidden = false; look(6.5, 1.3, 19.5, 6.5, 1.0, 16.5); });
+        step(5, () -> { clearChat(); });
+        step(1, () -> onServer(sp -> sp.getServerWorld().getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, sp.getBoundingBox().expand(20),
+                e -> e.getKind() == com.blockhaven.starfall.village.Folk.KID_BOY || e.getKind() == com.blockhaven.starfall.village.Folk.KID_GIRL).forEach(e -> e.say(sp, "talk"))));
+        step(10, () -> { shot("v_22_kids_speech"); });
+        step(1, () -> { clearChat(); look(4, 1.6, 19.5, 4, 1.6, 16.5); });
+        step(5, () -> { clearChat(); });
+        step(1, () -> onServer(sp -> sp.getServerWorld().getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, sp.getBoundingBox().expand(20),
+                e -> e.getKind() == com.blockhaven.starfall.village.Folk.GUARD).forEach(e -> e.say(sp, "talk"))));
+        step(10, () -> shot("v_23_guard_speech"));
         step(40, () -> {
             for (Entity e : mc.world.getEntities()) {
-                if (e instanceof com.blockhaven.starfall.village.StarFolkEntity f && f.getKind() == com.blockhaven.starfall.village.Folk.SMITH) {
+                if (e instanceof com.blockhaven.starfall.village.StarFolkEntity f && f.getKind() == com.blockhaven.starfall.village.Folk.ENCHANTER) {
                     mc.interactionManager.interactEntity(mc.player, f, net.minecraft.util.Hand.MAIN_HAND);
                 }
             }
         });
-        step(20, () -> shot("v_14_trade_smith"));
-        step(1, () -> { if (mc.player != null) mc.player.closeHandledScreen(); clearChat(); });
-        // лодка: пруд за деревней
+        step(20, () -> shot("v_24_trade_enchanter"));
+        step(1, () -> { if (mc.player != null) mc.player.closeHandledScreen(); clearChat(); mc.options.hudHidden = true; });
+        // голова Кая: долго стоит без дела — голова не должна заваливаться
         step(10, () -> {
             var c = vc();
-            serverCmd(String.format("fill %d %d %d %d %d %d stone", c.getX() + 40, c.getY() - 4, c.getZ() - 6, c.getX() + 70, c.getY() - 4, c.getZ() + 20));
-            serverCmd(String.format("fill %d %d %d %d %d %d air", c.getX() + 40, c.getY() - 3, c.getZ() - 6, c.getX() + 70, c.getY() + 12, c.getZ() + 20));
-            serverCmd(String.format("fill %d %d %d %d %d %d water", c.getX() + 41, c.getY() - 3, c.getZ() - 5, c.getX() + 69, c.getY() - 1, c.getZ() + 19));
-            serverCmd(String.format("fill %d %d %d %d %d %d grass_block", c.getX() + 30, c.getY() - 1, c.getZ() - 6, c.getX() + 39, c.getY() - 1, c.getZ() + 20));
-            serverCmd(String.format(java.util.Locale.ROOT, "summon boat %d %.1f %d", c.getX() + 46, c.getY() - 0.2, c.getZ() + 6));
-            serverCmd(String.format("tp @s %d %d %d -90 20", c.getX() + 46, c.getY(), c.getZ() + 6));
-            serverCmd(String.format("execute as @e[type=heartbound:lira] run tp @s %d %d %d", c.getX() + 38, c.getY(), c.getZ() + 5));
-            serverCmd(String.format("execute as @e[type=heartbound:kai] run tp @s %d %d %d", c.getX() + 38, c.getY(), c.getZ() + 8));
+            act("kai", "stop", "");
+            serverCmd(String.format("execute as @e[type=heartbound:kai] run tp @s %d %d %d 180 0", c.getX() + 16, c.getY(), c.getZ() + 3));
+            onServer(sp -> { sp.getAbilities().flying = false; sp.sendAbilitiesUpdate(); });
+            serverCmd(String.format(java.util.Locale.ROOT, "tp @s %.1f %d %.1f 0 10", c.getX() + 16.5, c.getY(), c.getZ() + 0.5));
         });
-        step(10, () -> { onServer(sp -> { sp.getAbilities().flying = false; sp.sendAbilitiesUpdate(); }); serverCmd("ride @s mount @e[type=boat,limit=1,sort=nearest]"); act("lira", "follow", ""); act("kai", "follow", ""); setAffection("lira", 100); setAffection("kai", 100); });
-        step(60, () -> { perspective(Perspective.THIRD_PERSON_BACK); mc.player.setYaw(-90f); mc.player.setPitch(25f); clearChat(); });
-        step(20, () -> shot("v_20_boat_a"));
-        step(1, () -> onServer(sp -> { if (sp.getVehicle() != null) sp.getVehicle().setVelocity(new net.minecraft.util.math.Vec3d(0.5, 0, 0)); }));
-        for (int i = 0; i < 6; i++) step(6, () -> onServer(sp -> { if (sp.getVehicle() != null) { sp.getVehicle().setVelocity(new net.minecraft.util.math.Vec3d(0.45, 0, 0.05)); sp.getVehicle().setYaw(-90f); } }));
-        step(10, () -> { perspective(Perspective.THIRD_PERSON_FRONT); });
-        step(10, () -> shot("v_21_boat_b"));
-        step(40, () -> { perspective(Perspective.THIRD_PERSON_BACK); mc.player.setPitch(35f); });
-        step(10, () -> shot("v_22_boat_c"));
-        step(1, () -> { serverCmd("ride @s dismount"); var c = vc(); serverCmd(String.format("tp @s %d %d %d 90 15", c.getX() + 34, c.getY(), c.getZ() + 6)); perspective(Perspective.FIRST_PERSON); });
-        // новые нежности
-        step(60, () -> { var c = vc(); serverCmd(String.format("tp @s %d %d %d 0 12", c.getX() + 34, c.getY(), c.getZ() + 2)); clearChat(); mc.options.hudHidden = true; });
-        sceneBy("lira", "head_rest", 160, 40, 90);
-        sceneBy("kai", "forehead_kiss", 70, 25, 45);
-        sceneBy("kai", "waist_hug", 100, 30, 60);
-        step(10, () -> { placeInFront(-3.0, 0.0, 2.5); onServer(sp -> sp.getServerWorld().getEntitiesByClass(CompanionEntity.class, sp.getBoundingBox().expand(20),
-                c -> c.getPersona().id.equals("kai")).forEach(c -> TestHarness.LOG.info("INITIATE slap {}", c.initiate(sp, com.blockhaven.heartbound.Anim.SLAP_PLAYER)))); });
-        step(40, () -> shot("anim_kai_slap_player_a"));
-        step(18, () -> shot("anim_kai_slap_player_b"));
-        step(60, () -> { });
-        step(10, () -> { placeInFront(0.0, -3.0, 2.5); onServer(sp -> sp.getServerWorld().getEntitiesByClass(CompanionEntity.class, sp.getBoundingBox().expand(20),
-                c -> c.getPersona().id.equals("lira")).forEach(c -> TestHarness.LOG.info("INITIATE hold {}", c.initiate(sp, com.blockhaven.heartbound.Anim.HOLD)))); });
-        step(50, () -> { perspective(Perspective.THIRD_PERSON_BACK); mc.player.setPitch(20f); });
-        step(10, () -> shot("anim_lira_auto_hold"));
-        step(5, () -> perspective(Perspective.FIRST_PERSON));
-        sceneBy("lira", "cheek_kiss", 70, 30);
-        // сон в обнимку
-        step(20, () -> {
-            var c = vc();
-            serverCmd("time set 18000");
-            serverCmd(String.format("setblock %d %d %d red_bed[facing=south,part=foot]", c.getX() + 34, c.getY(), c.getZ() + 10));
-            serverCmd(String.format("setblock %d %d %d red_bed[facing=south,part=head]", c.getX() + 34, c.getY(), c.getZ() + 11));
-            serverCmd(String.format("tp @s %d %d %d", c.getX() + 34, c.getY(), c.getZ() + 8));
-            serverCmd(String.format("setblock %d %d %d lantern", c.getX() + 32, c.getY(), c.getZ() + 12));
-            serverCmd(String.format("setblock %d %d %d lantern", c.getX() + 36, c.getY(), c.getZ() + 12));
-            serverCmd("effect give @s night_vision 120 0 true");
-            serverCmd(String.format("execute as @e[type=heartbound:lira] run tp @s %d %d %d", c.getX() + 36, c.getY(), c.getZ() + 10));
-            serverCmd(String.format("execute as @e[type=heartbound:kai] run tp @s %d %d %d", c.getX() + 31, c.getY(), c.getZ() + 9));
-        });
-        step(20, () -> onServer(sp -> {
-            var c = vc();
-            sp.changeGameMode(GameMode.SURVIVAL);
-            var r = sp.trySleep(c.add(34, 0, 11));
-            TestHarness.LOG.info("SLEEP {}", r.left().map(Object::toString).orElse("ok"));
-        }));
-        step(25, () -> { clearChat(); mc.options.hudHidden = true; perspective(Perspective.THIRD_PERSON_BACK); });
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 12; i++) {
             int n = i;
-            step(3, () -> { mc.setScreen(null); mc.player.setPitch(new float[]{80f, 62f, 70f}[n]); mc.player.setYaw(new float[]{0f, 180f, 90f}[n]); });
-            step(0, () -> shot("v_3" + n + "_cuddle"));
+            step(200, () -> {
+                for (Entity e : mc.world.getEntities()) {
+                    if (e instanceof CompanionEntity ce && ce.getPersona().id.equals("kai")
+                            && mc.getEntityRenderDispatcher().getRenderer(ce) instanceof net.minecraft.client.render.entity.LivingEntityRenderer<?, ?> lr
+                            && lr.getModel() instanceof net.minecraft.client.render.entity.model.BipedEntityModel<?> m) {
+                        TestHarness.LOG.info("HEADCHECK t={} roll={} pitch={} yaw={} dist={}", n * 200, m.head.roll, m.head.pitch, m.head.yaw, ce.distanceTo(mc.player));
+                    }
+                }
+                var c = vc();
+                serverCmd(String.format("execute as @e[type=heartbound:kai] run tp @s %d %d %d 180 0", c.getX() + 16, c.getY(), c.getZ() + 3));
+            });
         }
-        step(10, () -> onServer(sp -> sp.wakeUp(false, true)));
-        step(5, () -> { serverCmd("gamemode creative"); serverCmd("effect clear @s"); serverCmd("time set 18000"); mc.options.hudHidden = true; perspective(Perspective.FIRST_PERSON); });
-        step(5, () -> { onServer(sp -> { sp.getAbilities().flying = true; sp.sendAbilitiesUpdate(); }); look(26, 22, 30, 0, 2, -2); });
-        step(60, () -> shot("v_40_village_night"));
-        step(1, () -> look(0, 1.6, 11, 0, 3, 0));
+        step(5, () -> shot("v_25_kai_after_idle"));
+        // ночь
+        step(5, () -> { serverCmd("time set 18000"); mc.options.hudHidden = true; onServer(sp -> { sp.getAbilities().flying = true; sp.sendAbilitiesUpdate(); }); look(44, 34, 50, 0, 0, 0); });
+        step(80, () -> shot("v_40_village_night"));
+        step(1, () -> look(0, 1.6, 16, 0, 3, 0));
         step(40, () -> shot("v_41_plaza_night"));
+        step(1, () -> look(0, 3, 21, 0, 5, 34));
+        step(40, () -> shot("v_42_tavern_night"));
         step(5, mc::scheduleStop);
     }
 

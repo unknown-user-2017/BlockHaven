@@ -72,8 +72,12 @@ public class VoiceSettingsScreen extends Screen {
         addDrawableChild(CyclingButtonWidget.onOffBuilder(cfg.voiceDownload)
                 .tooltip(v -> Tooltip.of(Text.literal(Lang.ui("ui.voice.autodl.tip"))))
                 .build(l, y, 150, 20, Text.literal(Lang.ui("ui.voice.autodl")), (b, v) -> { cfg.voiceDownload = v; HeartboundConfig.save(); }));
+        addDrawableChild(CyclingButtonWidget.onOffBuilder(cfg.voiceFolk)
+                .tooltip(v -> Tooltip.of(Text.literal(Lang.ui("ui.voice.folk.tip"))))
+                .build(r, y, 150, 20, Text.literal(Lang.ui("ui.voice.folk")), (b, v) -> { cfg.voiceFolk = v; HeartboundConfig.save(); }));
+        y += 24;
         addDrawableChild(ButtonWidget.builder(Text.literal(Lang.ui("ui.done")), b -> close())
-                .dimensions(r, y, 150, 20).build());
+                .dimensions(cx - 75, y, 150, 20).build());
     }
 
     private static final double PMIN = 0.8, PMAX = 1.35;

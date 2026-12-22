@@ -16,18 +16,42 @@ import java.util.Optional;
 
 /** Жители звёздной деревни: у каждого свой дом, характер, реплики и товары. */
 public enum Folk {
-    ASTRONOMER(0x7FA8FF),
-    HERBALIST(0x7BE07B),
-    SMITH(0xFFA060),
-    BAKER(0xFFD98A),
-    STORYTELLER(0xD9B8FF),
-    FISHER(0x6FE0D8),
-    WANDERER(0xFFE27A);
+    //           цвет      жен.   тон голоса
+    ASTRONOMER(0x7FA8FF, false, 0.86f),
+    HERBALIST(0x7BE07B, true, 1.12f),
+    SMITH(0xFFA060, false, 0.80f),
+    BAKER(0xFFD98A, false, 0.96f),
+    STORYTELLER(0xD9B8FF, true, 0.95f),
+    FISHER(0x6FE0D8, false, 0.88f),
+    WANDERER(0xFFE27A, false, 1.03f),
+    INNKEEPER(0xFF9A7A, true, 1.02f),
+    MASON(0xC8C8D0, false, 0.91f),
+    ENCHANTER(0xB07BFF, true, 0.90f),
+    SHEPHERD(0xFFF0B0, true, 1.16f),
+    GUARD(0x9FB8D8, false, 0.94f),
+    GUARD_F(0xA8D8FF, true, 0.98f),
+    KID_BOY(0x9AF0FF, true, 1.26f),
+    KID_GIRL(0xFFB0E0, true, 1.34f);
 
     public final int rgb;
+    /** Женский голос (у детей тоже — так звучит естественнее). */
+    public final boolean femaleVoice;
+    public final float pitch;
 
-    Folk(int rgb) {
+    Folk(int rgb, boolean femaleVoice, float pitch) {
         this.rgb = rgb;
+        this.femaleVoice = femaleVoice;
+        this.pitch = pitch;
+    }
+
+    public boolean guard() { return this == GUARD || this == GUARD_F; }
+
+    public boolean kid() { return this == KID_BOY || this == KID_GIRL; }
+
+    /** Стройная модель (как у Лиры). */
+    public boolean slim() {
+        return this == HERBALIST || this == STORYTELLER || this == INNKEEPER || this == ENCHANTER
+                || this == SHEPHERD || this == GUARD_F || this == KID_GIRL;
     }
 
     public String id() {
@@ -71,7 +95,14 @@ public enum Folk {
         return PotionContentsComponent.createStack(Items.POTION, p);
     }
 
-    public TradeOfferList trades() {
+    private static ItemStack book(net.minecraft.registry.DynamicRegistryManager reg,
+                                  net.minecraft.registry.RegistryKey<net.minecraft.enchantment.Enchantment> key, int level) {
+        var e = reg.get(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getEntry(key);
+        return e.map(en -> net.minecraft.item.EnchantedBookItem.forEnchantment(new net.minecraft.enchantment.EnchantmentLevelEntry(en, level)))
+                .orElse(new ItemStack(Items.BOOK));
+    }
+
+    public TradeOfferList trades(net.minecraft.registry.DynamicRegistryManager reg) {
         TradeOfferList o = new TradeOfferList();
         Item dust = ModContent.STAR_DUST, shard = ModContent.STAR_SHARD;
         switch (this) {
@@ -144,6 +175,79 @@ public enum Folk {
                 o.add(sell(3, Items.LILY_PAD, 8, 8));
                 o.add(sell(8, Items.NAUTILUS_SHELL, 1, 2));
             }
+            case INNKEEPER -> {
+                o.add(buy(Items.SWEET_BERRIES, 16, 1, 16));
+                o.add(buy(Items.CARROT, 16, 1, 16));
+                o.add(sell(1, Items.MUSHROOM_STEW, 1, 12));
+                o.add(sell(2, Items.RABBIT_STEW, 1, 8));
+                o.add(sell(1, Items.BEETROOT_SOUP, 1, 12));
+                o.add(sell(2, Items.COOKED_CHICKEN, 6, 12));
+                o.add(sell(1, Items.MILK_BUCKET, 1, 8));
+                o.add(sell(2, Items.HONEY_BOTTLE, 3, 8));
+                o.add(sell(3, Items.GLOW_BERRIES, 12, 8));
+                o.add(sell(2, Items.PUMPKIN_PIE, 2, 12));
+            }
+            case MASON -> {
+                o.add(buy(Items.CLAY_BALL, 10, 1, 16));
+                o.add(buy(Items.STONE, 20, 1, 16));
+                o.add(sell(1, Items.STONE_BRICKS, 16, 16));
+                o.add(sell(1, Items.CALCITE, 12, 16));
+                o.add(sell(2, Items.QUARTZ_BLOCK, 8, 12));
+                o.add(sell(1, Items.POLISHED_DEEPSLATE, 16, 16));
+                o.add(sell(1, Items.WHITE_TERRACOTTA, 12, 16));
+                o.add(sell(1, Items.GLASS, 16, 16));
+                o.add(sell(2, Items.AMETHYST_BLOCK, 4, 12));
+                o.add(sell(2, Items.SEA_LANTERN, 2, 12));
+                o.add(sell(1, Items.LANTERN, 3, 12));
+                o.add(sell(3, Items.PURPUR_BLOCK, 12, 8));
+            }
+            case ENCHANTER -> {
+                o.add(buy(Items.LAPIS_LAZULI, 8, 1, 16));
+                o.add(buy(Items.BOOK, 4, 1, 16));
+                o.add(sell(1, Items.EXPERIENCE_BOTTLE, 3, 16));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 22), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.MENDING, 1), 2, 10, 0.05f));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 12), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.EFFICIENCY, 3), 4, 6, 0.05f));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 12), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.UNBREAKING, 3), 4, 6, 0.05f));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 12), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.PROTECTION, 3), 4, 6, 0.05f));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 12), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.SHARPNESS, 3), 4, 6, 0.05f));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 10), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.FEATHER_FALLING, 4), 4, 6, 0.05f));
+                o.add(new TradeOffer(new TradedItem(Items.EMERALD, 14), Optional.of(new TradedItem(Items.BOOK, 1)),
+                        book(reg, net.minecraft.enchantment.Enchantments.FORTUNE, 2), 3, 8, 0.05f));
+                o.add(sell(6, Items.ENCHANTING_TABLE, 1, 2));
+                o.add(sell(2, Items.BOOKSHELF, 3, 8));
+            }
+            case SHEPHERD -> {
+                o.add(buy(Items.WHEAT, 18, 1, 16));
+                o.add(buy(Items.WHITE_WOOL, 16, 1, 16));
+                o.add(sell(1, Items.WHITE_WOOL, 8, 16));
+                o.add(sell(1, Items.PINK_WOOL, 8, 16));
+                o.add(sell(1, Items.LIGHT_BLUE_WOOL, 8, 16));
+                o.add(sell(1, Items.PURPLE_WOOL, 8, 16));
+                o.add(sell(2, Items.PINK_BED, 1, 6));
+                o.add(sell(2, Items.WHITE_BED, 1, 6));
+                o.add(sell(1, Items.PURPLE_CARPET, 8, 12));
+                o.add(sell(1, Items.SHEARS, 1, 6));
+                o.add(sell(2, Items.LEAD, 2, 6));
+                o.add(sell(1, Items.PINK_DYE, 6, 12));
+            }
+            case GUARD, GUARD_F -> {
+                o.add(buy(Items.STRING, 14, 1, 16));
+                o.add(buy(Items.ROTTEN_FLESH, 24, 1, 16));
+                o.add(sell(1, Items.ARROW, 16, 16));
+                o.add(sell(3, Items.BOW, 1, 6));
+                o.add(sell(4, Items.CROSSBOW, 1, 4));
+                o.add(sell(2, Items.SPECTRAL_ARROW, 8, 8));
+                o.add(sell(3, Items.SHIELD, 1, 6));
+                o.add(sell(1, Items.TORCH, 16, 16));
+                o.add(sell(5, Items.CHAINMAIL_CHESTPLATE, 1, 3));
+            }
+            case KID_BOY, KID_GIRL -> { }
             case WANDERER -> {
                 o.add(sell(6, Items.DIAMOND, 1, 3));
                 o.add(sell(4, Items.ENDER_PEARL, 2, 4));

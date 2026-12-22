@@ -100,13 +100,10 @@ public final class Clips {
 
     /** Вернуть «смещения» костей к исходным (модель общая для всех сущностей). Вызывать до ванильного setAngles. */
     public static void resetPivots(BipedEntityModel<?> m) {
-        for (String b : Clip.BONES) {
-            ModelPart p = part(m, b);
-            ModelTransform d = p.getDefaultTransform();
-            p.pivotX = d.pivotX;
-            p.pivotY = d.pivotY;
-            p.pivotZ = d.pivotZ;
-        }
+        // Полный сброс, а не только точек опоры: ванильная модель не обнуляет наклон (roll) головы и тела,
+        // и добавки «дыхания» и клипов копились кадр за кадром — голова постепенно заваливалась и крутилась.
+        for (String b : Clip.BONES) part(m, b).resetTransform();
+        m.hat.resetTransform();
     }
 
     /** Наложить клип на кости в момент t (секунды) с силой weight. */

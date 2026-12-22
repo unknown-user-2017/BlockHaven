@@ -117,6 +117,17 @@ public final class Voice {
         say(e, e.getPersona(), text, thought);
     }
 
+    /**
+     * Реплика жителя деревни: женские голоса — голосом Лиры, мужские — голосом Кая, у каждого свой тон.
+     * Озвучивается, только если игрок рядом.
+     */
+    public static void onFolkSpeech(Entity e, boolean female, float pitch, String text) {
+        if (!enabled() || !HeartboundConfig.get().voiceFolk) return;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || e.squaredDistanceTo(mc.player) > 14 * 14) return;
+        say(e, female ? Persona.LIRA : Persona.KAI, text, false, pitch);
+    }
+
     /** Проверить голос из меню. */
     public static void test(Persona p) {
         String lang = Lang.client();
@@ -154,6 +165,10 @@ public final class Voice {
     private static volatile boolean loggedOk;
 
     private static void say(Entity source, Persona p, String raw, boolean thought) {
+        say(source, p, raw, thought, null);
+    }
+
+    private static void say(Entity source, Persona p, String raw, boolean thought, Float tone) {
         String text = clean(raw);
         if (text.isBlank()) return;
         String lang = detectLang(text);
@@ -161,7 +176,7 @@ public final class Voice {
         int key = source == null ? -1 : source.getId();
         SYNTH.submit(() -> {
             try {
-                Result r = synth(p, lang, text, cfg);
+                Result r = synth(p, lang, text, cfg, tone);
                 if (r == null) return;
                 if (!loggedOk) {
                     loggedOk = true;
@@ -193,10 +208,10 @@ public final class Voice {
         return (float) Math.max(0.7, Math.min(1.4, v));
     }
 
-    private static Result synth(Persona p, String lang, String text, HeartboundConfig cfg) throws Exception {
+    private static Result synth(Persona p, String lang, String text, HeartboundConfig cfg, Float toneOverride) throws Exception {
         String mode = cfg.voice;
         double speed = Math.max(0.5, Math.min(2.0, cfg.voiceSpeed));
-        float tone = personaPitch(p, cfg);
+        float tone = toneOverride != null ? toneOverride : personaPitch(p, cfg);
         if (!mode.equals("system")) {
             Path model = model(p, lang);
             float pitch = tone;

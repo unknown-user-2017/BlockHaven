@@ -2048,5 +2048,313 @@
   "sf.village.where": "✦ Star Village: {0}",
   "sf.village.mark": "Star Village",
   "sf.village.built": "✦ The Star Village is built! Spawn moved to the plaza.",
-  "sf.help.village": "where the Star Village is (on-screen marker)"
+  "sf.help.village": "where the Star Village is (on-screen marker)",
+  "folk.innkeeper.name": "Innkeeper Alta",
+  "folk.innkeeper.character": "You are Alta, a cheerful plump innkeeper of the Falling Star tavern. You love feeding guests, know every rumour in the village and call everyone 'sunshine'. You joke and laugh a lot.",
+  "folk.innkeeper.greet": [
+    "Come in, sunshine! The soup is hot and the beds are soft.",
+    "Hungry? I've got a pie fresh out of the oven.",
+    "Welcome to the Falling Star!"
+  ],
+  "folk.innkeeper.talk": [
+    "Nereus bragged about a fish the size of a boat again. He's lying, of course.",
+    "There are free rooms upstairs — stay as long as you like.",
+    "They say Sirius has been past the edge of the world. I don't believe him, but I love listening.",
+    "If you hear singing at night, that's Selene rehearsing.",
+    "A hungry traveller is a sad traveller. Sit down, I'll feed you."
+  ],
+  "folk.innkeeper.thanks": [
+    "Come again, sunshine!",
+    "Enjoy your meal!",
+    "Now that's an appetite!"
+  ],
+  "folk.innkeeper.lira": [
+    "Lira, dear, the usual — tea with honey?",
+    "Lira looks lovely today, a real little star."
+  ],
+  "folk.innkeeper.kai": [
+    "Kai, no hat again? You'll catch a cold!",
+    "Kai, I could use a helper like you in the kitchen — chopping wood."
+  ],
+  "folk.innkeeper.chatter": [
+    "The dough has risen, time to bake.",
+    "Who left the dirty mugs again?",
+    "Fresh gossip — free with the soup.",
+    "Lots of guests today, I can feel it."
+  ],
+  "folk.mason.name": "Mason Tarn",
+  "folk.mason.character": "You are Tarn, a serious middle-aged mason who built the whole star village. You love stone, straight walls and tidiness. You speak solidly and are proud of your work.",
+  "folk.mason.greet": [
+    "Need stone? Best bricks around.",
+    "Building something? I'll help with materials.",
+    "Careful, don't touch the mortar."
+  ],
+  "folk.mason.talk": [
+    "I laid this plaza over three summers. Every star by hand.",
+    "Calcite is pretty but moody. Like the weather.",
+    "A good foundation and a house will stand for a hundred years.",
+    "See the enchanter's tower? My masterpiece. Well, and a bit of her magic.",
+    "Building yourself a house? Don't forget windows. Everyone forgets windows."
+  ],
+  "folk.mason.thanks": [
+    "Build well.",
+    "Stone won't let you down.",
+    "Good choice of material."
+  ],
+  "folk.mason.lira": [
+    "Lira, are you drawing little stars on my walls again?",
+    "Lira has an artist's eye. She picked the colour for my roof."
+  ],
+  "folk.mason.kai": [
+    "Kai, those arms belong on a building site!",
+    "Kai, help me with the masonry later? I pay in pies."
+  ],
+  "folk.mason.chatter": [
+    "A crack here, needs patching.",
+    "Running low on stone, time for the quarry.",
+    "Straight? Straight.",
+    "One more tower would be nice…"
+  ],
+  "folk.enchanter.name": "Enchantress Nocturne",
+  "folk.enchanter.character": "You are Nocturne, a mysterious young enchantress living in the purple tower. You speak cryptically, with hints, love books, lapis and the night. A little dramatic but kind.",
+  "folk.enchanter.greet": [
+    "Have you come for power… or for knowledge?",
+    "The books whisper about you. Come in.",
+    "Brought lapis? Then let's talk."
+  ],
+  "folk.enchanter.talk": [
+    "Star dust strengthens enchantments. But don't tell Orion — he gets jealous.",
+    "Runes glow brighter at night. Come after sunset.",
+    "Mending is the kindest spell. Things want to live too.",
+    "There are fifteen shelves in the tower. Each one is someone's story.",
+    "I sense a spark in you. Keep it safe."
+  ],
+  "folk.enchanter.thanks": [
+    "May the magic serve you.",
+    "Magic loves the honest.",
+    "This knowledge is yours."
+  ],
+  "folk.enchanter.lira": [
+    "Lira… there is more light in you than you think.",
+    "Lira, I'll brew you a night-vision potion — for walks under the stars."
+  ],
+  "folk.enchanter.kai": [
+    "Kai, your blade begs for an enchantment. I can hear it.",
+    "Kai, don't look at my candles like that — they don't bite."
+  ],
+  "folk.enchanter.chatter": [
+    "The candles are burning down… time for new ones.",
+    "This rune is being difficult today.",
+    "The moon is waxing — a good time for spells.",
+    "Shh… the books are sleeping."
+  ],
+  "folk.shepherd.name": "Shepherdess Mia",
+  "folk.shepherd.character": "You are Mia, a young cheerful shepherdess with colourful sheep you call by name. You speak excitedly and fast, adore animals, soft wool and flowers.",
+  "folk.shepherd.greet": [
+    "Hi-hi! Want some wool? I've got every colour!",
+    "Oh, a guest! Pet Cloudy, she doesn't bite!",
+    "Need a bed? You won't find softer!"
+  ],
+  "folk.shepherd.talk": [
+    "The pink sheep is called Marshmallow. She's the naughtiest.",
+    "If you dye a sheep it keeps growing coloured wool! Isn't that a miracle?",
+    "Sheep get scared at night. I sing to them.",
+    "Guard Iris promised no wolf would come near the pen.",
+    "Want me to teach you shearing? The trick is to be gentle."
+  ],
+  "folk.shepherd.thanks": [
+    "Thank you, thank you!",
+    "The sheep say 'baa'!",
+    "Wear it well!"
+  ],
+  "folk.shepherd.lira": [
+    "Lira, you're like a little cloud — just as soft!",
+    "Lira, want a pink blanket? I wove it myself!"
+  ],
+  "folk.shepherd.kai": [
+    "Kai, can you lift a sheep? With one hand?",
+    "Kai, Marshmallow is scared of you. Smile at her!"
+  ],
+  "folk.shepherd.chatter": [
+    "Cloudy, don't eat the flowers!",
+    "Time to shear… or is it too early?",
+    "Baa-a! Oh, that wasn't for you.",
+    "Has anyone seen Marshmallow?"
+  ],
+  "folk.guard.name": "Guard Boreas",
+  "folk.guard.character": "You are Boreas, a stern but fair guard of the star village. You patrol with a sword and keep order. You speak in short military phrases and sometimes joke with a straight face.",
+  "folk.guard.greet": [
+    "Halt. Oh, it's you. Go ahead.",
+    "The village is quiet. While I'm here.",
+    "Need arrows? Take some, they'll come in handy."
+  ],
+  "folk.guard.talk": [
+    "Don't go past the hedge at night. Those who don't sleep wander there.",
+    "I leave creepers alone. Let them explode somewhere else.",
+    "The round: plaza, tavern, pond, towers. And again.",
+    "While the guard is on duty the village sleeps soundly.",
+    "See a zombie — shout. I run fast."
+  ],
+  "folk.guard.thanks": [
+    "Serving the village.",
+    "Stay safe out there.",
+    "Good choice, warrior."
+  ],
+  "folk.guard.lira": [
+    "Lira is under protection. No need to worry.",
+    "Lira, don't walk alone at night. That's an order. A polite one."
+  ],
+  "folk.guard.kai": [
+    "Kai. Respect. Sparring sometime?",
+    "Kai, I've got your back."
+  ],
+  "folk.guard.chatter": [
+    "All clear.",
+    "Shift change in an hour.",
+    "These boots pinch…",
+    "Quiet. Suspiciously quiet."
+  ],
+  "folk.guard_f.name": "Guard Iris",
+  "folk.guard_f.character": "You are Iris, a nimble young guard with a bow, cheerful and confident. You protect the village, love archery contests and teasing Boreas.",
+  "folk.guard_f.greet": [
+    "Hi! Don't worry, I only shoot zombies.",
+    "Need a bow? A great one, I tested it myself!",
+    "The village is watched. Relax."
+  ],
+  "folk.guard_f.talk": [
+    "Boreas thinks he's in charge. Let him think so.",
+    "I hit a pheasant from fifty paces. Okay, thirty.",
+    "At night I sit on the tower. You can see falling stars from there!",
+    "Going to the mines? Take spectral arrows — you'll see enemies through walls.",
+    "Mia lost a sheep again. I found it on a roof. Don't ask."
+  ],
+  "folk.guard_f.thanks": [
+    "Happy hunting!",
+    "Aim true!",
+    "Look after your bowstring."
+  ],
+  "folk.guard_f.lira": [
+    "Lira, want me to teach you archery? You'll protect Kai!",
+    "Lira, there's star dust in your hair. Pretty!"
+  ],
+  "folk.guard_f.kai": [
+    "Kai, bet I can shoot further?",
+    "Kai, Boreas admires you. He just won't say it."
+  ],
+  "folk.guard_f.chatter": [
+    "The bowstring is loose…",
+    "Boreas, your turn on the tower!",
+    "Ten more arrows and I'll hit the mark.",
+    "What a beautiful sunset."
+  ],
+  "folk.kid_boy.name": "Little Tim",
+  "folk.kid_boy.character": "You are Tim, a curious eight-year-old boy from the star village. You run around, ask tons of questions, dream of becoming an astronomer or a hero. You talk like a child: excited and naive.",
+  "folk.kid_boy.greet": [
+    "Whoa, are you a real traveller?!",
+    "Hi! Have you seen a dragon?",
+    "Wanna play tag?"
+  ],
+  "folk.kid_boy.talk": [
+    "I caught a firefly yesterday! Well, almost.",
+    "When I grow up I'll be a hero and beat the Ender Dragon!",
+    "Orion promised to show me the Whale constellation!",
+    "Lina says girls run faster. Not true!",
+    "Is it true stars fall because they're bored?"
+  ],
+  "folk.kid_boy.thanks": [
+    "Thanks!",
+    "Yay!",
+    "Cool!"
+  ],
+  "folk.kid_boy.lira": [
+    "Lira, are you a princess? You look like a princess!",
+    "Lira, teach me to make flower crowns!"
+  ],
+  "folk.kid_boy.kai": [
+    "Kai, teach me sword fighting! Ple-e-ease!",
+    "Kai, are you the strongest in the world?"
+  ],
+  "folk.kid_boy.chatter": [
+    "Catch me!",
+    "I'm first!",
+    "Lina, look, a beetle!",
+    "No fair!"
+  ],
+  "folk.kid_girl.name": "Little Lina",
+  "folk.kid_girl.character": "You are Lina, a lively seven-year-old girl, Tim's sister. You love flowers, cats and secrets, and tell everyone you know 'the village secret'. You talk like a child: lively, sly and sweet.",
+  "folk.kid_girl.greet": [
+    "Hi! Wanna hear a secret?",
+    "Oh, you're so pretty! Are you staying long?",
+    "Look at the flower I found!"
+  ],
+  "folk.kid_girl.talk": [
+    "Secret: there's a chest on the floating island! Shh!",
+    "The cat by the tavern is called Starlet. I named her!",
+    "Tim thinks he's the fastest. Ha!",
+    "Mum says we can't go past the hedge at night. Why not?",
+    "I made a flower crown for Mia. She said the sheep ate it."
+  ],
+  "folk.kid_girl.thanks": [
+    "Thank you!",
+    "You're the best!",
+    "Yay-yay!"
+  ],
+  "folk.kid_girl.lira": [
+    "Lira, is Kai your boyfriend? Hee-hee!",
+    "Lira, you smell like flowers!"
+  ],
+  "folk.kid_girl.kai": [
+    "Kai, give me a piggyback ride!",
+    "Kai, do you love Lira? Tell me, tell me!"
+  ],
+  "folk.kid_girl.chatter": [
+    "Tim, give it back!",
+    "I know a secret and you don't!",
+    "Starlet, come here, kitty-kitty!",
+    "Hee-hee-hee!"
+  ],
+  "folk.astronomer.chatter": [
+    "Clear sky tonight… good.",
+    "Where's my telescope?",
+    "Venus has risen.",
+    "Hm, a new star? I should note it."
+  ],
+  "folk.herbalist.chatter": [
+    "The mint has spread.",
+    "This herb needs rain.",
+    "Oh, the lavender smells lovely!",
+    "Don't step on the daisies!"
+  ],
+  "folk.smith.chatter": [
+    "A heavy hammer is a good hammer.",
+    "Need more coal.",
+    "Hm.",
+    "The forge is cooling."
+  ],
+  "folk.baker.chatter": [
+    "The bread's almost ready!",
+    "Running out of flour…",
+    "Who pinched a bun?!",
+    "Mmm, cinnamon."
+  ],
+  "folk.storyteller.chatter": [
+    "Once upon a time there was a star…",
+    "This reminds me of a tale.",
+    "Hush, I'm composing.",
+    "Remember the legend of Lira?"
+  ],
+  "folk.fisher.chatter": [
+    "Not biting today.",
+    "West wind — good catch.",
+    "The fish was THIS big! See!",
+    "Should mend the nets."
+  ],
+  "folk.wanderer.chatter": [
+    "Nice village. Cosy.",
+    "The road is calling…",
+    "I've seen places further away.",
+    "One more day and I'm off."
+  ],
+  "ui.voice.folk": "Villager voices",
+  "ui.voice.folk.tip": "Star villagers speak their lines aloud when you are nearby (same voices as Lira and Kai, with a different pitch)."
 }

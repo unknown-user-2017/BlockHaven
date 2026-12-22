@@ -30,7 +30,7 @@ public class StarFolkRenderer extends BipedEntityRenderer<StarFolkEntity, Player
     }
 
     static boolean slim(Folk f) {
-        return f == Folk.HERBALIST || f == Folk.STORYTELLER;
+        return f.slim();
     }
 
     @Override
