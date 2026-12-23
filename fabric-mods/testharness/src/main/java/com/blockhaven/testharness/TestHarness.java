@@ -668,8 +668,10 @@ public class TestHarness implements ModInitializer {
             check("топор потерял прочность", p.getMainHandStack().getDamage() >= 6);
 
             // постройка из брёвен без листвы не должна рубиться целиком
-            BlockPos h = ground(-12, 0);
-            for (BlockPos q : BlockPos.iterate(h.add(-3, 0, -3), h.add(3, 10, 3))) world.setBlockState(q, Blocks.AIR.getDefaultState());
+            // на каменной площадке в воздухе: под колонной не должно оказаться настоящего дерева
+            BlockPos h = base.add(-12, 60, 0);
+            for (BlockPos q : BlockPos.iterate(h.add(-3, 0, -3), h.add(3, 6, 3))) world.setBlockState(q, Blocks.AIR.getDefaultState());
+            for (BlockPos q : BlockPos.iterate(h.add(-1, -1, -1), h.add(1, -1, 1))) world.setBlockState(q, Blocks.STONE.getDefaultState());
             for (int y = 0; y < 4; y++) world.setBlockState(h.up(y), Blocks.SPRUCE_LOG.getDefaultState());
             p.interactionManager.tryBreakBlock(h);
             check("колонна дома без листвы не срублена", world.getBlockState(h.up(1)).isOf(Blocks.SPRUCE_LOG));
@@ -805,6 +807,32 @@ public class TestHarness implements ModInitializer {
             check("овцы в загоне", world.getEntitiesByClass(net.minecraft.entity.passive.SheepEntity.class, new Box(villageC).expand(50), e -> true).size() >= 5);
             check("лодки у причала", world.getEntitiesByClass(net.minecraft.entity.vehicle.BoatEntity.class, new Box(villageC.add(-52, 0, 0)).expand(14), e -> true).size() >= 2);
             check("кошки", world.getEntitiesByClass(net.minecraft.entity.passive.CatEntity.class, new Box(villageC).expand(50), e -> true).size() >= 3);
+            // 4.0.1: ворота не упираются в дома, заборы соединены, столы из плит, в сторожевых башнях нет сундуков
+            for (int[] g : com.blockhaven.starfall.village.StarVillage.gateOffsets()) {
+                int blocked = 0;
+                for (int i = 0; i <= 16; i++) {
+                    BlockPos q = villageC.add(g[0] + g[2] * i, 0, g[1] + g[3] * i);
+                    if (!world.getBlockState(q).isAir() && !world.getBlockState(q).isReplaceable() || !world.getBlockState(q.up()).isAir()) blocked++;
+                }
+                check("ворота " + g[0] + "," + g[1] + ": проход свободен на 16 блоков (занято " + blocked + ")", blocked == 0);
+            }
+            int fences = 0, joined = 0, slabTables = 0, towerChests = 0;
+            for (BlockPos q : BlockPos.iterate(villageC.add(-64, -2, -64), villageC.add(64, 12, 64))) {
+                var st = world.getBlockState(q);
+                if (st.getBlock() instanceof net.minecraft.block.FenceBlock) {
+                    fences++;
+                    if (st.get(net.minecraft.block.FenceBlock.NORTH) || st.get(net.minecraft.block.FenceBlock.SOUTH)
+                            || st.get(net.minecraft.block.FenceBlock.EAST) || st.get(net.minecraft.block.FenceBlock.WEST)) joined++;
+                }
+                if (st.isOf(Blocks.SPRUCE_SLAB) && st.get(net.minecraft.block.SlabBlock.TYPE) == net.minecraft.block.enums.SlabType.TOP
+                        && world.getBlockState(q.up()).getBlock() instanceof net.minecraft.block.CandleBlock) slabTables++;
+            }
+            for (int[] t : new int[][]{{44, -44}, {44, 44}, {-44, 44}, {-44, -44}})
+                for (BlockPos q : BlockPos.iterate(villageC.add(t[0] - 1, 0, t[1] - 1), villageC.add(t[0] + 1, 0, t[1] + 1)))
+                    if (world.getBlockState(q).isOf(Blocks.CHEST)) towerChests++;
+            check("заборы соединены (" + joined + " из " + fences + ")", joined >= 40);
+            check("столики из плит со свечами (" + slabTables + ")", slabTables >= 3);
+            check("в сторожевых башнях нет сундуков (" + towerChests + ")", towerChests == 0);
         });
         step(40, "3.1: торговля", () -> {
             var smith = world.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new Box(villageC).expand(40),

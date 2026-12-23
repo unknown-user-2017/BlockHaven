@@ -78,7 +78,7 @@ public final class Quests {
         bring("kidb_amethyst", Folk.KID_BOY, Items.AMETHYST_SHARD, 3, 6, "kidb_slime", st(ModContent.STAR_DUST, 3), st(Items.FIREWORK_ROCKET, 6));
         bring("kidg_cornflower", Folk.KID_GIRL, Items.CORNFLOWER, 3, 6, null, st(Items.COOKIE, 8), st(Items.EMERALD, 2));
         bring("kidg_fish", Folk.KID_GIRL, Items.SALMON, 2, 6, "kidg_cornflower", st(Items.CAKE, 1), st(ModContent.STAR_DUST, 3));
-        kill("asterian_shulkers", Folk.ASTERIAN, EntityType.SHULKER, 3, 15, null, st(Items.SHULKER_SHELL, 2), st(ModContent.WISHING_STAR, 1));
+        kill("asterian_shulkers", Folk.ASTERIAN, EntityType.ENDERMAN, 5, 15, null, st(Items.SHULKER_SHELL, 2), st(ModContent.WISHING_STAR, 1));
         bring("asterianf_chorus", Folk.ASTERIAN_F, Items.CHORUS_FRUIT, 16, 10, null, st(Items.ENDER_PEARL, 6), st(ModContent.STAR_SHARD, 1));
     }
 

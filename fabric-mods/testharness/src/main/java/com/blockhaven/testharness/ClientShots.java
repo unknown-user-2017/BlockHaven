@@ -640,6 +640,22 @@ public class ClientShots implements ClientModInitializer {
         });
     }
 
+    /** Камера снаружи перед фасадом дома жителя, на уровне балкона. */
+    private static void outside(com.blockhaven.starfall.village.Folk kind) {
+        onServer(sp -> {
+            var w = sp.getServerWorld();
+            var list = w.getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class, new net.minecraft.util.math.Box(base).expand(90),
+                    e -> e.getKind() == kind && e.getHome() != null);
+            if (list.isEmpty()) { TestHarness.LOG.error("нет дома {}", kind); return; }
+            var h = list.get(0).getHome();
+            int dx = base.getX() - h.getX(), dz = base.getZ() - h.getZ();
+            int fx = Math.abs(dx) > Math.abs(dz) ? Integer.signum(dx) : 0, fz = fx == 0 ? Integer.signum(dz) : 0;
+            double cx = h.getX() + 0.5 + fx * 10 + fz * 3, cz = h.getZ() + 0.5 + fz * 10 - fx * 3;
+            serverCmd(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f",
+                    cx, h.getY() + 6.5, cz, h.getX() + 0.5 + fx * 5, h.getY() + 4.5, h.getZ() + 0.5 + fz * 5));
+        });
+    }
+
     private void views(String[][] views, int first) {
         for (String[] v : views) {
             double[] d = new double[6];
@@ -674,6 +690,18 @@ public class ClientShots implements ClientModInitializer {
                 {"w_08_ring_se", "18", "14", "18", "40", "2", "36"},
                 {"w_09_ring_nw", "-18", "14", "-18", "-40", "2", "-36"},
         }, 100);
+        int gi = 0;
+        for (int[] g : com.blockhaven.starfall.village.StarVillage.gateOffsets()) {
+            int n = gi++;
+            step(1, () -> lookAt(g[0] + g[2] * 15, 3, g[1] + g[3] * 15, g[0], 2, g[1]));
+            step(30, () -> shot("w_1" + n + "_gate_in"));
+            step(1, () -> lookAt(g[0] - g[2] * 6, 3, g[1] - g[3] * 6, g[0] + g[2] * 14, 1, g[1] + g[3] * 14));
+            step(30, () -> shot("w_1" + n + "_gate_out"));
+        }
+        step(1, () -> outside(com.blockhaven.starfall.village.Folk.KID_GIRL));
+        step(30, () -> shot("w_18_balcony"));
+        step(1, () -> outside(com.blockhaven.starfall.village.Folk.BARD));
+        step(30, () -> shot("w_19_balcony2"));
         com.blockhaven.starfall.village.Folk[] homes = {com.blockhaven.starfall.village.Folk.SMITH, com.blockhaven.starfall.village.Folk.BAKER,
                 com.blockhaven.starfall.village.Folk.LIBRARIAN, com.blockhaven.starfall.village.Folk.BARD, com.blockhaven.starfall.village.Folk.KID_BOY,
                 com.blockhaven.starfall.village.Folk.SHEPHERD, com.blockhaven.starfall.village.Folk.HERBALIST, com.blockhaven.starfall.village.Folk.FARMER};

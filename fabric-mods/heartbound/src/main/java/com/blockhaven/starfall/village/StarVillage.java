@@ -113,6 +113,7 @@ public class StarVillage extends Kit {
         v.crystal(48, 22, 14);
         v.trees();
         v.flowers();
+        v.joinFences();
         v.people.forEach(Runnable::run);
         com.blockhaven.starfall.StarfallMod.LOGGER.info("деревня: поставлено зданий {} из {}", v.placed, lots.size());
         return center;
@@ -353,39 +354,93 @@ public class StarVillage extends Kit {
     }
 
 
-    /** Живая изгородь из цветущей азалии по краю деревни, с проходами на проспектах. */
+    /**
+     * Ворота: не по осям (там стоят обсерватория, таверна, башня и пруд), а сбоку от них.
+     * {направление, сдвиг вбок, глубина, где дорожка сворачивает к проспекту}.
+     */
+    private static final Object[][] GATES = {
+            {Direction.EAST, 11, 44}, {Direction.WEST, 16, 38}, {Direction.SOUTH, 12, 44}, {Direction.NORTH, 10, 46}};
+
+    /** Ворота деревни относительно центра: {x, z, направление внутрь по x, по z} (для проверок). */
+    public static List<int[]> gateOffsets() {
+        List<int[]> out = new ArrayList<>();
+        for (Object[] g : GATES) {
+            Direction d = (Direction) g[0];
+            int[] p = gatePos(d, (Integer) g[1]);
+            out.add(new int[]{p[0], p[1], -d.getOffsetX(), -d.getOffsetZ()});
+        }
+        return out;
+    }
+
+    private static int[] gatePos(Direction d, int lat) {
+        double r = R - 1.5;
+        Direction side = d.rotateYClockwise();
+        double along = Math.sqrt(r * r - lat * lat);
+        return new int[]{(int) Math.round(d.getOffsetX() * along + side.getOffsetX() * lat),
+                (int) Math.round(d.getOffsetZ() * along + side.getOffsetZ() * lat), (int) Math.round(along)};
+    }
+
+    /** Живая изгородь из цветущей азалии по краю деревни, с воротами и дорожками к ним. */
     private void hedge() {
         double r = R - 1.5;
+        List<int[]> gates = new ArrayList<>();
+        for (Object[] g : GATES) gates.add(gatePos((Direction) g[0], (Integer) g[1]));
         for (int dx = -R; dx <= R; dx++) {
             for (int dz = -R; dz <= R; dz++) {
                 double d = dist(dx, dz);
                 if (d < r - 0.5 || d > r + 0.5) continue;
-                if (Math.abs(dx) <= 2 || Math.abs(dz) <= 2) continue;
+                boolean gap = false;
+                for (int[] g : gates) if (Math.abs(dx - g[0]) <= 2 && Math.abs(dz - g[1]) <= 2) gap = true;
+                if (gap) continue;
                 BlockState leaf = ((dx * 13 + dz * 7) % 5 == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES)
                         .getDefaultState().with(LeavesBlock.PERSISTENT, true);
                 set(dx, 0, dz, leaf);
                 set(dx, 1, dz, leaf);
             }
         }
-        // ворота с арками на проспектах
-        for (Direction d : Direction.Type.HORIZONTAL) {
-            int gx = (int) Math.round(d.getOffsetX() * r), gz = (int) Math.round(d.getOffsetZ() * r);
+        for (Object[] g : GATES) {
+            Direction d = (Direction) g[0];
+            int lat = (Integer) g[1], turn = (Integer) g[2];
+            int[] gp = gatePos(d, lat);
+            int gx = gp[0], gz = gp[1], along = gp[2];
             Direction side = d.rotateYClockwise();
+            // арка
             for (int s = -3; s <= 3; s += 6) {
                 int px = gx + side.getOffsetX() * s, pz = gz + side.getOffsetZ() * s;
                 for (int yy = 0; yy < 4; yy++) set(px, yy, pz, Blocks.CHISELED_QUARTZ_BLOCK);
                 set(px, 4, pz, Blocks.SOUL_LANTERN);
             }
             for (int s = -3; s <= 3; s++) {
-                set(gx + side.getOffsetX() * s, 4, gz + side.getOffsetZ() * s, Math.abs(s) == 3 ? Blocks.SOUL_LANTERN : Blocks.PURPUR_SLAB);
-                if (Math.abs(s) <= 1) pathAt(gx + side.getOffsetX() * s, gz + side.getOffsetZ() * s);
+                int px = gx + side.getOffsetX() * s, pz = gz + side.getOffsetZ() * s;
+                set(px, 4, pz, Math.abs(s) == 3 ? Blocks.SOUL_LANTERN : Blocks.PURPUR_SLAB);
+                if (Math.abs(s) <= 2) { set(px, 0, pz, Blocks.AIR); set(px, 1, pz, Blocks.AIR); }
             }
             set(gx, 5, gz, Blocks.AMETHYST_BLOCK);
             set(gx, 6, gz, Blocks.END_ROD);
-            // дорожка от ворот к центру, если проспект короче
-            for (int i = 12; i < (int) r; i++) {
-                for (int s = -1; s <= 1; s++) pathAt(d.getOffsetX() * i + side.getOffsetX() * s, d.getOffsetZ() * i + side.getOffsetZ() * s);
+            // дорожка: от ворот прямо внутрь, потом вбок к проспекту
+            for (int i = turn; i <= along + 2; i++) {
+                for (int s = -1; s <= 1; s++) {
+                    int x = d.getOffsetX() * i + side.getOffsetX() * (lat + s), z = d.getOffsetZ() * i + side.getOffsetZ() * (lat + s);
+                    set(x, 0, z, Blocks.AIR);
+                    set(x, 1, z, Blocks.AIR);
+                    pathAt(x, z);
+                }
+                if (i % 7 == 3 && i < along - 2) lampAt(d.getOffsetX() * i + side.getOffsetX() * (lat + 2), d.getOffsetZ() * i + side.getOffsetZ() * (lat + 2));
             }
+            for (int l = 0; l <= lat + 1; l++) {
+                for (int s = -1; s <= 1; s++) {
+                    int x = d.getOffsetX() * (turn + s) + side.getOffsetX() * l, z = d.getOffsetZ() * (turn + s) + side.getOffsetZ() * l;
+                    set(x, 0, z, Blocks.AIR);
+                    pathAt(x, z);
+                }
+            }
+            // полосы закрыты для домов (с запасом в блок)
+            int ax = d.getOffsetX() * (turn - 2) + side.getOffsetX() * (lat - 2), az = d.getOffsetZ() * (turn - 2) + side.getOffsetZ() * (lat - 2);
+            int bx = d.getOffsetX() * (along + 3) + side.getOffsetX() * (lat + 3), bz = d.getOffsetZ() * (along + 3) + side.getOffsetZ() * (lat + 3);
+            claim(ax, az, bx, bz);
+            int cx2 = d.getOffsetX() * (turn - 2), cz2 = d.getOffsetZ() * (turn - 2);
+            int ex = d.getOffsetX() * (turn + 2) + side.getOffsetX() * lat, ez = d.getOffsetZ() * (turn + 2) + side.getOffsetZ() * lat;
+            claim(cx2, cz2, ex, ez);
         }
     }
 
@@ -743,7 +798,7 @@ public class StarVillage extends Kit {
         lset(f, -hw, h + 5, -2, Blocks.CAMPFIRE);
         // столы со стульями
         for (int[] t : new int[][]{{-2, -2}, {3, -2}, {3, 0}, {-2, 0}}) {
-            lset(f, t[0], 0, t[1], Blocks.SPRUCE_FENCE);
+            lset(f, t[0], 0, t[1], Blocks.DARK_OAK_SLAB.getDefaultState().with(SlabBlock.TYPE, net.minecraft.block.enums.SlabType.TOP));
             lset(f, t[0], 1, t[1], Blocks.CANDLE.getDefaultState().with(CandleBlock.LIT, true).with(CandleBlock.CANDLES, 2));
             lset(f, t[0] - 1, 0, t[1], Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.side().getOpposite()));
             lset(f, t[0] + 1, 0, t[1], Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.side()));
@@ -1037,8 +1092,6 @@ public class StarVillage extends Kit {
         set(gx, h + 1, gz, Blocks.LANTERN);
         set(gx, h + 2, gz, Blocks.AIR);
         set(gx, 3, gz, Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
-        set(gx - ladderWall.getOffsetX(), 0, gz - ladderWall.getOffsetZ(), Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, ladderWall));
-        fill(at(gx - ladderWall.getOffsetX(), 0, gz - ladderWall.getOffsetZ()), houseLoot(Folk.GUARD));
     }
 
 
@@ -1064,8 +1117,9 @@ public class StarVillage extends Kit {
     }
 
     private void flowers() {
-        Block[] fl = {Blocks.CORNFLOWER, Blocks.ALLIUM, Blocks.LILY_OF_THE_VALLEY, Blocks.BLUE_ORCHID, Blocks.AZURE_BLUET,
-                Blocks.OXEYE_DAISY, Blocks.PINK_TULIP, Blocks.WHITE_TULIP, Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.FERN};
+        // в основном обычная трава, иногда простые полевые цветы
+        Block[] fl = {Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.SHORT_GRASS,
+                Blocks.SHORT_GRASS, Blocks.FERN, Blocks.DANDELION, Blocks.POPPY, Blocks.OXEYE_DAISY, Blocks.PINK_TULIP};
         for (int i = 0; i < 900; i++) {
             int dx = rnd.nextInt(2 * R + 1) - R, dz = rnd.nextInt(2 * R + 1) - R;
             if (dist(dx, dz) > R - 3 || dist(dx, dz) < 14) continue;
@@ -1204,7 +1258,7 @@ public class StarVillage extends Kit {
         lampAt(f.x(2, -6), f.z(2, -6));
         pathToPlaza(f.x(0, -6), f.z(0, -6));
         // клумбы вдоль стен
-        Block[] fl2 = {Blocks.CORNFLOWER, Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.PINK_TULIP, Blocks.LILY_OF_THE_VALLEY, Blocks.BLUE_ORCHID, Blocks.POPPY};
+        Block[] fl2 = {Blocks.ALLIUM, Blocks.PINK_TULIP, Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.RED_TULIP};
         for (int lx = -6; lx <= 6; lx++) for (int lz = -6; lz <= 6; lz++) {
             int m = Math.max(Math.abs(lx), Math.abs(lz));
             if (m != 6 || (lz == -6 && Math.abs(lx) <= 1)) continue;
@@ -1233,14 +1287,15 @@ public class StarVillage extends Kit {
             default -> Blocks.LIGHT_BLUE_WALL_BANNER;
         };
         lset(f, 0, 2, 3, banner.getDefaultState().with(WallBannerBlock.FACING, f.front()));
-        // стол со стульями
+        // стол со стульями: столешница из досок, на ней угощение и свечи
         for (int lx = -2; lx <= -1; lx++) {
-            lset(f, lx, 0, 0, Blocks.SPRUCE_FENCE);
+            lset(f, lx, 0, 0, Blocks.SPRUCE_SLAB.getDefaultState().with(SlabBlock.TYPE, net.minecraft.block.enums.SlabType.TOP));
             lset(f, lx, 0, -1, Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.front()));
             lset(f, lx, 0, 1, Blocks.SPRUCE_STAIRS.getDefaultState().with(StairsBlock.FACING, f.back()));
         }
         lset(f, -2, 1, 0, theme == Theme.KITCHEN || theme == Theme.FAMILY ? Blocks.CAKE.getDefaultState() : candle(3));
-        lset(f, -1, 1, 0, theme == Theme.HERB ? Blocks.BREWING_STAND.getDefaultState() : pot(rnd.nextInt(4)));
+        lset(f, -1, 1, 0, theme == Theme.HERB ? Blocks.BREWING_STAND.getDefaultState()
+                : theme == Theme.KITCHEN || theme == Theme.FAMILY ? candle(2) : Blocks.AIR.getDefaultState());
         // уголок отдыха: ковёр, кресло, полка, растения
         Block rug = theme == Theme.WOOL ? Blocks.MAGENTA_CARPET : theme == Theme.FISH ? Blocks.CYAN_CARPET : Blocks.RED_CARPET;
         for (int lx = 1; lx <= 2; lx++) for (int lz = -2; lz <= 0; lz++) lset(f, lx, 0, lz, rug);
@@ -1374,14 +1429,17 @@ public class StarVillage extends Kit {
             }
             lset(f, 0, h - 1, 2, hanging());
             // балкон над дверью
+            // пол в два ряда, перила по краю (заборчик соединяется в сплошную ограду)
             for (int lx = -2; lx <= 2; lx++) {
-                lset(f, lx, fl, -5, Blocks.SPRUCE_SLAB.getDefaultState().with(SlabBlock.TYPE, net.minecraft.block.enums.SlabType.TOP));
+                for (int lz = -6; lz <= -5; lz++)
+                    lset(f, lx, fl, lz, Blocks.SPRUCE_SLAB.getDefaultState().with(SlabBlock.TYPE, net.minecraft.block.enums.SlabType.TOP));
                 lset(f, lx, sy, -6, Blocks.SPRUCE_FENCE);
             }
             lset(f, -2, sy, -5, Blocks.SPRUCE_FENCE);
             lset(f, 2, sy, -5, Blocks.SPRUCE_FENCE);
-            lset(f, -2, sy + 1, -6, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
-            lset(f, 2, sy + 1, -6, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
+            // цветы в горшках стоят на полу балкона, а не на столбиках
+            lset(f, -1, sy, -5, Blocks.POTTED_FLOWERING_AZALEA_BUSH);
+            lset(f, 1, sy, -5, Blocks.POTTED_PINK_TULIP);
             BlockState bd = Blocks.SPRUCE_DOOR.getDefaultState().with(DoorBlock.FACING, f.front().getOpposite());
             lset(f, 0, sy, -4, bd.with(DoorBlock.HALF, DoubleBlockHalf.LOWER));
             lset(f, 0, sy + 1, -4, bd.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));

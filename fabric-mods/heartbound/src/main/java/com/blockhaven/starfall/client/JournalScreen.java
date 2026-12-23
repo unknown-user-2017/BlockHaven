@@ -438,9 +438,9 @@ public class JournalScreen extends Screen {
 
     private void gateRecipe(DrawContext ctx, int x, int y, int mx, int my) {
         y = heading(ctx, x, y, "sfj.gate.title");
-        ItemStack o = s(Items.CRYING_OBSIDIAN), sh = s(ModContent.STAR_SHARD), e = s(Items.ENDER_EYE);
+        ItemStack a = s(Items.AMETHYST_BLOCK), sh = s(ModContent.STAR_SHARD);
         y = recipe(ctx, x, y, "sfj.r.gate", "sfj.r.gate.note",
-                new ItemStack[]{o, sh, o, e, s(ModContent.WISHING_STAR), e, o, sh, o}, 3, s(com.blockhaven.starfall.saga.SagaContent.STAR_GATE.asItem()), mx, my);
+                new ItemStack[]{a, sh, a, sh, s(ModContent.WISHING_STAR), sh, a, sh, a}, 3, s(com.blockhaven.starfall.saga.SagaContent.STAR_GATE.asItem()), mx, my);
         boolean ok = StarfallClient.constellations >= Constellations.ALL.size();
         para(ctx, x, y, Lang.ui(ok ? "sfj.gate.ready" : "sfj.gate.locked"), ok ? INK : FADED, top + PAGE_H - 26);
     }

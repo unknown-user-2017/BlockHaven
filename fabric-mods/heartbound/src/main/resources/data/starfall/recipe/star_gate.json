@@ -2,19 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "OSO",
-    "EWE",
-    "OSO"
+    "ASA",
+    "SWS",
+    "ASA"
   ],
   "key": {
-    "O": {
-      "item": "minecraft:crying_obsidian"
+    "A": {
+      "item": "minecraft:amethyst_block"
     },
     "S": {
       "item": "starfall:star_shard"
-    },
-    "E": {
-      "item": "minecraft:ender_eye"
     },
     "W": {
       "item": "starfall:wishing_star"

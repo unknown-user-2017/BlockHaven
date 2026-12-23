@@ -59,7 +59,37 @@ public abstract class Kit {
         return c.add(dx, dy, dz);
     }
     protected void set(int dx, int dy, int dz, BlockState s) {
-        w.setBlockState(at(dx, dy, dz), s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        BlockPos p = at(dx, dy, dz);
+        w.setBlockState(p, s, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        Block b = s.getBlock();
+        if (b instanceof FenceBlock || b instanceof PaneBlock || b instanceof WallBlock) joins.add(p.asLong());
+    }
+
+    /** Заборы, стёкла и стены, которые надо соединить с соседями, когда всё построено. */
+    private final it.unimi.dsi.fastutil.longs.LongArrayList joins = new it.unimi.dsi.fastutil.longs.LongArrayList();
+
+    /** Соединить заборы, перила и стёкла: при быстрой постройке они стоят отдельными столбиками. */
+    protected void joinFences() {
+        for (int i = 0; i < joins.size(); i++) {
+            BlockPos p = BlockPos.fromLong(joins.getLong(i));
+            BlockState st = w.getBlockState(p);
+            Block b = st.getBlock();
+            if (!(b instanceof FenceBlock || b instanceof PaneBlock || b instanceof WallBlock)) continue;
+            BlockState ns = st;
+            for (Direction d : Direction.values()) {
+                if (d == Direction.DOWN) continue;
+                ns = ns.getStateForNeighborUpdate(d, w.getBlockState(p.offset(d)), w, p, p.offset(d));
+            }
+            if (ns != st) w.setBlockState(p, ns, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        }
+        joins.clear();
+    }
+
+    /** Занять полосу (дорожку к воротам) даже поверх занятого: дома на неё не встанут. */
+    protected void claim(int x0, int z0, int x1, int z1) {
+        for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++)
+            for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++)
+                if (Math.abs(x) <= S && Math.abs(z) <= S) used[x + S][z + S] = true;
     }
     protected void set(int dx, int dy, int dz, Block b) {
         set(dx, dy, dz, b.getDefaultState());

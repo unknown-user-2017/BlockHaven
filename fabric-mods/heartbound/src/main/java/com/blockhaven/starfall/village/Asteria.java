@@ -86,6 +86,7 @@ public final class Asteria extends StarVillage {
         }
         a.homes();
         a.gardens();
+        a.joinFences();
         a.people.forEach(Runnable::run);
     }
 
@@ -324,8 +325,9 @@ public final class Asteria extends StarVillage {
         for (int yy = 0; yy <= h; yy++) set(lx - ddx, yy, ladderZ, Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, toCenter));
         set(lx - ddx * 2, 0, ladderZ, Blocks.END_STONE_BRICKS);
         // сундук со страницей летописи
-        set(lx + ddx, 0, lz - ddz, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, toCenter));
-        fill(at(lx + ddx, 0, lz - ddz), List.of(s(SagaContent.CHRONICLE_PAGE, 1), s(ModContent.STAR_DUST, 4 + rnd.nextInt(4)),
+        // сундук в дальнем углу, не у входа и не у лестницы
+        set(lx - ddx, 0, lz + ddz, Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, toCenter));
+        fill(at(lx - ddx, 0, lz + ddz), List.of(s(SagaContent.CHRONICLE_PAGE, 1), s(ModContent.STAR_DUST, 4 + rnd.nextInt(4)),
                 s(Items.ENDER_PEARL, 2), s(Items.GOLDEN_APPLE, 1)));
         set(lx, h - 1, lz, Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true));
         // площадка наверху
