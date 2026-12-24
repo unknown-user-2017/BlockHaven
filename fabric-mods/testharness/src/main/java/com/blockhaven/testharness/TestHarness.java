@@ -53,6 +53,8 @@ public class TestHarness implements ModInitializer {
     private net.minecraft.entity.mob.ZombieEntity testZombie;
     private com.blockhaven.starfall.village.StarFolkEntity testGuard;
     private com.blockhaven.starfall.saga.ShadowEntity testBoss;
+    private com.blockhaven.heartbound.CompanionEntity testPower;
+    private net.minecraft.entity.mob.ZombieEntity powZombie;
     private int seqBefore;
     private BlockPos starPos;
     private Vec3d swimStart;
@@ -1053,6 +1055,35 @@ public class TestHarness implements ModInitializer {
             check("Тень жива и не провалилась", testBoss.isAlive() && testBoss.getY() > com.blockhaven.starfall.village.Asteria.CY - 30);
             testBoss.setHealth(1f);
             testBoss.damage(server.getWorld(net.minecraft.world.World.END).getDamageSources().playerAttack(p), 20);
+        });
+        step(1, "4.0.2: сила Астерии", () -> {
+            var end = server.getWorld(net.minecraft.world.World.END);
+            BlockPos at = com.blockhaven.starfall.village.Asteria.arrival();
+            testPower = com.blockhaven.heartbound.HeartboundMod.KAI.create(end);
+            testPower.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            end.spawnEntity(testPower);
+            powZombie = net.minecraft.entity.EntityType.ZOMBIE.create(end);
+            powZombie.refreshPositionAndAngles(at.getX() + 1.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            powZombie.setAiDisabled(true);
+            end.spawnEntity(powZombie);
+        });
+        step(25, "4.0.2: удар как у Хранителя", () -> {
+            double dmg = testPower.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE);
+            check("урон спутника в Астерии ≥ 30 (" + dmg + ")", dmg >= 30);
+            check("здоровья в Астерии больше (" + testPower.getMaxHealth() + ")", testPower.getMaxHealth() >= 100);
+            powZombie.setHealth(powZombie.getMaxHealth());
+            testPower.tryAttack(powZombie);
+            check("зомби погиб с одного удара (hp=" + powZombie.getHealth() + ")", !powZombie.isAlive() || powZombie.getHealth() <= 0);
+            // в обычном мире сила уходит
+            var ow = server.getOverworld();
+            var k2 = com.blockhaven.heartbound.HeartboundMod.KAI.create(ow);
+            k2.refreshPositionAndAngles(base.getX() + 0.5, base.getY() + 60, base.getZ() + 0.5, 0, 0);
+            ow.spawnEntity(k2);
+            check("в обычном мире урон обычный (" + k2.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE) + ")",
+                    k2.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE) < 10);
+            k2.discard();
+            testPower.discard();
+            powZombie.discard();
         });
         step(5, "4.0: Астерия спасена", () -> {
             var end = server.getWorld(net.minecraft.world.World.END);

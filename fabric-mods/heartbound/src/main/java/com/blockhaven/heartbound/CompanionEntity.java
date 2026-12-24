@@ -142,6 +142,57 @@ public class CompanionEntity extends TameableEntity {
         super.travel(movementInput);
     }
 
+    // ---------- сила Астерии: в Крае звёзды дома, и спутники бьют как Хранитель (Варден) ----------
+    private static final net.minecraft.util.Identifier POWER = net.minecraft.util.Identifier.of("heartbound", "asteria_power");
+    /** Урон Хранителя на обычной сложности — 30 (15 сердец). Базовый урон спутника 5, добавляем 25. */
+    public static final double POWER_DAMAGE = 25.0, POWER_HEALTH = 60.0, POWER_ARMOR = 8.0;
+
+    public boolean empowered() {
+        return getWorld().getRegistryKey() == World.END;
+    }
+
+    private void asteriaPower() {
+        boolean on = empowered();
+        var dmg = getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        if (dmg == null || dmg.hasModifier(POWER) == on) return;
+        var hp = getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
+        var armor = getAttributeInstance(EntityAttributes.GENERIC_ARMOR);
+        var kb = getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);
+        if (on) {
+            var op = net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE;
+            dmg.addPersistentModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(POWER, POWER_DAMAGE, op));
+            if (hp != null) hp.addPersistentModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(POWER, POWER_HEALTH, op));
+            if (armor != null) armor.addPersistentModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(POWER, POWER_ARMOR, op));
+            if (kb != null) kb.addPersistentModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(POWER, 0.8, op));
+            setHealth(getMaxHealth());
+            burst(ParticleTypes.END_ROD, 30);
+            getWorld().playSound(null, getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.NEUTRAL, 1f, 1.2f);
+            if (getOwner() instanceof ServerPlayerEntity o && squaredDistanceTo(o) < 64 * 64) sayKeyImportant(o, "sf.saga.power");
+        } else {
+            dmg.removeModifier(POWER);
+            if (hp != null) hp.removeModifier(POWER);
+            if (armor != null) armor.removeModifier(POWER);
+            if (kb != null) kb.removeModifier(POWER);
+            if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
+        }
+    }
+
+    @Override
+    public boolean tryAttack(net.minecraft.entity.Entity target) {
+        boolean hit = super.tryAttack(target);
+        if (hit && empowered() && getWorld() instanceof ServerWorld sw) {
+            // удар звёздной силы: звук и волна, как у Хранителя, и сильный отброс
+            sw.playSound(null, target.getBlockPos(), SoundEvents.ENTITY_WARDEN_ATTACK_IMPACT, SoundCategory.NEUTRAL, 1f, 1f);
+            sw.spawnParticles(ParticleTypes.SONIC_BOOM, target.getX(), target.getBodyY(0.5), target.getZ(), 1, 0, 0, 0, 0);
+            sw.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.5), target.getZ(), 12, 0.4, 0.5, 0.4, 0.08);
+            if (target instanceof LivingEntity le) {
+                Vec3d push = target.getPos().subtract(getPos()).multiply(1, 0, 1);
+                if (push.lengthSquared() > 1e-4) le.takeKnockback(1.2, -push.x, -push.z);
+            }
+        }
+        return hit;
+    }
+
     public static DefaultAttributeContainer.Builder createAttributes() {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 40.0)
@@ -821,6 +872,7 @@ public class CompanionEntity extends TameableEntity {
         }
         if (getAnim() == Anim.CHEER && animTicks == Anim.CHEER.duration - 1 && isOnGround()) jump();
 
+        if (age % 20 == 0) asteriaPower();
         if (!(getOwner() instanceof ServerPlayerEntity owner)) return;
         if (cuddleCd > 0) cuddleCd--;
         if (sleepTick(owner)) return;

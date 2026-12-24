@@ -1,6 +1,6 @@
 # Звёздные спутники — мод для Minecraft 1.21.1 (Fabric)
 
-**Один мод вместо трёх.** В `heartbound-4.0.1.jar` теперь всё сразу:
+**Один мод вместо трёх.** В `heartbound-4.0.2.jar` теперь всё сразу:
 
 | Часть | Что это |
 |---|---|
@@ -12,11 +12,11 @@
 
 ## Скачать и установить
 
-- **[heartbound-4.0.1.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-4.0.1.jar)** (или архивом: [surprise-mods.zip](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/surprise-mods.zip))
+- **[heartbound-4.0.2.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-4.0.2.jar)** (или архивом: [surprise-mods.zip](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/surprise-mods.zip))
 
 1. Minecraft **1.21.1** + **Fabric Loader 0.16 или новее** (проверено на 0.17.2) + **Fabric API для 1.21.1**.
-2. **Удали старые** `heartbound-2.x.jar` / `heartbound-3.x.jar` / `heartbound-4.0.0.jar`, `survival-buddy-1.0.0.jar` и `starfall-1.0.0.jar` из `.minecraft/mods`: они теперь внутри одного файла. Если их оставить, игра при запуске покажет, какие файлы убрать.
-3. Положи `heartbound-4.0.1.jar` в `.minecraft/mods`.
+2. **Удали старые** `heartbound-2.x.jar` / `heartbound-3.x.jar` / `heartbound-4.0.0.jar` / `heartbound-4.0.1.jar`, `survival-buddy-1.0.0.jar` и `starfall-1.0.0.jar` из `.minecraft/mods`: они теперь внутри одного файла. Если их оставить, игра при запуске покажет, какие файлы убрать.
+3. Положи `heartbound-4.0.2.jar` в `.minecraft/mods`.
 
 Других модов не нужно: GeckoLib и прочие не требуются. Прогресс старых миров сохраняется: спутники,
 привязанность и созвездия остаются.
@@ -146,6 +146,15 @@
   и впиши `имя` в `liraVoice` или `kaiVoice` в `config/heartbound.json`.
 
 ---
+
+## Новое в 4.0.2: сила Астерии
+В Астерии (и вообще в Крае) звёзды дома, и Лира с Каем становятся намного сильнее:
+- **урон 30 за удар, как у Хранителя (Вардена)** на обычной сложности, плюс урон оружия в руках;
+- удар со звуком и волной, как у Хранителя, враг отлетает далеко;
+- здоровье 100 вместо 40, броня +8, их почти не отбрасывает.
+
+Когда спутники попадают в Край, они вспыхивают звёздным светом и говорят об этом. Дома, в обычном мире,
+сила уходит, и всё возвращается как было.
 
 ## Исправлено в 4.0.1
 - **Новый рецепт Звёздных врат**: 4 аметистовых блока по углам, 4 звёздных осколка, звезда желаний в центре.
