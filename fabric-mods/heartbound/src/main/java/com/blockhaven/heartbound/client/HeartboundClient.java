@@ -34,6 +34,7 @@ public class HeartboundClient implements ClientModInitializer {
         // Кнопка на главном экране и в меню паузы
         MenuButton.register(() -> Text.literal("✦ " + Lang.ui("ui.main.button")), () -> Text.literal("✦ " + Lang.ui("ui.main.short")), MainMenuScreen::new);
 
+        StarTitleScreen.registerHooks();
         Waypoints.register();
         // Озвучка реплик
         CompanionEntity.clientSpeechHook = com.blockhaven.heartbound.client.voice.Voice::onSpeech;

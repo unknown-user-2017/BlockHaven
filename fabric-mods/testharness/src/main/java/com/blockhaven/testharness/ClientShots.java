@@ -118,7 +118,7 @@ public class ClientShots implements ClientModInitializer {
         var screen = MinecraftClient.getInstance().currentScreen;
         if (screen == null) return;
         for (var el : screen.children()) {
-            if (el instanceof net.minecraft.client.gui.widget.ButtonWidget b && b.getMessage().getString().equals(label)) {
+            if (el instanceof net.minecraft.client.gui.widget.PressableWidget b && b.getMessage().getString().equals(label)) {
                 b.onPress();
                 return;
             }
@@ -163,6 +163,7 @@ public class ClientShots implements ClientModInitializer {
 
     private void plan() {
         MinecraftClient mc = MinecraftClient.getInstance();
+        if ("title".equals(System.getenv("SHOTS"))) { titlePlan(); return; }
         if ("voice".equals(System.getenv("SHOTS"))) {
             step(1, () -> com.blockhaven.heartbound.client.voice.Voice.test(com.blockhaven.heartbound.Persona.LIRA));
             step(200, () -> com.blockhaven.heartbound.client.voice.Voice.test(com.blockhaven.heartbound.Persona.KAI));
@@ -222,6 +223,98 @@ public class ClientShots implements ClientModInitializer {
         });
         // ждём, пока мир загрузится
         step(20, this::waitForWorld);
+    }
+
+    /** Звёздный главный экран: вид, наведение, реплика, разные масштабы, обычное меню, «Продолжить». */
+    private void titlePlan() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        var cfg = HeartboundConfig.get();
+        cfg.language = "ru"; cfg.gender = "f";
+        var STS = com.blockhaven.heartbound.client.StarTitleScreen.class;
+        step(1, () -> {
+            TestHarness.LOG.info("TITLE CLASS {}", mc.currentScreen == null ? "null" : mc.currentScreen.getClass().getSimpleName());
+            mc.setScreen(new TitleScreen()); // заново — с уже загруженным «последним миром»
+        });
+        step(40, () -> TestHarness.LOG.info("TITLE CLASS2 {}", mc.currentScreen.getClass().getSimpleName()));
+        step(30, () -> shot("t_01_title"));
+        step(1, () -> hoverButton(0));
+        step(12, () -> shot("t_02_hover_continue"));
+        step(1, () -> hoverButton(3));
+        step(12, () -> shot("t_03_hover_heart"));
+        step(1, () -> {
+            if (mc.currentScreen instanceof com.blockhaven.heartbound.client.StarTitleScreen st) {
+                int[] d = st.dollCenter(true);
+                com.blockhaven.heartbound.client.StarTitleScreen.previewMx = d[0];
+                com.blockhaven.heartbound.client.StarTitleScreen.previewMy = d[1];
+            }
+        });
+        step(14, () -> shot("t_04_lira_says"));
+        step(1, () -> {
+            if (mc.currentScreen instanceof com.blockhaven.heartbound.client.StarTitleScreen st) {
+                int[] d = st.dollCenter(false);
+                com.blockhaven.heartbound.client.StarTitleScreen.previewMx = d[0];
+                com.blockhaven.heartbound.client.StarTitleScreen.previewMy = d[1];
+            }
+        });
+        step(14, () -> shot("t_05_kai_says"));
+        step(1, () -> { com.blockhaven.heartbound.client.StarTitleScreen.previewMx = -1; win(854, 480, 0); });
+        step(20, () -> shot("t_06_small"));
+        step(1, () -> win(1920, 1080, 0));
+        step(20, () -> shot("t_07_fullhd"));
+        step(1, () -> win(1920, 1080, 2));
+        step(20, () -> shot("t_07b_fullhd_gui2"));
+        step(1, () -> win(1280, 800, 0));
+        step(5, () -> press(com.blockhaven.heartbound.Lang.ui("ui.title.classic")));
+        step(20, () -> { TestHarness.LOG.info("CLASSIC CLASS {} starTitle={}", mc.currentScreen.getClass().getSimpleName(), HeartboundConfig.get().starTitle); shot("t_08_classic"); });
+        step(1, () -> press(com.blockhaven.heartbound.Lang.ui("ui.title.star")));
+        step(20, () -> TestHarness.LOG.info("BACK CLASS {} starTitle={}", mc.currentScreen.getClass().getSimpleName(), HeartboundConfig.get().starTitle));
+        step(1, () -> hoverButton(-1));
+        step(1, () -> {
+            for (var el : mc.currentScreen.children())
+                if (el instanceof com.blockhaven.heartbound.client.StarButton b && b.getMessage().getString().startsWith("Продолжить")) {
+                    TestHarness.LOG.info("CONTINUE {}", b.getMessage().getString());
+                    b.onPress();
+                    return;
+                }
+            TestHarness.LOG.info("CONTINUE NOT FOUND");
+        });
+        step(20, this::waitTitleWorld);
+    }
+
+    private void waitTitleWorld() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.world == null || mc.currentScreen != null) {
+            if (mc.currentScreen != null) mc.currentScreen.close();
+            steps.addFirst(new Step(20, this::waitTitleWorld));
+            return;
+        }
+        TestHarness.LOG.info("CONTINUE LOADED WORLD OK");
+        steps.add(new Step(60, () -> shot("t_09_continued")));
+        steps.add(new Step(5, () -> mc.scheduleStop()));
+    }
+
+    private static void win(int w, int h, int gui) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        mc.options.getGuiScale().setValue(gui);
+        org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getHandle(), w, h);
+        mc.execute(() -> {
+            mc.onResolutionChanged();
+            TestHarness.LOG.info("WIN {}x{} gui={} -> scaled {}x{}", mc.getWindow().getFramebufferWidth(), mc.getWindow().getFramebufferHeight(), gui,
+                    mc.getWindow().getScaledWidth(), mc.getWindow().getScaledHeight());
+        });
+    }
+
+    private static void hoverButton(int idx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        com.blockhaven.heartbound.client.StarTitleScreen.previewMx = -1;
+        if (idx < 0) return;
+        int n = 0;
+        for (var el : mc.currentScreen.children()) {
+            if (el instanceof com.blockhaven.heartbound.client.StarButton b && n++ == idx) {
+                com.blockhaven.heartbound.client.StarTitleScreen.previewMx = b.getX() + b.getWidth() / 2;
+                com.blockhaven.heartbound.client.StarTitleScreen.previewMy = b.getY() + b.getHeight() / 2;
+            }
+        }
     }
 
     private void waitForWorld() {

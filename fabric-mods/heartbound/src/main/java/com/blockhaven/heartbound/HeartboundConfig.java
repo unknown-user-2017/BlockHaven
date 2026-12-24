@@ -65,6 +65,8 @@ public class HeartboundConfig {
     public boolean voiceFolk = true;
     /** Сами подходят обнять, поцеловать, взять за руку… (решает «режиссёр»). */
     public boolean autoRomance = true;
+    /** Звёздный главный экран вместо обычного. */
+    public boolean starTitle = true;
     /** Жители, у которых взято задание, светятся контуром (золотым — собираешь, зелёным — можно сдавать). */
     public boolean questGlow = true;
     /** Режиссёр событий: off | rare | normal | often. */

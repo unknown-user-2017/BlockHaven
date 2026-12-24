@@ -10,7 +10,8 @@
     "InGameHudMixin",
     "KeyboardInputMixin",
     "EntityLookMixin",
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "MinecraftClientMixin"
   ],
   "injectors": {
     "defaultRequire": 1

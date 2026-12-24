@@ -23,6 +23,7 @@ public final class MenuButton {
 
     public static void register(java.util.function.Supplier<Text> labelS, java.util.function.Supplier<Text> shortS, Function<Screen, Screen> screenFactory) {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (screen instanceof StarTitleScreen) return; // там своя кнопка «Heartbound»
             boolean title = screen instanceof TitleScreen;
             if (!title && !(screen instanceof GameMenuScreen)) return;
             int width = Math.min(150, w / 2 - (title ? 100 : 102) - 8);
