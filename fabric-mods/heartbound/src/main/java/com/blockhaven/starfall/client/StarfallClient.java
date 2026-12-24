@@ -48,6 +48,13 @@ public class StarfallClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // житель, у которого взято задание, светится контуром сквозь стены: золотым — собираешь, зелёным — можно сдавать
+        com.blockhaven.starfall.village.StarFolkEntity.clientGlow = e -> {
+            if (!com.blockhaven.heartbound.HeartboundConfig.get().questGlow) return 0;
+            Character m = marks.get(e.getKind().id());
+            if (m == null) return 0;
+            return m == '?' ? 0x55FF55 : m == '*' ? 0xFFC83C : 0;
+        };
         BlockEntityRendererFactories.register(ModContent.FALLEN_STAR_ENTITY, FallenStarRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
                 com.blockhaven.starfall.village.VillageContent.STAR_FOLK, StarFolkRenderer::new);

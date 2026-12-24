@@ -119,6 +119,24 @@ public class StarFolkEntity extends MerchantEntity {
 
     public void setHome(BlockPos p) { home = p.toImmutable(); }
 
+    /** Подсветка на клиенте: цвет контура (0 — нет). Ставит клиентская часть мода. */
+    public static java.util.function.ToIntFunction<StarFolkEntity> clientGlow = e -> 0;
+
+    @Override
+    public boolean isGlowing() {
+        if (getWorld().isClient && clientGlow.applyAsInt(this) != 0) return true;
+        return super.isGlowing();
+    }
+
+    @Override
+    public int getTeamColorValue() {
+        if (getWorld().isClient) {
+            int c = clientGlow.applyAsInt(this);
+            if (c != 0) return c;
+        }
+        return super.getTeamColorValue();
+    }
+
     @Nullable public BlockPos getHome() { return home; }
 
     public int getVariant() { return dataTracker.get(VARIANT); }

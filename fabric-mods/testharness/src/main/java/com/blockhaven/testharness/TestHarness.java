@@ -948,10 +948,18 @@ public class TestHarness implements ModInitializer {
             com.blockhaven.starfall.saga.Dialogue.choose(p, astro, "accept:astro_glass");
             var d = StarfallState.get(server).of(p.getUuid());
             check("задание взято", d.quests.containsKey("astro_glass"));
+            check("взятое задание: житель подсвечен («*»)", com.blockhaven.starfall.saga.Quests.marks(p).contains("astronomer:*"));
+            String gname = com.blockhaven.starfall.saga.Quests.giverName(p, com.blockhaven.starfall.saga.Quests.ALL.get("astro_glass"));
+            check("известно, у кого сдавать (" + gname + ")", gname.equals(astro.name("ru")));
+            String wh = com.blockhaven.starfall.saga.Quests.where(p, com.blockhaven.starfall.village.Folk.ASTRONOMER);
+            check("и куда идти (" + wh + ")", wh.contains("бл.") || wh.contains("рядом"));
             com.blockhaven.starfall.saga.Dialogue.choose(p, astro, "turnin:astro_glass");
             check("без стекла не сдать", d.quests.containsKey("astro_glass"));
             p.getInventory().insertStack(new net.minecraft.item.ItemStack(net.minecraft.item.Items.GLASS, 10));
             check("метка «?» — можно сдать", com.blockhaven.starfall.saga.Quests.marks(p).contains("astronomer:?"));
+            int mk = p.messages.size();
+            com.blockhaven.starfall.saga.Quests.check(p);
+            check("сообщение «выполнено, отнеси …»", p.messages.subList(mk, p.messages.size()).stream().anyMatch(m -> m.contains("выполнено") && m.contains(gname)));
             int em = p.getInventory().count(net.minecraft.item.Items.EMERALD);
             com.blockhaven.starfall.saga.Dialogue.choose(p, astro, "turnin:astro_glass");
             check("задание сдано", d.done.contains("astro_glass") && !d.quests.containsKey("astro_glass"));

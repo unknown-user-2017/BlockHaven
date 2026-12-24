@@ -1,6 +1,6 @@
 # Звёздные спутники — мод для Minecraft 1.21.1 (Fabric)
 
-**Один мод вместо трёх.** В `heartbound-4.0.2.jar` теперь всё сразу:
+**Один мод вместо трёх.** В `heartbound-4.0.3.jar` теперь всё сразу:
 
 | Часть | Что это |
 |---|---|
@@ -12,11 +12,11 @@
 
 ## Скачать и установить
 
-- **[heartbound-4.0.2.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-4.0.2.jar)** (или архивом: [surprise-mods.zip](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/surprise-mods.zip))
+- **[heartbound-4.0.3.jar](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/heartbound-4.0.3.jar)** (или архивом: [surprise-mods.zip](https://github.com/unknown-user-2017/BlockHaven/raw/claude/zealous-gauss-myavgo/fabric-mods/jars/surprise-mods.zip))
 
 1. Minecraft **1.21.1** + **Fabric Loader 0.16 или новее** (проверено на 0.17.2) + **Fabric API для 1.21.1**.
-2. **Удали старые** `heartbound-2.x.jar` / `heartbound-3.x.jar` / `heartbound-4.0.0.jar` / `heartbound-4.0.1.jar`, `survival-buddy-1.0.0.jar` и `starfall-1.0.0.jar` из `.minecraft/mods`: они теперь внутри одного файла. Если их оставить, игра при запуске покажет, какие файлы убрать.
-3. Положи `heartbound-4.0.2.jar` в `.minecraft/mods`.
+2. **Удали старые** `heartbound-2.x.jar` / `heartbound-3.x.jar` / `heartbound-4.0.0.jar` … `heartbound-4.0.2.jar`, `survival-buddy-1.0.0.jar` и `starfall-1.0.0.jar` из `.minecraft/mods`: они теперь внутри одного файла. Если их оставить, игра при запуске покажет, какие файлы убрать.
+3. Положи `heartbound-4.0.3.jar` в `.minecraft/mods`.
 
 Других модов не нужно: GeckoLib и прочие не требуются. Прогресс старых миров сохраняется: спутники,
 привязанность и созвездия остаются.
@@ -146,6 +146,13 @@
   и впиши `имя` в `liraVoice` или `kaiVoice` в `config/heartbound.json`.
 
 ---
+
+## Новое в 4.0.3: не потерять заказчика
+- Житель, у которого ты взяла задание, **светится контуром сквозь стены**: золотым, пока собираешь,
+  и **зелёным**, когда всё готово и можно сдавать. Над головой серый «?» (в процессе) или зелёный «?» (сдавай).
+- Как только нужное собрано, в чате появляется: «Задание „…“ выполнено! Отнеси: Фермер Колос (на северо-восток, 45 бл.)».
+- В журнале (страница «Задания») и в `/starfall quests` у каждого задания написано, кому сдавать и куда идти.
+- Подсветку можно выключить: `config/heartbound.json` → `"questGlow": false`.
 
 ## Новое в 4.0.2: сила Астерии
 В Астерии (и вообще в Крае) звёзды дома, и Лира с Каем становятся намного сильнее:

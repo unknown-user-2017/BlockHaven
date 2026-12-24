@@ -13,6 +13,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.Formatting;
 
 import java.util.ArrayList;
@@ -164,6 +165,74 @@ public final class Quests {
         return true;
     }
 
+    /** Что было готово в прошлую проверку — чтобы сказать «можно сдавать» один раз. */
+    private static final java.util.Map<java.util.UUID, java.util.Set<String>> wasReady = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, String> lastMarks = new java.util.HashMap<>();
+
+    /** Раз в 2 секунды: собрала нужное — сообщить, у кого сдавать, и обновить подсветку. */
+    public static void tick(net.minecraft.server.MinecraftServer server) {
+        if (server.getTicks() % 40 != 0) return;
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) check(p);
+    }
+
+    public static void check(ServerPlayerEntity p) {
+        {
+            var d = data(p);
+            if (d.quests.isEmpty()) { wasReady.remove(p.getUuid()); lastMarks.remove(p.getUuid()); return; }
+            var before = wasReady.computeIfAbsent(p.getUuid(), k -> new java.util.HashSet<>());
+            java.util.Set<String> now = new java.util.HashSet<>();
+            for (String id : d.quests.keySet()) {
+                Quest q = ALL.get(id);
+                if (q == null || !ready(p, q)) continue;
+                now.add(id);
+                if (!before.contains(id)) {
+                    p.sendMessage(Text.literal("✦ " + Lang.tr(p, "q.ready", q.title(Lang.of(p)), giverName(p, q)) + " " + where(p, q.giver))
+                            .formatted(Formatting.GREEN), false);
+                    p.playSoundToPlayer(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.6f, 1.4f);
+                }
+            }
+            before.clear();
+            before.addAll(now);
+            String m = marks(p);
+            if (!m.equals(lastMarks.put(p.getUuid(), m))) SfNet.sync(p, false);
+        }
+    }
+
+    /** Ближайший житель-заказчик рядом с игроком (в том же мире), или null. */
+    public static com.blockhaven.starfall.village.StarFolkEntity findGiver(ServerPlayerEntity p, Folk f) {
+        var list = p.getServerWorld().getEntitiesByClass(com.blockhaven.starfall.village.StarFolkEntity.class,
+                p.getBoundingBox().expand(400, 200, 400), e -> e.getKind() == f && e.isAlive());
+        com.blockhaven.starfall.village.StarFolkEntity best = null;
+        for (var e : list) if (best == null || e.squaredDistanceTo(p) < best.squaredDistanceTo(p)) best = e;
+        return best;
+    }
+
+    /** Имя заказчика: «Фермер Колос», а если его не видно — название ремесла. */
+    public static String giverName(ServerPlayerEntity p, Quest q) {
+        var e = findGiver(p, q.giver);
+        return e != null ? e.name(Lang.of(p)) : Lang.get(Lang.of(p), q.giver.key("name"));
+    }
+
+    /** «(север-восток, 45 бл.)» — куда идти к заказчику; пусто, если он в другом мире. */
+    public static String where(ServerPlayerEntity p, Folk f) {
+        var e = findGiver(p, f);
+        if (e == null) {
+            // деревня в обычном мире
+            BlockPos v = StarfallState.get(p.getServer()).village;
+            if (v == null || p.getServerWorld() != p.getServer().getOverworld()) return "";
+            return "(" + dir(p, v.getX() - p.getX(), v.getZ() - p.getZ()) + ")";
+        }
+        return "(" + dir(p, e.getX() - p.getX(), e.getZ() - p.getZ()) + ")";
+    }
+
+    private static String dir(ServerPlayerEntity p, double dx, double dz) {
+        int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+        if (dist < 6) return Lang.tr(p, "q.where.here");
+        // 0 = юг, по часовой: юго-запад, запад…
+        int oct = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45.0), 8);
+        return Lang.tr(p, "q.where", Lang.tr(p, "q.dir." + oct), dist);
+    }
+
     /** Звание по славе. */
     public static String title(int fame) {
         if (fame >= 200) return "legend";
@@ -206,7 +275,7 @@ public final class Quests {
             if (q == null) continue;
             if (sb.length() > 0) sb.append(';');
             sb.append(clean(q.title(lang))).append('|').append(clean(goal(p, q))).append('|')
-                    .append(ready(p, q) ? 1 : 0).append('|').append(clean(Lang.get(lang, q.giver.key("name"))));
+                    .append(ready(p, q) ? 1 : 0).append('|').append(clean(giverName(p, q) + " " + where(p, q.giver)));
         }
         return sb.toString();
     }
@@ -217,7 +286,8 @@ public final class Quests {
             char m = 0;
             Quest a = activeFor(p, f);
             if (a != null && ready(p, a)) m = '?';
-            else if (a == null && offerFor(p, f) != null) m = '!';
+            else if (a != null) m = '*'; // взято, ещё собираем — житель подсвечен
+            else if (offerFor(p, f) != null) m = '!';
             if (m == 0) continue;
             if (sb.length() > 0) sb.append(',');
             sb.append(f.id()).append(':').append(m);

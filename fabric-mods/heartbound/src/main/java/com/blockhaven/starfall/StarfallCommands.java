@@ -34,7 +34,11 @@ public final class StarfallCommands {
                             + Lang.tr(p, "sfj.quests.fame", pd.fame, pd.done.size(), com.blockhaven.starfall.saga.Quests.ALL.size())).formatted(Formatting.GOLD));
                     for (String id : pd.quests.keySet()) {
                         var q = com.blockhaven.starfall.saga.Quests.ALL.get(id);
-                        if (q != null) msg(ctx, Text.literal("  ◆ " + q.title(Lang.of(p)) + ": " + com.blockhaven.starfall.saga.Quests.goal(p, q)).formatted(Formatting.YELLOW));
+                        if (q == null) continue;
+                        boolean rd = com.blockhaven.starfall.saga.Quests.ready(p, q);
+                        msg(ctx, Text.literal("  ◆ " + q.title(Lang.of(p)) + ": " + com.blockhaven.starfall.saga.Quests.goal(p, q)
+                                + " — " + Lang.tr(p, "q.giver", com.blockhaven.starfall.saga.Quests.giverName(p, q)) + " "
+                                + com.blockhaven.starfall.saga.Quests.where(p, q.giver())).formatted(rd ? Formatting.GREEN : Formatting.YELLOW));
                     }
                     if (pd.quests.isEmpty()) msg(ctx, Text.literal("  " + Lang.tr(p, "sfj.quests.none")).formatted(Formatting.GRAY));
                     return 1;

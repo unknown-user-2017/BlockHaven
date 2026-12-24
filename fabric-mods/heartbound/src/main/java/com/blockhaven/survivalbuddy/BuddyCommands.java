@@ -102,7 +102,7 @@ public final class BuddyCommands {
         msg(ctx, Text.literal("✧ Survival Buddy — помощник выживания").formatted(Formatting.GREEN, Formatting.BOLD));
         msg(ctx, Text.literal("Автоматически: рубка дерева топором целиком, жила руды киркой, ПКМ по спелому урожаю — сбор и пересадка, "
                 + "подсказки о голоде, здоровье, темноте и закате. Зажми Shift, чтобы добывать как обычно.").formatted(Formatting.GRAY));
-        msg(ctx, line("/sb death", "где ты погиб и куда идти"));
+        msg(ctx, line("/sb death", "где была последняя смерть и куда идти"));
         msg(ctx, line("/sb where", "координаты, биом, свет, слизневый чанк, день"));
         msg(ctx, line("/sb wp add <имя>", "поставить метку здесь"));
         msg(ctx, line("/sb wp find <имя>", "как дойти до метки"));

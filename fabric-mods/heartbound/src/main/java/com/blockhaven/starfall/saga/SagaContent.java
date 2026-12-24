@@ -64,5 +64,6 @@ public final class SagaContent {
             if (source.getAttacker() instanceof ServerPlayerEntity p) Quests.onKill(p, entity.getType());
         });
         ServerTickEvents.END_SERVER_TICK.register(com.blockhaven.starfall.village.Asteria::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Quests::tick);
     }
 }

@@ -67,8 +67,9 @@ public class StarFolkRenderer extends BipedEntityRenderer<StarFolkEntity, Player
             // метка задания: «!» — есть задание, «?» — можно сдать
             m.push();
             m.translate(0, 0.32, 0);
-            super.renderLabelIfPresent(e, Text.literal(mark == '?' ? "?" : "!").formatted(net.minecraft.util.Formatting.BOLD)
-                    .withColor(mark == '?' ? 0x7CFF7C : 0xFFD84A), m, vcp, 0xF000F0, tickDelta);
+            // «!» — есть задание, «?» зелёный — можно сдать, «?» серый — задание взято, ещё собираешь
+            super.renderLabelIfPresent(e, Text.literal(mark == '!' ? "!" : "?").formatted(net.minecraft.util.Formatting.BOLD)
+                    .withColor(mark == '?' ? 0x7CFF7C : mark == '*' ? 0xC8C8C8 : 0xFFD84A), m, vcp, 0xF000F0, tickDelta);
             m.pop();
         }
         super.renderLabelIfPresent(e, name, m, vcp, light, tickDelta);

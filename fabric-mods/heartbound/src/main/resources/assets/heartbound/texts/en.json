@@ -2787,5 +2787,17 @@
   "sf.help.quests": "your quests and village fame",
   "sf.help.asteria": "(op) travel to Asteria",
   "lira.sf.saga.power": "Oh… can you feel it? Asteria's stars are singing in me! I'm so strong now — I'll protect you ✦",
-  "kai.sf.saga.power": "Asteria's power has returned to me. Here I'm the Gate guardian again — let anyone just try to touch you."
+  "kai.sf.saga.power": "Asteria's power has returned to me. Here I'm the Gate guardian again — let anyone just try to touch you.",
+  "q.ready": "Quest “%s” complete! Bring it to %s",
+  "q.giver": "turn in to %s",
+  "q.where": "%s, %d blocks",
+  "q.where.here": "right here",
+  "q.dir.0": "south",
+  "q.dir.1": "southwest",
+  "q.dir.2": "west",
+  "q.dir.3": "northwest",
+  "q.dir.4": "north",
+  "q.dir.5": "northeast",
+  "q.dir.6": "east",
+  "q.dir.7": "southeast"
 }

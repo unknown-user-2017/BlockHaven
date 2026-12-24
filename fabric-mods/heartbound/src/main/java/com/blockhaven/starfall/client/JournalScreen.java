@@ -120,7 +120,8 @@ public class JournalScreen extends Screen {
         }
         String pg = Lang.ui("sfj.page", spread + 1, spreads());
         if (top >= 22) ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, top - 18, 0xFFE9B9);
-        ctx.drawText(textRenderer, pg, width / 2 + 60 - textRenderer.getWidth(pg) - 4, top + PAGE_H + 12, 0xFFAAAAAA, true);
+        // номер разворота — справа от кнопки «дальше», чтобы не налезал на «Закрыть»
+        ctx.drawText(textRenderer, pg, width / 2 + 126, top + PAGE_H + 12, 0xFFAAAAAA, true);
         if (!hover.isEmpty()) ctx.drawItemTooltip(textRenderer, hover, mx, my);
     }
 
@@ -486,16 +487,24 @@ public class JournalScreen extends Screen {
         }
         int maxY = top + PAGE_H - 22;
         for (String[] q : StarfallClient.quests) {
-            if (y > maxY - 20 || q.length < 4) break;
+            if (y > maxY - 28 || q.length < 4) break;
             boolean ready = "1".equals(q[2]);
             ctx.drawText(textRenderer, (ready ? "✔ " : "◆ ") + q[0], x, y, ready ? 0xFF2E7D32 : TITLE, false);
             y += 10;
             ctx.getMatrices().push();
             ctx.getMatrices().translate(x + 8, y, 0);
             ctx.getMatrices().scale(0.8f, 0.8f, 1f);
-            ctx.drawText(textRenderer, q[1] + " · " + q[3], 0, 0, INK, false);
+            ctx.drawText(textRenderer, q[1], 0, 0, INK, false);
+            // у кого сдавать и куда идти — отдельной строкой, чтобы не забыть
+            // у кого сдавать и куда идти; не влезает в ширину страницы — направление на следующую строку
+            String who = "→ " + q[3], dir = "";
+            int cut = who.indexOf(" (");
+            if (cut > 0 && textRenderer.getWidth(who) * 0.8f > TW - 10) { dir = "   " + who.substring(cut + 1); who = who.substring(0, cut); }
+            int col = ready ? 0xFF2E7D32 : FADED;
+            ctx.drawText(textRenderer, who, 0, 10, col, false);
+            if (!dir.isEmpty()) ctx.drawText(textRenderer, dir, 0, 20, col, false);
             ctx.getMatrices().pop();
-            y += 11;
+            y += dir.isEmpty() ? 19 : 27;
         }
     }
 
